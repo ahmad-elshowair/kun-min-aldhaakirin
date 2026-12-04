@@ -1,8 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { getAdditionalPrecacheEntries } from "@/lib/pwa-precache";
 import withSerwistInit from "@serwist/next";
 import type { NextConfig } from "next";
-
-const revision = randomUUID();
 
 /**
  * withSerwistInit is a function that returns a Next.js config object.
@@ -10,7 +8,8 @@ const revision = randomUUID();
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
-  additionalPrecacheEntries: [{ url: "/offline", revision }],
+  cacheOnNavigation: true,
+  additionalPrecacheEntries: getAdditionalPrecacheEntries(),
   disable: process.env.NODE_ENV === "development",
 });
 

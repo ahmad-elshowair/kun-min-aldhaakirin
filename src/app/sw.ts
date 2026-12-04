@@ -4,7 +4,9 @@ import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import {
   Serwist,
   CacheFirst,
+  CacheableResponsePlugin,
   ExpirationPlugin,
+  NetworkFirst,
   RangeRequestsPlugin,
 } from "serwist";
 
@@ -36,6 +38,24 @@ const serwist = new Serwist({
             maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
           }),
           new RangeRequestsPlugin(),
+        ],
+      }),
+    },
+    {
+      // Runtime HTML navigation fallback cache for any non-precached pages
+      matcher: ({ request, sameOrigin, url: { pathname } }) =>
+        sameOrigin &&
+        request.mode === "navigate" &&
+        !pathname.startsWith("/api/"),
+      handler: new NetworkFirst({
+        cacheName: "pages",
+        plugins: [
+          new CacheableResponsePlugin({ statuses: [200] }),
+          new ExpirationPlugin({
+            maxEntries: 32,
+            maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
+            maxAgeFrom: "last-used",
+          }),
         ],
       }),
     },
