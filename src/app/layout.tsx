@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 
 import { geistMono, geistSans } from "@/lib/fonts";
 import "./globals.css";
-import configs from "@/configs";
 import LanguageInitializer from "@/components/LanguageInitializer";
 
 // ── METADATA ─────────────────────────────────────────────
@@ -16,18 +15,18 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: `${configs.supabaseUrl}/storage/v1/object/public/kun-min-aldhaakirin/images/fav%20icon.png`,
+        url: "/icons/favicon-32.png",
         sizes: "32x32",
         type: "image/png",
       },
       {
-        url: `${configs.supabaseUrl}/storage/v1/object/public/kun-min-aldhaakirin/images/fav%20icon.png`,
+        url: "/icons/favicon-16.png",
         sizes: "16x16",
         type: "image/png",
       },
     ],
     apple: {
-      url: `${configs.supabaseUrl}/storage/v1/object/public/kun-min-aldhaakirin/images/fav%20icon.png`,
+      url: "/icons/apple-touch-icon.png",
       sizes: "180x180",
       type: "image/png",
     },

@@ -48,6 +48,7 @@ export default function LanguageToggle() {
                 alt={option.label}
                 fill
                 sizes="36px"
+                unoptimized
                 className="object-cover w-full h-full"
               />
             </div>
@@ -67,6 +68,7 @@ export default function LanguageToggle() {
                 alt={option.label}
                 height={20}
                 width={20}
+                unoptimized
               />
             </span>
             <span>{option.label}</span>

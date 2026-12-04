@@ -1,5 +1,3 @@
-import configs from "@/configs";
-
 export type TLanguage = "en" | "ar";
 
 export interface ILanguageOption {
@@ -13,16 +11,14 @@ export interface IDhikrCounterProps {
   maxCount?: number;
 }
 
-const storageBase = `${configs.supabaseUrl}/storage/v1/object/public/kun-min-aldhaakirin`;
-
 export const languageOptions: ILanguageOption[] = [
   {
-    flag: `${storageBase}/images/united-states.png`,
+    flag: "/images/united-states.png",
     label: "English",
     value: "en",
   },
   {
-    flag: `${storageBase}/images/egypt.png`,
+    flag: "/images/egypt.png",
     label: "عربى",
     value: "ar",
   },
