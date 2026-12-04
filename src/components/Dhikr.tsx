@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import { TDhikrProps } from "@/definitions";
 import { cairo } from "@/lib/fonts";
+import { getOfflineAudioErrorMessage } from "@/lib/utils";
 import { FC, useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 
@@ -21,18 +22,26 @@ const Dhikr: FC<TDhikrProps> = ({
   const { language, _hasHydrated } = useLanguageStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   if (!_hasHydrated) return null;
 
-  const handleAudioToggle = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.play();
-      }
-      setIsPlaying(!isPlaying);
+  const handleAudioToggle = async () => {
+    const audioEl = audioRef.current;
+    if (!audioEl) return;
+
+    if (!audioEl.paused) {
+      audioEl.pause();
+      return;
+    }
+
+    setAudioError(null);
+    try {
+      await audioEl.play();
+    } catch {
+      setIsPlaying(false);
+      setAudioError(getOfflineAudioErrorMessage(language));
     }
   };
 
@@ -82,7 +91,22 @@ const Dhikr: FC<TDhikrProps> = ({
                 />
               )}
             </Button>
-            <audio ref={audioRef} src={audio} />
+            <audio
+              ref={audioRef}
+              src={audio}
+              crossOrigin="anonymous"
+              preload="none"
+              onPlay={() => {
+                setIsPlaying(true);
+                setAudioError(null);
+              }}
+              onPause={() => setIsPlaying(false)}
+              onEnded={() => setIsPlaying(false)}
+              onError={() => {
+                setIsPlaying(false);
+                setAudioError(getOfflineAudioErrorMessage(language));
+              }}
+            />
           </>
         )}
         {bless && language === "ar" && (
@@ -96,6 +120,11 @@ const Dhikr: FC<TDhikrProps> = ({
           </button>
         )}
       </div>
+      {audioError && (
+        <p role="alert" className="text-xs text-destructive">
+          {audioError}
+        </p>
+      )}
       <DhikrCounter dhikrId={id} maxCount={repeat} />
 
       <BlessModal

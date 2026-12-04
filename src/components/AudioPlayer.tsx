@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Play, Pause, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getOfflineAudioErrorMessage } from "@/lib/utils";
+import { useLanguageStore } from "@/store/useLanguageStore";
 
 // ── AUDIO PLAYER PROPS ─────────────────────────────────────────────
 interface AudioPlayerProps {
@@ -23,10 +24,12 @@ const WAVE_PATTERN = [
 export default function AudioPlayer({ url, title }: AudioPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const { language } = useLanguageStore();
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
   // ── MOUNT EFFECT ─────────────────────────────────────────────
@@ -45,14 +48,17 @@ export default function AudioPlayer({ url, title }: AudioPlayerProps) {
   // ── AUDIO PLAYER FUNCTIONS ─────────────────────────────────────────────
   const togglePlay = async () => {
     if (audioRef.current) {
-      try {
-        if (audioRef.current.paused) {
+      if (audioRef.current.paused) {
+        setAudioError(null);
+        try {
           await audioRef.current.play();
-        } else {
-          audioRef.current.pause();
+        } catch {
+          setIsPlaying(false);
+          setIsLoading(false);
+          setAudioError(getOfflineAudioErrorMessage(language));
         }
-      } catch (error) {
-        console.error("Audio Playback Error:", error);
+      } else {
+        audioRef.current.pause();
       }
     }
   };
@@ -67,10 +73,13 @@ export default function AudioPlayer({ url, title }: AudioPlayerProps) {
   const reset = async () => {
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
+      setAudioError(null);
       try {
         await audioRef.current.play();
-      } catch (error) {
-        console.error("Audio Reset Error:", error);
+      } catch {
+        setIsPlaying(false);
+        setIsLoading(false);
+        setAudioError(getOfflineAudioErrorMessage(language));
       }
     }
   };
@@ -103,15 +112,22 @@ export default function AudioPlayer({ url, title }: AudioPlayerProps) {
     setProgress(0);
   };
 
-  const handlePlay = () => setIsPlaying(true);
+  const handlePlay = () => {
+    setIsPlaying(true);
+    setAudioError(null);
+  };
   const handlePause = () => setIsPlaying(false);
   const handleWaiting = () => setIsLoading(true);
   const handlePlaying = () => setIsLoading(false);
-  const handleCanPlay = () => setIsLoading(false);
-  const handleLoadedData = () => setIsLoading(false);
-  const handleError = (e: React.SyntheticEvent<HTMLAudioElement, Event>) => {
-    console.error("Audio Element Error:", e);
+  const handleCanPlay = () => {
     setIsLoading(false);
+    setAudioError(null);
+  };
+  const handleLoadedData = () => setIsLoading(false);
+  const handleError = () => {
+    setIsPlaying(false);
+    setIsLoading(false);
+    setAudioError(getOfflineAudioErrorMessage(language));
   };
 
   if (!mounted) return null;
@@ -126,7 +142,8 @@ export default function AudioPlayer({ url, title }: AudioPlayerProps) {
         ref={audioRef}
         src={url}
         aria-label={title}
-        preload="auto"
+        crossOrigin="anonymous"
+        preload="none"
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
         onPlay={handlePlay}
@@ -201,6 +218,12 @@ export default function AudioPlayer({ url, title }: AudioPlayerProps) {
           );
         })}
       </div>
+
+      {audioError && (
+        <p role="alert" className="text-xs text-destructive text-center mt-3">
+          {audioError}
+        </p>
+      )}
     </div>
   );
 }
