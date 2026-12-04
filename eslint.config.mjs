@@ -15,6 +15,8 @@ const eslintConfig = [
       ".next/**",
       "public/sw.js*",
       "public/swe-worker*",
+      "playwright-report/**",
+      "test-results/**",
       "/node_modules/**",
     ],
   },

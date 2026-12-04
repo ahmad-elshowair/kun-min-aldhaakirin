@@ -48,3 +48,7 @@ next-env.d.ts
 # generated service worker
 /public/sw.js*
 /public/swe-worker*
+
+# test reports
+/test-results/
+/playwright-report/
