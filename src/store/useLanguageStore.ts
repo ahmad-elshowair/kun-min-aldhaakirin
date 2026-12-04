@@ -26,6 +26,7 @@ export const useLanguageStore = create<LanguageState>()(
     }),
     {
       name: "kun-min-aldhaakirin-language",
+      partialize: (state) => ({ language: state.language }),
       onRehydrateStorage: (state) => {
         return () => state.setHasHydrated(true);
       },
