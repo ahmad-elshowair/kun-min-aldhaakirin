@@ -2,6 +2,7 @@
   "name": "kun-min-aldhaakirin",
   "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
