@@ -33,7 +33,7 @@ const Navbar = () => {
             width={50}
             height={50}
             unoptimized
-            className="w-full h-full"
+            className="w-[50px] h-[50px] object-contain"
           />
         </Link>
         <section className="flex items-center gap-2">
