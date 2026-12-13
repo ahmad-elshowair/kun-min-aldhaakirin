@@ -1,0 +1,36 @@
+# AGENTS.md
+
+Project guidance for coding agents working in `kun-min-aldhaakirin`.
+
+## Branching & Production Compatibility
+
+- **Protected `v1.0.0` on `main`:** `main` runs live in production and calls `public.fetch_adhkar_by_type(type_name)`, returning the 7 v1 `TDhikr` fields (`id`, `dhikr`, `translation`, `transliteration`, `bless`, `repeat`, `audio`).
+- **Integration flow:** Integrate v2 work onto branch `v2` via feature branches cut from `v2`.
+- **Additive SQL migrations:** Write every migration under `supabase/migrations/` as strictly additive—add new nullable or defaulted columns and new versioned RPCs (such as `fetch_adhkar_by_type_v2` and `search_adhkar_hybrid`), leaving existing columns and `public.fetch_adhkar_by_type` untouched.
+
+## Architecture Invariants & Gotchas
+
+- **Static Supabase client:** Use `createStaticSupabaseClient()` from `src/lib/supabase/server.ts` for read-only Server Actions and Server Components so App Router routes remain statically cacheable by Serwist PWA; reserve `createServerSupabaseClient()` for cookie-dependent paths. Database access is public read-only (`anon` / `authenticated` RLS).
+- **Sleep route RPC mapping:** UI `TTimingType` uses `"sleep"`, while database `types.name` is `"sleeping"` (mapped in `src/components/DhikrList.tsx`).
+- **Bilingual state & hydration:** Manage Arabic (`ar`) / English (`en`) via Zustand `useLanguageStore` (`src/store/useLanguageStore.ts`) and guard client renders with `_hasHydrated` to prevent SSR hydration mismatches.
+- **Offline PWA contract:** Preserve Serwist precaching (`next.config.ts`, `src/app/sw.ts`) for `/`, `/morning`, `/evening`, `/prayer`, `/sleeping`, and `/offline`.
+- **Strict TypeScript:** Keep `strict: true` and use explicit types instead of `any` across all application code and tests.
+
+## Context Pointers
+
+- **Design identity:** Read `docs/design-identity.md` before changing colors, WCAG 2.2 AA contrast tokens, bilingual typography, neumorphic surfaces, or UI components.
+
+## Verification Gates
+
+Before concluding any change, run and pass:
+
+- `npx tsc --noEmit && pnpm lint`
+- `pnpm test`
+- `pnpm build`
+- `pnpm test:offline` (required when modifying routes, PWA/service worker, stores, or UI behavior)
+
+Every gate must exit `0` with at least one executed test where applicable.
+
+## Asking User Questions
+
+Whenever a task requires user clarification or a design decision, ask interactively with multiple-choice options—place the best recommendation for this project first (labeled `(Recommended)`) and concisely explain each option.
