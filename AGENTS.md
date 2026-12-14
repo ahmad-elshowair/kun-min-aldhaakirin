@@ -34,3 +34,11 @@ Every gate must exit `0` with at least one executed test where applicable.
 ## Asking User Questions
 
 Whenever a task requires user clarification or a design decision, ask interactively with multiple-choice options—place the best recommendation for this project first (labeled `(Recommended)`) and concisely explain each option.
+
+## Memory & Hand-off
+
+Project memory lives in `memory/` at the repo root only (listed in `.gitignore`) and is shared by every tool (ZCode, Antigravity, etc.):
+
+- **Start of session:** Read `memory/where-i-stopped.md` and `memory/MEMORY.md`.
+- **Save memories only there:** keep `memory/MEMORY.md` as a one-line-per-memory index, and one file per memory with `name`, `description`, `metadata.type` frontmatter.
+- **End of session:** Update `memory/where-i-stopped.md` with where work stopped, next steps, and a one-line history entry.
