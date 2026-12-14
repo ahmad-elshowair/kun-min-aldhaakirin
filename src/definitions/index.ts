@@ -1,28 +1,9 @@
 export type TLanguage = "en" | "ar";
 
-export interface ILanguageOption {
-  flag: string;
-  label: string;
-  value: TLanguage;
-}
-
 export interface IDhikrCounterProps {
   dhikrId?: string;
   maxCount?: number;
 }
-
-export const languageOptions: ILanguageOption[] = [
-  {
-    flag: "/images/united-states.png",
-    label: "English",
-    value: "en",
-  },
-  {
-    flag: "/images/egypt.png",
-    label: "عربى",
-    value: "ar",
-  },
-];
 
 export type TTimingType = "morning" | "evening" | "prayer" | "sleep";
 

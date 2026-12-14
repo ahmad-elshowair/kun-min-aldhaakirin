@@ -9,11 +9,32 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { languageOptions } from "@/definitions";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { TLanguage } from "@/definitions";
+
+// ── LANGUAGE OPTIONS ────────────────────────────────────────────
+interface ILanguageOption {
+  flag: string;
+  label: string;
+  value: TLanguage;
+}
+
+const languageOptions: ILanguageOption[] = [
+  {
+    flag: "/images/united-states.png",
+    label: "English",
+    value: "en",
+  },
+  {
+    flag: "/images/egypt.png",
+    label: "عربى",
+    value: "ar",
+  },
+];
 
 // ── LANGUAGE TOGGLE ─────────────────────────────────────────────
+
 export default function LanguageToggle() {
   const { language, setLanguage } = useLanguageStore();
   const [mounted, setMounted] = useState(false);
