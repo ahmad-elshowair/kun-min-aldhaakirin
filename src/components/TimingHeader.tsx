@@ -1,6 +1,6 @@
 "use client";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { ITimingProps } from "@/definitions";
+import { TTimingType } from "@/definitions";
 import { FC } from "react";
 import AudioPlayer from "./AudioPlayer";
 import configs from "@/configs";
@@ -18,6 +18,10 @@ const typeToTitle: Record<string, { ar: string; en: string }> = {
   prayer: { ar: "أذكار الصلاة", en: "Prayer Adhkar" },
   sleep: { ar: "أذكار النوم", en: "Sleeping Adhkar" },
 };
+
+interface ITimingProps {
+  type: TTimingType;
+}
 
 // ── TIMING HEADER ─────────────────────────────────────────────
 const TimingHeader: FC<ITimingProps> = ({ type }) => {

@@ -3,11 +3,13 @@ import BlessModal from "@/components/BlessModal";
 import DhikrCounter from "@/components/DhikrCounter";
 import { Button } from "@/components/ui/button";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { TDhikrProps } from "@/definitions";
 import { cairo } from "@/lib/fonts";
 import { getOfflineAudioErrorMessage } from "@/lib/utils";
 import { FC, useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
+import { TDhikr } from "@/definitions";
+
+type TDhikrProps = TDhikr;
 
 // ── DHIKR ─────────────────────────────────────────────
 const Dhikr: FC<TDhikrProps> = ({
