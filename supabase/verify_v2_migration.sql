@@ -1,5 +1,5 @@
 -- ============================================================================
--- SPEC-002 verification: Migration 001 inventory, v1/v2 parity, public
+-- verification: Migration 001 inventory, v1/v2 parity, public
 -- read-only RLS and deterministic search
 -- ============================================================================
 -- Run as-is in the Supabase SQL Editor as the owner role. It reports every
@@ -95,7 +95,7 @@ DECLARE
 BEGIN
   v_admin := current_user;
 
-  -- ───── SCHEMA INVENTORY (FR-001, SC-002) ──────────────────────────────
+  -- ───── SCHEMA INVENTORY ──────────────────────────────
   SELECT string_agg(e.col, ', ' ORDER BY e.ord)
   INTO v_missing
   FROM (VALUES (1, 'title_ar'), (2, 'title_en'), (3, 'is_daily_routine')) AS e(ord, col)
@@ -149,7 +149,7 @@ BEGIN
   RETURN QUERY SELECT 'schema.functions', 'schema', v_missing IS NULL,
                       'expected 4 functions; missing: ' || coalesce(v_missing, 'none');
 
-  -- ───── DAILY CATEGORIES, CORE INTEGRITY & SEARCH TEXT (FR-003, FR-004, FR-013, FR-028) ─────
+  -- ───── DAILY CATEGORIES, CORE INTEGRITY & SEARCH TEXT ─────
   SELECT count(*)
   INTO v_n
   FROM public.types
@@ -173,8 +173,8 @@ BEGIN
   RETURN QUERY SELECT 'data.core_non_null', 'data', v_bad = 0,
                       format('%s Adhkar violate the core contract (id, dhikr, repeat non-null)', v_bad);
 
-  -- Informational on purpose: SPEC-004 fills the Citation fields later, and
-  -- this script must stay green afterwards. SPEC-002 sign-off reads the count.
+  -- Informational on purpose: Corpus loading fills the citation fields later, and
+  -- this script must stay green afterwards. The initial sign-off reads the count.
   SELECT count(*) FILTER (WHERE
          btrim(coalesce(narrator_ar, '')) <> '' OR btrim(coalesce(narrator_en, '')) <> ''
       OR btrim(coalesce(source_book_ar, '')) <> '' OR btrim(coalesce(source_book_en, '')) <> ''
@@ -186,7 +186,7 @@ BEGIN
   RETURN QUERY SELECT 'data.citation_inventory', 'data', true,
                       format('populated_citation_rows=%s / %s (informational)', v_bad, v_total);
 
-  -- ───── v1 <-> v2 PARITY (FR-005, FR-006, SC-005) ──────────────────────
+  -- ───── v1 <-> v2 PARITY ──────────────────────
   SELECT string_agg(p.parameter_name || ' ' || p.data_type, ', ' ORDER BY p.ordinal_position)
   INTO v_sig
   FROM pg_proc pr
@@ -231,7 +231,7 @@ BEGIN
                                v_n1, v_n2, v_bad);
   END LOOP;
 
-  -- ───── READ-ONLY RLS & GRANTS (FR-009, FR-010, SC-003) ────────────────
+  -- ───── READ-ONLY RLS & GRANTS ────────────────
   SELECT string_agg(e.tbl, ', ' ORDER BY e.ord)
   INTO v_missing
   FROM (VALUES (1, 'adhkar'), (2, 'types'), (3, 'adhkar_types')) AS e(ord, tbl)
@@ -290,7 +290,7 @@ BEGIN
   RETURN QUERY SELECT 'rls.function_execute', 'rls', v_missing IS NULL,
                       'EXECUTE missing for: ' || coalesce(v_missing, 'none');
 
-  -- ───── FORCED-ROLLBACK ROLE TESTS (FR-011, SC-003) ────────────────────
+  -- ───── FORCED-ROLLBACK ROLE TESTS ────────────────────
   -- SET LOCAL ROLE lasts until the end of the transaction, so each role block
   -- must end in a rollback. Rolling the subtransaction back is what restores
   -- the owner role and the owner's session settings.
@@ -415,7 +415,7 @@ BEGIN
                       CASE WHEN v_fp_after = v_fp_before THEN 'table fingerprints unchanged' ELSE 'TABLE CONTENT CHANGED' END
                       || CASE WHEN v_role_ok AND current_user = v_admin THEN '; owner role restored' ELSE '; ROLE NOT RESTORED' END;
 
-  -- ───── TIE-BREAKER & NORMALIZATION (FR-018, FR-019) ───────────────────
+  -- ───── TIE-BREAKER & NORMALIZATION ───────────────────
   v_def := pg_get_functiondef(to_regprocedure('public.search_adhkar_hybrid(text, extensions.vector, integer, double precision, double precision, integer)'));
   v_hits := coalesce(regexp_count(v_def, 'a\.id\s+asc', 1, 'i'), 0);
   RETURN QUERY SELECT 'search.tie_breakers', 'search', v_hits >= 3,

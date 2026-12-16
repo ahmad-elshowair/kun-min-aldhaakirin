@@ -5,7 +5,7 @@ import type {
   TSearchAdhkarResult,
 } from "@/definitions";
 
-// ── INPUT SCHEMAS ───────────────────────────────────────────────
+// ───── INPUT SCHEMAS ──────────────────────────────
 
 export const categoryNameInputSchema = z.string().trim().min(1);
 
@@ -18,7 +18,7 @@ export const searchOptionsInputSchema = z
   .strict()
   .optional() satisfies z.ZodType<TSearchAdhkarOptions | undefined>;
 
-// ── RPC RESPONSE SCHEMAS ────────────────────────────────────────
+// ───── RPC RESPONSE SCHEMAS ──────────────────────────────
 
 export const dhikrV2RowSchema = z.object({
   id: z.uuid(),

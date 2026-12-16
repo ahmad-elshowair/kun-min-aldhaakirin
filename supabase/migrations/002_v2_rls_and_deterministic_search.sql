@@ -3,7 +3,7 @@
 -- ============================================================================
 -- Strictly additive, idempotent (safe to re-run) and backwards-compatible
 -- with v1.0.0. Apply in the Supabase SQL Editor only after the owner's
--- explicit approval (SPEC-002 FR-007, FR-012), and only after recording the
+-- explicit approval, and only after recording the
 -- baseline run of supabase/verify_v2_migration.sql. Re-run that script after
 -- this migration: every row must then report passed = true.
 --   - Replaces public.search_adhkar_hybrid with the same name, parameter
@@ -12,7 +12,7 @@
 --   - Leaves public.fetch_adhkar_by_type and every existing column untouched.
 -- ============================================================================
 
--- ───── DETERMINISTIC SEARCH (FR-018) ──────────────────────────────
+-- ───── DETERMINISTIC SEARCH ──────────────────────────────
 -- a.id ASC tie-breakers make tied ranks stable in both rank windows and in
 -- the final ordering. match_count and rrf_k are clamped because direct RPC
 -- callers can send any integer: a negative LIMIT raises 2201W and a negative
@@ -128,7 +128,7 @@ AS $$
   LIMIT GREATEST(1, LEAST(coalesce(match_count, 8), 20));
 $$;
 
--- ───── PUBLIC READ-ONLY RLS (FR-009, FR-010) ──────────────────────
+-- ───── PUBLIC READ-ONLY RLS ──────────────────────
 -- Policies are created before row level security is enabled, so anon never
 -- meets a default-deny window: production v1.0.0 reads through
 -- public.fetch_adhkar_by_type (SECURITY INVOKER) keep returning rows between
