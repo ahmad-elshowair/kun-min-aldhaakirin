@@ -1,6 +1,6 @@
 import { fetchAzkarByType } from "@/actions";
 import Dhikr from "@/components/Dhikr";
-import { IDhikrListProps } from "@/definitions";
+import { TTimingType } from "@/definitions";
 import { FC } from "react";
 
 const typeToRpcName: Record<string, string> = {
@@ -9,6 +9,10 @@ const typeToRpcName: Record<string, string> = {
   sleep: "sleeping",
   prayer: "prayer",
 };
+
+interface IDhikrListProps {
+  type?: TTimingType;
+}
 
 const DhikrList: FC<IDhikrListProps> = async ({ type = "morning" }) => {
   const rpcTypeName = typeToRpcName[type] ?? type;

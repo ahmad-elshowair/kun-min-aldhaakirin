@@ -7,10 +7,15 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { BlessModalProps } from "@/definitions";
 import { cairo } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
+
+interface BlessModalProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  bless?: string;
+}
 
 const BlessModal = ({ isOpen, onOpenChange, bless }: BlessModalProps) => {
   const { language, _hasHydrated } = useLanguageStore();
