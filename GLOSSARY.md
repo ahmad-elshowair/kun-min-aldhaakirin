@@ -24,6 +24,22 @@ _Avoid_: Reference, source info, attribution
 The authenticity rating of a hadith, such as Sahih or Hasan, given in Arabic and English.
 _Avoid_: Rating, ranking, classification
 
+**Narrator**:
+The person named in a Citation as the one who reported the hadith, given in Arabic and English. Only this one name is kept, not the full chain of narrators.
+_Avoid_: Reporter, chain, isnad
+
+**Source book**:
+The hadith collection a Citation points to, such as Sahih al-Bukhari, named in Arabic and English.
+_Avoid_: Reference, collection, book source
+
+**Hadith number**:
+The number of the hadith inside its Source book, kept exactly as the book gives it. It is not the Hisn number.
+_Avoid_: Reference number, entry number
+
+**Source link**:
+A secure web address where the cited hadith can be read in its Source book. It is part of the Citation.
+_Avoid_: Reference URL, external link
+
 **Hisn number**:
 The number of a Dhikr's entry in the book Hisn al-Muslim. It is not the hadith number, which belongs to the Citation.
 _Avoid_: Entry id, reference number
