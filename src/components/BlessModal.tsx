@@ -16,6 +16,7 @@ import { cairo, reemKufi } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import { ExternalLink, X } from "lucide-react";
+import type { RefObject } from "react";
 
 // ───── BLESS & CITATION MODAL ──────────────────────────────
 
@@ -23,9 +24,15 @@ export interface BlessModalProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
   citation: TDhikrCitationInput;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
 }
 
-const BlessModal = ({ isOpen, onOpenChange, citation }: BlessModalProps) => {
+const BlessModal = ({
+  isOpen,
+  onOpenChange,
+  citation,
+  triggerRef,
+}: BlessModalProps) => {
   const { language, _hasHydrated } = useLanguageStore();
 
   if (!_hasHydrated) return null;
@@ -41,6 +48,12 @@ const BlessModal = ({ isOpen, onOpenChange, citation }: BlessModalProps) => {
       <DialogContent
         hideDefaultClose
         dir={isRtl ? "rtl" : "ltr"}
+        onCloseAutoFocus={(event) => {
+          if (triggerRef?.current) {
+            event.preventDefault();
+            triggerRef.current.focus({ preventScroll: true });
+          }
+        }}
         className="w-[calc(100vw-2rem)] max-w-md max-h-[85vh] flex flex-col gap-0 overflow-hidden rounded-2xl sm:rounded-2xl bg-card text-card-foreground p-0"
       >
         <div className="shrink-0 relative px-6 pt-6 pb-3 pe-16">

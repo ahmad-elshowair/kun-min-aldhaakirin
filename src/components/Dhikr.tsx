@@ -47,6 +47,7 @@ const Dhikr: FC<TDhikrProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioError, setAudioError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
   if (!_hasHydrated) return null;
 
@@ -161,6 +162,7 @@ const Dhikr: FC<TDhikrProps> = ({
 
           {citation.hasDialogContent && citation.cardTriggerLabel && (
             <button
+              ref={triggerRef}
               type="button"
               dir={isRtl ? "rtl" : "ltr"}
               onClick={() => setIsModalOpen(true)}
@@ -221,6 +223,7 @@ const Dhikr: FC<TDhikrProps> = ({
           isOpen={isModalOpen}
           onOpenChange={setIsModalOpen}
           citation={citationInput}
+          triggerRef={triggerRef}
         />
       )}
     </article>
