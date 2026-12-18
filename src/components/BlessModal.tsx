@@ -87,7 +87,7 @@ const BlessModal = ({
           tabIndex={0}
           role="region"
           aria-label={resolved.dialogTitle ?? undefined}
-          className="flex-1 overflow-y-auto overflow-x-hidden px-6 pb-6 space-y-4 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          className="flex-1 overflow-y-auto overflow-x-hidden px-6 pb-6 space-y-4 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
         >
           {resolved.virtue && (
             <p
