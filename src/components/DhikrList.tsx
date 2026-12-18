@@ -1,5 +1,6 @@
-import { fetchAzkarByType } from "@/actions";
+import { fetchAdhkarByTypeV2 } from "@/actions";
 import Dhikr from "@/components/Dhikr";
+import DhikrEmptyState from "@/components/DhikrEmptyState";
 import { TTimingType } from "@/definitions";
 import { FC } from "react";
 
@@ -16,12 +17,20 @@ interface IDhikrListProps {
 
 const DhikrList: FC<IDhikrListProps> = async ({ type = "morning" }) => {
   const rpcTypeName = typeToRpcName[type] ?? type;
-  const response = await fetchAzkarByType(rpcTypeName);
+  const result = await fetchAdhkarByTypeV2(rpcTypeName);
+
+  if (!result.ok) {
+    throw new Error("ADHKAR_LOAD_FAILED");
+  }
+
+  if (result.data.length === 0) {
+    return <DhikrEmptyState />;
+  }
 
   return (
     <section className="w-full px-5 flex flex-col gap-5">
-      {response.map((dhikr, index) => (
-        <Dhikr key={dhikr.id || `dhikr-${index}`} {...dhikr} />
+      {result.data.map((dhikr) => (
+        <Dhikr key={dhikr.id} {...dhikr} />
       ))}
     </section>
   );

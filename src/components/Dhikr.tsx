@@ -7,9 +7,13 @@ import { cairo } from "@/lib/fonts";
 import { getOfflineAudioErrorMessage } from "@/lib/utils";
 import { FC, useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
-import { TDhikr } from "@/definitions";
+import { TDhikrCitationInput, TDhikrV2 } from "@/definitions";
 
-type TDhikrProps = TDhikr;
+type TDhikrProps = Pick<TDhikrV2, "id" | "dhikr" | "repeat"> & {
+  translation?: string | null;
+  transliteration?: string | null;
+  audio?: string | null;
+} & Partial<TDhikrCitationInput>;
 
 // ── DHIKR ─────────────────────────────────────────────
 const Dhikr: FC<TDhikrProps> = ({
