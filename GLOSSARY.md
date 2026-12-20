@@ -44,6 +44,10 @@ _Avoid_: Reference URL, external link
 The number of a Dhikr's entry in the book Hisn al-Muslim. It is not the hadith number, which belongs to the Citation.
 _Avoid_: Entry id, reference number
 
+**Corpus**:
+The curated, source-verified collection of Hisn al-Muslim Adhkar, Virtues, Citations, Categories, and Situation tags loaded into the app.
+_Avoid_: Seed data, dataset, fixture
+
 ## Grouping
 
 **Category**:
@@ -75,3 +79,7 @@ _Avoid_: Hit, match, item
 **Hybrid search**:
 Search that ranks Adhkar by both word matching and meaning matching. Until meaning data exists, it runs on word matching alone.
 _Avoid_: Semantic search, vector search, AI search
+
+**Meaning vector**:
+The numeric representation of a Dhikr's bilingual text, Categories, and Situation tags used by Hybrid search for meaning matching.
+_Avoid_: Vector, embedding vector, AI vector
