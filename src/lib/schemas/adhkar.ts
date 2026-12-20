@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type {
-  TDhikrV2,
-  TSearchAdhkarOptions,
-  TSearchAdhkarResult,
+  IDhikrV2,
+  ISearchAdhkarOptions,
+  ISearchAdhkarResult,
 } from "@/definitions";
 
 // ───── INPUT SCHEMAS ──────────────────────────────
@@ -16,7 +16,7 @@ export const searchOptionsInputSchema = z
     limit: z.number().int().min(1).max(20).optional(),
   })
   .strict()
-  .optional() satisfies z.ZodType<TSearchAdhkarOptions | undefined>;
+  .optional() satisfies z.ZodType<ISearchAdhkarOptions | undefined>;
 
 // ───── RPC RESPONSE SCHEMAS ──────────────────────────────
 
@@ -38,7 +38,7 @@ export const dhikrV2RowSchema = z.object({
   grade_en: z.string().nullable(),
   source_url: z.string().nullable(),
   hisn_number: z.number().int().nullable(),
-}) satisfies z.ZodType<TDhikrV2>;
+}) satisfies z.ZodType<IDhikrV2>;
 
 export const dhikrV2ListSchema = z.array(dhikrV2RowSchema);
 
@@ -47,7 +47,7 @@ export const searchAdhkarResultRowSchema = dhikrV2RowSchema.extend({
   categories_en: z.array(z.string()),
   rrf_score: z.number().finite(),
   semantic_similarity: z.number().finite().nullable(),
-}) satisfies z.ZodType<TSearchAdhkarResult>;
+}) satisfies z.ZodType<ISearchAdhkarResult>;
 
 export const searchAdhkarResultListSchema = z.array(
   searchAdhkarResultRowSchema,

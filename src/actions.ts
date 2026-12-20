@@ -13,11 +13,11 @@ import {
 } from "@/lib/schemas/adhkar";
 import {
   TDhikr,
-  type TActionError,
+  type IActionError,
   type TActionResult,
-  type TDhikrV2,
-  type TSearchAdhkarOptions,
-  type TSearchAdhkarResult,
+  type IDhikrV2,
+  type ISearchAdhkarOptions,
+  type ISearchAdhkarResult,
 } from "@/definitions";
 import type { z } from "zod";
 
@@ -46,7 +46,7 @@ export const fetchAzkarByType = async (typeName: string): Promise<TDhikr[]> => {
 // ───── V2 ACTIONS ──────────────────────────────
 
 async function executeValidatedRpc<T>(params: {
-  operation: TActionError["operation"];
+  operation: IActionError["operation"];
   rpcName: string;
   rpcArgs: Record<string, unknown>;
   schema: z.ZodType<T>;
@@ -118,7 +118,7 @@ async function executeValidatedRpc<T>(params: {
  */
 export const fetchAdhkarByTypeV2 = async (
   categoryName: string,
-): Promise<TActionResult<TDhikrV2[]>> => {
+): Promise<TActionResult<IDhikrV2[]>> => {
   const parsedCategory = categoryNameInputSchema.safeParse(categoryName);
   if (!parsedCategory.success) {
     return {
@@ -151,8 +151,8 @@ export const fetchAdhkarByTypeV2 = async (
  */
 export const searchAdhkarHybrid = async (
   query: string,
-  options?: TSearchAdhkarOptions,
-): Promise<TActionResult<TSearchAdhkarResult[]>> => {
+  options?: ISearchAdhkarOptions,
+): Promise<TActionResult<ISearchAdhkarResult[]>> => {
   const parsedQuery = searchQueryInputSchema.safeParse(query);
   const parsedOptions = searchOptionsInputSchema.safeParse(options);
   if (!parsedQuery.success || !parsedOptions.success) {
