@@ -89,14 +89,27 @@ function readEnv<S extends z.ZodRawShape>(
   const result = z.object(shape).safeParse(source);
   if (result.success) return result.data;
 
-  const missing: string[] = [];
-  const invalid: string[] = [];
+  const missing = new Set<string>();
+  const invalid = new Set<string>();
   for (const issue of result.error.issues) {
     const name = String(issue.path[0] ?? "");
-    (issue.code === "invalid_type" ? missing : invalid).push(name);
+    const raw = source[name];
+    const trimmed = typeof raw === "string" ? raw.trim() : "";
+    const isMissing =
+      raw === undefined ||
+      typeof raw !== "string" ||
+      trimmed === "" ||
+      trimmed === "undefined" ||
+      trimmed === "null";
+    if (isMissing) {
+      missing.add(name);
+      invalid.delete(name);
+    } else if (!missing.has(name)) {
+      invalid.add(name);
+    }
   }
   throw new Error(
-    `Environment check failed. Missing: ${namesOrNone(missing)}. Invalid: ${namesOrNone(invalid)}.`,
+    `Environment check failed. Missing: ${namesOrNone([...missing])}. Invalid: ${namesOrNone([...invalid])}.`,
   );
 }
 
@@ -184,7 +197,9 @@ export async function runCli(
   } catch (error) {
     const details =
       error instanceof Error
-        ? [error.message, error.stack ?? ""].join("\n")
+        ? error.stack?.includes(error.message)
+          ? error.stack
+          : [error.message, error.stack].filter(Boolean).join("\n")
         : String(error);
     process.stderr.write(`${redactSecrets(details, getSecrets?.() ?? [])}\n`);
     process.exit(1);

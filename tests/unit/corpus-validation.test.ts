@@ -351,8 +351,8 @@ describe("parseReadOnlyEnv", () => {
       message = error instanceof Error ? error.message : String(error);
     }
 
-    expect(message).toMatch(
-      /NEXT_PUBLIC_SUPABASE_URL[\s\S]*NEXT_PUBLIC_SUPABASE_ANON_KEY/,
+    expect(message).toBe(
+      "Environment check failed. Missing: NEXT_PUBLIC_SUPABASE_ANON_KEY. Invalid: NEXT_PUBLIC_SUPABASE_URL.",
     );
     expect(message).not.toContain("secret-host");
   });
@@ -422,6 +422,22 @@ describe("parseSeedEnv", () => {
     if (key.trim()) expect(message).not.toContain(key);
   });
 
+  it.each(["", "   ", "undefined", "null"])(
+    "lists an empty-like service-role key (%j) once under Missing",
+    (value) => {
+      let message = "";
+      try {
+        parseSeedEnv({ ...validSeedEnv, SUPABASE_SERVICE_ROLE_KEY: value });
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+
+      expect(message).toBe(
+        "Environment check failed. Missing: SUPABASE_SERVICE_ROLE_KEY. Invalid: none.",
+      );
+    },
+  );
+
   it("names a missing service-role key and a missing URL together", () => {
     expect(() => parseSeedEnv({})).toThrow(
       /NEXT_PUBLIC_SUPABASE_URL[\s\S]*SUPABASE_SERVICE_ROLE_KEY/,
@@ -472,6 +488,26 @@ describe("parseEmbedEnv", () => {
     expect(message).not.toContain("leak-me-service-key");
     expect(message).not.toContain("leak-me-google-key");
   });
+
+  it.each(["", "   ", "undefined", "null"])(
+    "deduplicates missing and invalid variable names when Google key is %j",
+    (googleKey) => {
+      let message = "";
+      try {
+        parseEmbedEnv({
+          NEXT_PUBLIC_SUPABASE_URL: publicUrl,
+          SUPABASE_SERVICE_ROLE_KEY: "bad-key",
+          GOOGLE_GENERATIVE_AI_API_KEY: googleKey,
+        });
+      } catch (error) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+
+      expect(message).toBe(
+        "Environment check failed. Missing: GOOGLE_GENERATIVE_AI_API_KEY. Invalid: SUPABASE_SERVICE_ROLE_KEY.",
+      );
+    },
+  );
 });
 
 // ───── REDACTION & CLI WRAPPER ──────────────────────────────
@@ -557,6 +593,20 @@ describe("runCli", () => {
     const written = String(stderr.mock.calls[0]?.[0]);
     expect(written).toContain("rejected [REDACTED] while seeding");
     expect(written).not.toContain("token-123-XYZ");
+  });
+
+  it("does not print an Error message twice when its stack already contains it", async () => {
+    vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+    const stderr = vi
+      .spyOn(process.stderr, "write")
+      .mockImplementation(() => true);
+
+    await runCli(async () => {
+      throw new Error("unique-failure-marker");
+    });
+
+    const written = String(stderr.mock.calls[0]?.[0]);
+    expect(written.split("unique-failure-marker")).toHaveLength(2);
   });
 });
 
@@ -886,6 +936,15 @@ describe("validateCorpusBundle: row rules", () => {
     const agreed = buildValidBundle();
     agreed.v1Enrichments[0] = { ...agreed.v1Enrichments[0], ...agreedUpon };
     expectValid(validateCorpusBundle(agreed));
+
+    const mismatchedAr = buildValidBundle();
+    mismatchedAr.v1Enrichments[0] = {
+      ...mismatchedAr.v1Enrichments[0],
+      ...agreedUpon,
+      source_book_ar: "سنن أبي داود",
+      source_book_en: "Sahih al-Bukhari",
+    };
+    expectIssue(validateCorpusBundle(mismatchedAr), "v1-enrichments.json[0].grade_en");
   });
 
   it.each(["Hisn al-Muslim", "hisn al-muslim", "حصن المسلم", "حِصْنُ المُسْلِم"])(
@@ -923,11 +982,45 @@ describe("validateCorpusBundle: row rules", () => {
     const withLetterSuffix = buildValidBundle();
     withLetterSuffix.v1Enrichments[0] = {
       ...withLetterSuffix.v1Enrichments[0],
+      source_book_ar: "صحيح مسلم",
       source_book_en: "Sahih Muslim",
       hadith_number: "6001a",
       source_url: "https://sunnah.com/muslim:6001a",
     };
     expectValid(validateCorpusBundle(withLetterSuffix));
+  });
+
+  it("rejects bilingual Source book mismatches against a sunnah.com link", () => {
+    const arMismatch = buildValidBundle();
+    arMismatch.v1Enrichments[0] = {
+      ...arMismatch.v1Enrichments[0],
+      source_book_ar: "صحيح البخاري",
+      source_book_en: "Sahih Muslim",
+      source_url: "https://sunnah.com/muslim:6001",
+    };
+    expectIssue(validateCorpusBundle(arMismatch), "v1-enrichments.json[0].source_book_ar");
+
+    const enMismatch = buildValidBundle();
+    enMismatch.v1Enrichments[0] = {
+      ...enMismatch.v1Enrichments[0],
+      source_book_ar: "صحيح مسلم",
+      source_book_en: "Sahih al-Bukhari",
+      source_url: "https://sunnah.com/muslim:6001",
+    };
+    expectIssue(validateCorpusBundle(enMismatch), "v1-enrichments.json[0].source_book_en");
+  });
+
+  it.each([
+    "https://www.sunnah.com/bukhari:6001",
+    "https://sunnah.com/bukhari:6001?lang=en",
+    "https://sunnah.com/bukhari:6001#1",
+    "https://sunnah.com/bukhari:6001/",
+    "https://sunnah.com/bukhari/80/1",
+  ])("rejects non-canonical sunnah.com Source link %s", (source_url) => {
+    const bundle = buildValidBundle();
+    bundle.v1Enrichments[0] = { ...bundle.v1Enrichments[0], source_url };
+
+    expectIssue(validateCorpusBundle(bundle), "v1-enrichments.json[0].source_url");
   });
 
   it("keeps a Hisn fallback link honest: the Hisn number must match and the hadith number must not be it", () => {
@@ -1156,6 +1249,30 @@ describe("validateCorpusBundle: cross-file invariants", () => {
     expectIssue(validateCorpusBundle(bundle), "situational-adhkar.json[0].memberships.1.category");
   });
 
+  it("does not let a duplicate membership mask an under-minimum Category floor", () => {
+    const bundle = buildValidBundle();
+    bundle.situationalAdhkar = bundle.situationalAdhkar.filter(
+      (row) => firstMembership(row).category !== "illness" || firstMembership(row).order <= 2,
+    );
+    const firstIllness = bundle.situationalAdhkar.find(
+      (row) => firstMembership(row).category === "illness",
+    );
+    if (!firstIllness) throw new Error("expected an illness fixture row");
+    firstIllness.memberships = [
+      { category: "illness", order: 1 },
+      { category: "illness", order: 3 },
+    ];
+
+    const result = validateCorpusBundle(bundle);
+    expect(result.ok).toBe(false);
+    expect(messagesIn(result, "situational-adhkar.json")).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/already listed in Category "illness"/),
+        expect.stringMatching(/illness.*requires at least 3 newly added Adhkar \(found 2\)/),
+      ]),
+    );
+  });
+
   it("rejects the same position used twice in one Situational Category, across both files", () => {
     const withinNew = buildValidBundle();
     withinNew.situationalAdhkar[1] = {
@@ -1246,8 +1363,24 @@ describe("validateCorpusBundle: cross-file invariants", () => {
     const floorsOnly = atCategoryFloors();
     expect(floorsOnly.v1Enrichments.length + floorsOnly.situationalAdhkar.length).toBe(75);
 
-    expect(messagesIn(validateCorpusBundle(floorsOnly), "situational-adhkar.json")).toContainEqual(
-      expect.stringMatching(/Expected at least 81 unique Adhkar.*found 75/),
+    const result = validateCorpusBundle(floorsOnly);
+    expect(messagesIn(result, "situational-adhkar.json")).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/Expected at least 24 newly added Adhkar.*found 18/),
+        expect.stringMatching(/Expected at least 81 unique Adhkar.*found 75/),
+      ]),
+    );
+  });
+
+  it("reports fewer than 24 new Adhkar even if extra v1 rows push the total above 81", () => {
+    const bundle = atCategoryFloors();
+    for (let i = 1; i <= 7; i++) {
+      bundle.v1Enrichments.push(v1Row(57 + i));
+    }
+    expect(bundle.v1Enrichments.length + bundle.situationalAdhkar.length).toBe(82);
+
+    expect(messagesIn(validateCorpusBundle(bundle), "situational-adhkar.json")).toContainEqual(
+      expect.stringMatching(/Expected at least 24 newly added Adhkar.*found 18/),
     );
   });
 

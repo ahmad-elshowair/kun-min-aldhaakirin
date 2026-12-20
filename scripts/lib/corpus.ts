@@ -47,7 +47,7 @@ export const SUNNAH_SLUG_TO_BOOK: Record<string, { ar: string; en: string }> = {
   bukhari: { ar: "صحيح البخاري", en: "Sahih al-Bukhari" },
   muslim: { ar: "صحيح مسلم", en: "Sahih Muslim" },
   abudawud: { ar: "سنن أبي داود", en: "Sunan Abi Dawud" },
-  tirmidhi: { ar: "جامع الترمذي", en: "Jami\` at-Tirmidhi" },
+  tirmidhi: { ar: "جامع الترمذي", en: "Jami` at-Tirmidhi" },
   nasai: { ar: "سنن النسائي", en: "Sunan an-Nasa'i" },
   ibnmajah: { ar: "سنن ابن ماجه", en: "Sunan Ibn Majah" },
   malik: { ar: "الموطأ", en: "Muwatta Malik" },
@@ -216,7 +216,7 @@ export interface ICitation {
  * null while the Citation is empty, because no report with an accepted Grade
  * was found for the live Dhikr.
  */
-export type TEmptyTableCitation = { [K in keyof ICitation]: string | null };
+export type TNullableCitation = { [K in keyof ICitation]: string | null };
 
 /** One Dhikr's position inside one Category. */
 export interface IMembership {
@@ -225,7 +225,7 @@ export interface IMembership {
 }
 
 /** What the Corpus adds to one preserved v1 row; the v1 content itself never appears here. */
-export interface IV1Enrichment extends TEmptyTableCitation {
+export interface IV1Enrichment extends TNullableCitation {
   id: string;
   hisn_number: number | null;
   bless_en: string | null;
@@ -381,14 +381,12 @@ const membershipSchema = z
 
 // ───── CITATION RULES ──────────────────────────────
 
-const SUNNAH_CITATION_URL_REGEX =
-  /^https:\/\/sunnah\.com\/([a-z0-9]+):([^/?#]+)$/;
+const SUNNAH_PATH_REGEX = /^\/([a-z0-9]+):([^/?#]+)$/;
 
-const MUTTARFAQ_SOURCE_BOOKS: ReadonlySet<string> = new Set(
-  [SUNNAH_SLUG_TO_BOOK.bukhari?.en, SUNNAH_SLUG_TO_BOOK.muslim?.en].map(
-    (book) => normalizeWhitespace(book ?? "").toLowerCase(),
-  ),
-);
+const MUTTAFAQ_BOOKS: ReadonlyArray<{ ar: string; en: string }> = [
+  { ar: "صحيح البخاري", en: "Sahih al-Bukhari" },
+  { ar: "صحيح مسلم", en: "Sahih Muslim" },
+];
 
 const compactLatin = (text: string): string =>
   text.toLowerCase().replace(/[^a-z]/g, "");
@@ -401,13 +399,22 @@ const HISN_BOOK_NAME_AR = "حصنالمسلم";
 /** The Citation fields plus the Hisn number the fallback-link rule compares against. */
 type TCitationRulesInput = ICitation & { hisn_number: number | null };
 
-const sameBook = (
+const sameBookAr = (
+  book: { ar: string; en: string },
+  row: TCitationRulesInput,
+): boolean => normalizeArabic(book.ar) === normalizeArabic(row.source_book_ar);
+
+const sameBookEn = (
   book: { ar: string; en: string },
   row: TCitationRulesInput,
 ): boolean =>
-  normalizeArabic(book.ar) === normalizeArabic(row.source_book_ar) ||
   normalizeWhitespace(book.en).toLowerCase() ===
-    normalizeWhitespace(row.source_book_en).toLowerCase();
+  normalizeWhitespace(row.source_book_en).toLowerCase();
+
+const sameBook = (
+  book: { ar: string; en: string },
+  row: TCitationRulesInput,
+): boolean => sameBookAr(book, row) && sameBookEn(book, row);
 
 /**
  * Grade agreement and the Citation↔Source link rules, as `[path, message]`
@@ -426,9 +433,7 @@ function citationIssues(
     issues.push(["grade_ar", grade.reason]);
   } else if (
     grade.grade_en === "Muttafaq Alayh" &&
-    !MUTTARFAQ_SOURCE_BOOKS.has(
-      normalizeWhitespace(row.source_book_en).toLowerCase(),
-    )
+    !MUTTAFAQ_BOOKS.some((book) => sameBook(book, row))
   ) {
     issues.push([
       "grade_en",
@@ -449,10 +454,32 @@ function citationIssues(
     ]);
   }
 
-  const match = SUNNAH_CITATION_URL_REGEX.exec(row.source_url);
-  if (match) {
-    const slug = match[1] ?? "";
-    const number = match[2] ?? "";
+  let parsedUrl: URL | null = null;
+  try {
+    parsedUrl = new URL(row.source_url);
+  } catch {
+    return issues;
+  }
+  if (
+    parsedUrl.hostname === "sunnah.com" ||
+    parsedUrl.hostname === "www.sunnah.com"
+  ) {
+    const pathMatch = SUNNAH_PATH_REGEX.exec(parsedUrl.pathname);
+    if (
+      parsedUrl.hostname !== "sunnah.com" ||
+      parsedUrl.search !== "" ||
+      parsedUrl.hash !== "" ||
+      !pathMatch
+    ) {
+      issues.push([
+        "source_url",
+        "A sunnah.com Source link must use the canonical https://sunnah.com/<collection>:<number> form",
+      ]);
+      return issues;
+    }
+
+    const slug = pathMatch[1] ?? "";
+    const number = pathMatch[2] ?? "";
 
     if (slug === "hisn") {
       if (Number(number) !== row.hisn_number) {
@@ -474,11 +501,19 @@ function citationIssues(
           "source_url",
           `Collection "${slug}" is not one the Corpus cites`,
         ]);
-      } else if (!sameBook(book, row)) {
-        issues.push([
-          "source_book_en",
-          `Source book does not match the collection in the Source link (${book.ar} / ${book.en})`,
-        ]);
+      } else {
+        if (!sameBookAr(book, row)) {
+          issues.push([
+            "source_book_ar",
+            `Arabic Source book does not match the collection in the Source link (${book.ar})`,
+          ]);
+        }
+        if (!sameBookEn(book, row)) {
+          issues.push([
+            "source_book_en",
+            `English Source book does not match the collection in the Source link (${book.en})`,
+          ]);
+        }
       }
       if (number !== row.hadith_number) {
         issues.push([
@@ -503,14 +538,14 @@ const quoteList = (fields: readonly string[]): string => {
       : last;
 };
 
-const hasCitation = (row: TEmptyTableCitation): row is ICitation =>
+const hasCitation = (row: TNullableCitation): row is ICitation =>
   CITATION_FIELDS.every((field) => row[field] !== null);
 
 /**
  * The Citation of a preserved v1 row, or null while it is empty: the live
  * Dhikr has no report with an accepted Grade, so the app shows no Citation.
  */
-export function citationOf(row: TEmptyTableCitation): ICitation | null {
+export function citationOf(row: TNullableCitation): ICitation | null {
   return hasCitation(row) ? row : null;
 }
 
@@ -552,7 +587,7 @@ const addIssues = (
 };
 
 /** Rewrites a Grade pair to its canonical spelling once both sides have been found to agree. */
-const withCanonicalGrade = <T extends TEmptyTableCitation>(
+const withCanonicalGrade = <T extends TNullableCitation>(
   row: T,
   mode: TGradeMode,
 ): T => {
@@ -749,16 +784,14 @@ function shapeIssues(error: z.ZodError): ICorpusIssue[] {
   }));
 }
 
-/** Rules that need more than one row: the Category set, the pinned ids, Hisn numbers, memberships and minimums. */
-function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
+function categoryIssues(categories: readonly ICategory[]): ICorpusIssue[] {
   const issues: ICorpusIssue[] = [];
-
-  // ── Categories: the canonical twelve, each flagged the right way
   const categoriesByName = new Map<
     string,
     { category: ICategory; index: number }
   >();
-  bundle.categories.forEach((category, index) => {
+
+  categories.forEach((category, index) => {
     if (categoriesByName.has(category.name)) {
       issues.push({
         file: "categories.json",
@@ -775,11 +808,11 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
     ...DAILY_ROUTINE_CATEGORY_NAMES,
     ...CORE_SITUATIONAL_CATEGORY_NAMES,
   ];
-  for (const name of categoriesByName.keys()) {
+  for (const [name, entry] of categoriesByName) {
     if (canonicalNames.includes(name)) continue;
     issues.push({
       file: "categories.json",
-      index: categoriesByName.get(name)?.index ?? null,
+      index: entry.index,
       path: "name",
       message: `Category "${name}" is not part of the canonical twelve`,
     });
@@ -810,17 +843,24 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
     checkFlag(name, false, "Situational");
   }
 
-  // ── v1 enrichments: one per live row, each pinned id once
-  if (bundle.v1Enrichments.length !== V1_ROW_COUNT) {
+  return issues;
+}
+
+function v1IdentityIssues(
+  v1Enrichments: readonly IV1Enrichment[],
+): ICorpusIssue[] {
+  const issues: ICorpusIssue[] = [];
+  if (v1Enrichments.length !== V1_ROW_COUNT) {
     issues.push({
       file: "v1-enrichments.json",
       index: null,
       path: "",
-      message: `Expected exactly ${V1_ROW_COUNT} enrichment records, one per live v1 row (found ${bundle.v1Enrichments.length})`,
+      message: `Expected exactly ${V1_ROW_COUNT} enrichment records, one per live v1 row (found ${v1Enrichments.length})`,
     });
   }
+
   const seenIds = new Set<string>();
-  bundle.v1Enrichments.forEach((row, index) => {
+  v1Enrichments.forEach((row, index) => {
     if (seenIds.has(row.id)) {
       issues.push({
         file: "v1-enrichments.json",
@@ -833,9 +873,17 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
     seenIds.add(row.id);
   });
 
-  // ── Hisn numbers name one Dhikr in the whole Corpus
+  return issues;
+}
+
+function hisnNumberIssues(
+  v1Enrichments: readonly IV1Enrichment[],
+  situationalAdhkar: readonly ISituationalDhikr[],
+): ICorpusIssue[] {
+  const issues: ICorpusIssue[] = [];
   const seenHisnNumbers = new Set<number>();
-  const checkHisnNumber = (
+
+  const check = (
     file: TCorpusFile,
     index: number,
     hisnNumber: number | null,
@@ -852,14 +900,19 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
     }
     seenHisnNumbers.add(hisnNumber);
   };
-  bundle.v1Enrichments.forEach((row, index) =>
-    checkHisnNumber("v1-enrichments.json", index, row.hisn_number),
+
+  v1Enrichments.forEach((row, index) =>
+    check("v1-enrichments.json", index, row.hisn_number),
   );
-  bundle.situationalAdhkar.forEach((row, index) =>
-    checkHisnNumber("situational-adhkar.json", index, row.hisn_number),
+  situationalAdhkar.forEach((row, index) =>
+    check("situational-adhkar.json", index, row.hisn_number),
   );
 
-  // ── Memberships: Situational Categories only, one place per Dhikr and per position
+  return issues;
+}
+
+function membershipAndFloorIssues(bundle: ICorpusBundle): ICorpusIssue[] {
+  const issues: ICorpusIssue[] = [];
   const situationalCategoryNames = new Set(
     bundle.categories
       .filter((category) => !category.is_daily_routine)
@@ -905,7 +958,8 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
         return;
       }
       const usage = usageOf(membership.category);
-      if (usage.dhikr.has(dhikrKey)) {
+      const isDuplicateDhikr = usage.dhikr.has(dhikrKey);
+      if (isDuplicateDhikr) {
         issues.push({
           file,
           index,
@@ -923,8 +977,10 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
         });
       }
       usage.orders.add(membership.order);
-      if (isNew) usage.newAdhkar += 1;
-      else usage.linkedV1 += 1;
+      if (!isDuplicateDhikr) {
+        if (isNew) usage.newAdhkar += 1;
+        else usage.linkedV1 += 1;
+      }
     });
   };
 
@@ -943,13 +999,12 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
       "situational-adhkar.json",
       index,
       "memberships",
-      `hisn:${row.hisn_number}`,
+      `new:${index}`,
       row.memberships,
       true,
     ),
   );
 
-  // ── Minimums per Situational Category, then the Corpus as a whole
   for (const name of CORE_SITUATIONAL_CATEGORY_NAMES) {
     const minimum = SITUATIONAL_CATEGORY_MINIMUMS[name];
     const usage = usageOf(name);
@@ -972,6 +1027,15 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
     }
   }
 
+  if (bundle.situationalAdhkar.length < MIN_NEW_ADHKAR) {
+    issues.push({
+      file: "situational-adhkar.json",
+      index: null,
+      path: "",
+      message: `Expected at least ${MIN_NEW_ADHKAR} newly added Adhkar (found ${bundle.situationalAdhkar.length})`,
+    });
+  }
+
   const uniqueAdhkar =
     bundle.v1Enrichments.length + bundle.situationalAdhkar.length;
   if (uniqueAdhkar < MIN_UNIQUE_ADHKAR) {
@@ -984,6 +1048,16 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
   }
 
   return issues;
+}
+
+/** Rules that need more than one row: the Category set, the pinned ids, Hisn numbers, memberships and minimums. */
+function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
+  return [
+    ...categoryIssues(bundle.categories),
+    ...v1IdentityIssues(bundle.v1Enrichments),
+    ...hisnNumberIssues(bundle.v1Enrichments, bundle.situationalAdhkar),
+    ...membershipAndFloorIssues(bundle),
+  ];
 }
 
 /**

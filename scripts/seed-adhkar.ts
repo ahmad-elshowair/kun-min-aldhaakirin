@@ -80,8 +80,7 @@ export function formatCorpusSummary(bundle: ICorpusBundle): string {
 
 /** Validates the Corpus and prints its counts; reads no environment variable and makes no database call. */
 async function main(args: readonly string[]): Promise<void> {
-  const mode = parseSeedArgs(args);
-  if (mode !== "validate_only") return;
+  parseSeedArgs(args);
 
   const bundle = await loadCorpusFromDisk();
   process.stdout.write(`${formatCorpusSummary(bundle)}\n`);

@@ -29,17 +29,21 @@ export interface IV1Snapshot {
   rows: ISnapshotRow[];
 }
 
+const v1CoreFieldsShape = {
+  id: z.uuid(),
+  dhikr: z.string().min(1),
+  translation: z.string().nullable(),
+  transliteration: z.string().nullable(),
+  bless: z.string().nullable(),
+  repeat: z.number().int(),
+  audio: z.string().nullable(),
+} satisfies z.ZodRawShape;
+
 const snapshotSchema = z.object({
   exported_at: z.string(),
   rows: z.array(
     z.object({
-      id: z.uuid(),
-      dhikr: z.string().min(1),
-      translation: z.string().nullable(),
-      transliteration: z.string().nullable(),
-      bless: z.string().nullable(),
-      repeat: z.number().int(),
-      audio: z.string().nullable(),
+      ...v1CoreFieldsShape,
       memberships: z.array(
         z.object({
           name: z.string().min(1),
@@ -58,13 +62,7 @@ const SELECT =
   "adhkar_types(order, types(name, is_daily_routine))";
 
 const liveRowSchema = z.object({
-  id: z.uuid(),
-  dhikr: z.string().min(1),
-  translation: z.string().nullable(),
-  transliteration: z.string().nullable(),
-  bless: z.string().nullable(),
-  repeat: z.number().int(),
-  audio: z.string().nullable(),
+  ...v1CoreFieldsShape,
   adhkar_types: z.array(
     z.object({
       order: z.number().int(),
@@ -106,7 +104,7 @@ export function diffV1Snapshots(
   const afterById = new Map(after.rows.map((row) => [row.id, row]));
   const diffs: string[] = [];
 
-  for (const expected of [...before.rows].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+  for (const expected of [...before.rows].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     const actual = afterById.get(expected.id);
     if (!actual) {
       diffs.push(`${expected.id}: row is missing`);
@@ -195,21 +193,23 @@ async function fetchSnapshot(client: SupabaseClient): Promise<IV1Snapshot> {
 }
 
 async function main(args: readonly string[]): Promise<void> {
+  const comparePath = parseComparePath(args);
+  const before =
+    comparePath === null
+      ? null
+      : snapshotSchema.parse(JSON.parse(await readFile(comparePath, "utf8")));
+
   const env = parseReadOnlyEnv(process.env);
   const client: SupabaseClient = createClient(env.supabaseUrl, env.supabaseAnonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const live = await fetchSnapshot(client);
 
-  const comparePath = parseComparePath(args);
-  if (comparePath === null) {
+  if (before === null) {
     process.stdout.write(`${JSON.stringify(live, null, 2)}\n`);
     return;
   }
 
-  const before = snapshotSchema.parse(
-    JSON.parse(await readFile(comparePath, "utf8")),
-  );
   const diffs = diffV1Snapshots(before, live);
   if (diffs.length > 0) {
     throw new Error(
