@@ -66,6 +66,10 @@ _Avoid_: Topic, theme, situation page
 A short label on a single Dhikr naming a life situation it fits, used by Search. A Situation tag is not a Category.
 _Avoid_: Tag, keyword, topic
 
+**Category membership**:
+The link that places one Dhikr in one Category at a fixed position. A Dhikr that fits several Categories has one membership in each.
+_Avoid_: Link, pivot row, adhkar_types entry
+
 ## Finding
 
 **Search query**:
@@ -83,3 +87,9 @@ _Avoid_: Semantic search, vector search, AI search
 **Meaning vector**:
 The numeric representation of a Dhikr's bilingual text, Categories, and Situation tags used by Hybrid search for meaning matching.
 _Avoid_: Vector, embedding vector, AI vector
+
+## Loading the Corpus
+
+**Pipeline run**:
+One operator-started execution of a Corpus workflow: validation, seeding, meaning-vector generation, or verification. It ends with a structured summary and never shows secrets.
+_Avoid_: Script run, job, batch

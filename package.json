@@ -9,7 +9,9 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:offline": "playwright test"
+    "test:offline": "playwright test",
+    "snapshot:v1": "node --env-file-if-exists=.env --import tsx scripts/export-v1-snapshot.ts",
+    "corpus:validate": "node --import tsx scripts/seed-adhkar.ts --validate-only"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
@@ -32,21 +34,25 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@ai-sdk/google": "^4.0.146",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.3.3",
     "@playwright/test": "^1.65.2",
+    "@supabase/supabase-js": "^2.48.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20.19.33",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.3.1",
+    "ai": "^7.1.15",
     "eslint": "^9.39.2",
     "eslint-config-next": "15.1.2",
     "jsdom": "^31.0.1",
     "postcss": "^8.5.6",
     "serwist": "^9.5.13",
     "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
