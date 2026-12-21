@@ -12,7 +12,6 @@ export interface ISnapshotMembership {
   is_daily_routine: boolean;
 }
 
-/** One live row reduced to the seven v1 fields plus its Category memberships. */
 export interface ISnapshotRow {
   id: string;
   dhikr: string;
@@ -55,8 +54,7 @@ const snapshotSchema = z.object({
   ),
 }) satisfies z.ZodType<IV1Snapshot>;
 
-// The embedded resource is a LEFT JOIN, so a row linked to no Category still
-// comes back, with an empty membership array.
+// LEFT JOIN keeps uncategorized live rows in the snapshot.
 const SELECT =
   "id, dhikr, translation, transliteration, bless, repeat, audio, " +
   "adhkar_types(order, types(name, is_daily_routine))";
@@ -85,18 +83,14 @@ const V1_CORE_FIELDS = [
   "audio",
 ] as const;
 
-/** Daily-routine links as `name#order` strings in a stable order, so array order in the database cannot fake a difference. */
+// Sort `name#order` strings so DB row order cannot cause false diffs.
 const dailyRoutineLinks = (row: ISnapshotRow): string[] =>
   row.memberships
     .filter((membership) => membership.is_daily_routine)
     .map((membership) => `${membership.name}#${membership.order}`)
     .sort();
 
-/**
- * Lists every way the rows pinned in `before` differ from `after`: a changed
- * core field, a changed Daily-routine link or order, or a row that is gone.
- * Rows first seen after the export and Situational links are not compared.
- */
+/** Diffs pinned `before` rows against `after` on core v1 fields and Daily-routine links/order. */
 export function diffV1Snapshots(
   before: IV1Snapshot,
   after: IV1Snapshot,
@@ -131,12 +125,9 @@ export function diffV1Snapshots(
   return diffs;
 }
 
-/**
- * Returns the path given to `--compare`, or null for a plain export; anything
- * else fails, so a typo cannot turn a check into a plain export. A leading `--`
- * is the end-of-options marker that pnpm forwards along with the arguments.
- */
+/** Parses `--compare <path>` (or null for plain export); rejects typos. */
 export function parseComparePath(args: readonly string[]): string | null {
+  // pnpm forwards `--` with script arguments.
   const operands = args[0] === "--" ? args.slice(1) : args;
   if (operands.length === 0) return null;
   if (operands.length === 2 && operands[0] === "--compare" && operands[1]) {
@@ -153,8 +144,7 @@ export function parseComparePath(args: readonly string[]): string | null {
 
 // ───── LIVE READ ──────────────────────────────
 
-// Supabase caps one response at 1000 rows; a result at the cap would be a silent
-// truncation, so it is refused instead of exported.
+// PostgREST caps responses at 1000 rows; refuse hitting the cap to avoid silent truncation.
 const MAX_ROWS = 1000;
 
 async function fetchSnapshot(client: SupabaseClient): Promise<IV1Snapshot> {
@@ -221,7 +211,7 @@ async function main(args: readonly string[]): Promise<void> {
   );
 }
 
-// Only act as a CLI when executed directly, so tests can import the pure helpers.
+// Guard CLI entry so tests can import pure helpers.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   void runCli(() => main(process.argv.slice(2)));
 }

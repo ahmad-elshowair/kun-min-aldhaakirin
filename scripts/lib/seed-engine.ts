@@ -21,7 +21,6 @@ export interface ILiveCategoryRow {
   is_daily_routine: boolean;
 }
 
-/** One live `adhkar` row as the seed reads it: the v2 Dhikr plus the columns the migrations added around it. */
 export interface ILiveDhikrRow extends IDhikrV2 {
   situation_tags: string[];
   search_text: string | null;
@@ -42,28 +41,26 @@ export interface ISeedSnapshot {
 
 // ───── WRITES ──────────────────────────────
 
-/** What a preserved v1 row may receive: the v2 columns only. No v1 core field is part of the type, so none can be sent. */
+/** Additive v2 columns only; v1 core fields are excluded by type. */
 export type TV1EnrichmentPatch = Pick<
   IV1Enrichment,
   "hisn_number" | "bless_en" | "situation_tags"
 > &
   TNullableCitation;
 
-/** A new Situational Dhikr's columns in `adhkar`; the database assigns its id. */
 export type TSituationalDhikrWrite = Omit<ISituationalDhikr, "memberships" | "review">;
 
 export interface ISeedRepository {
   fetchSnapshot(): Promise<ISeedSnapshot>;
-  /** Inserts or updates Categories keyed by name. Daily-routine Categories are never passed here. */
+  /** Daily-routine Categories are never passed here. */
   upsertSituationalCategories(rows: readonly ICategory[]): Promise<ILiveCategoryRow[]>;
-  /** Sets `hisn_number` to null on the given rows, releasing the numbers for reassignment. */
   clearHisnNumbers(ids: readonly string[]): Promise<void>;
   updateV1Dhikr(id: string, patch: TV1EnrichmentPatch): Promise<void>;
   updateSituationalDhikr(id: string, patch: TSituationalDhikrWrite): Promise<void>;
   insertSituationalDhikr(row: TSituationalDhikrWrite): Promise<{ id: string; hisn_number: number }>;
   upsertMemberships(rows: readonly ILiveMembershipRow[]): Promise<void>;
   deleteMemberships(rows: ReadonlyArray<{ dhikr_id: string; type_id: string }>): Promise<void>;
-  /** Writes `search_text`; with `invalidateEmbedding` the row's vector is cleared so the next embedding run refreshes it. */
+  /** Writes `search_text` and clears `embedding` when `invalidateEmbedding` is true. */
   updateSearchText(id: string, searchText: string, invalidateEmbedding: boolean): Promise<void>;
 }
 
@@ -92,7 +89,6 @@ const sameValue = (live: unknown, next: unknown): boolean =>
       next.every((value, index) => value === live[index])
     : live === next;
 
-/** Whether any column in `next` holds a different value on the live row. */
 function hasChanges(live: object, next: object): boolean {
   const liveRow = live as Record<string, unknown>;
   return Object.entries(next).some(
@@ -139,11 +135,7 @@ const situationalWriteOf = (item: ISituationalDhikr): TSituationalDhikrWrite => 
 
 // ───── ORPHANS ──────────────────────────────
 
-/**
- * Live rows no part of the Corpus claims: neither pinned by id, nor carrying a
- * Hisn number the Corpus gives a Situational Dhikr. Such a row would live on in
- * search unnoticed, so a seed refuses to start while any exists.
- */
+/** Live rows neither pinned by id nor matched by a Situational `hisn_number`. */
 export function findOrphanRows<Row extends { id: string; hisn_number: number | null }>(
   bundle: ICorpusBundle,
   adhkar: readonly Row[],
@@ -161,7 +153,6 @@ export function findOrphanRows<Row extends { id: string; hisn_number: number | n
 
 // ───── PREFLIGHT ──────────────────────────────
 
-/** What a Daily-routine Category must keep exactly as the Corpus holds it: one drifted character would be rewritten onto live data. */
 const DAILY_ROUTINE_GUARDED_COLUMNS = [
   "title_ar",
   "title_en",
@@ -170,11 +161,7 @@ const DAILY_ROUTINE_GUARDED_COLUMNS = [
 
 const list = (values: readonly (string | number)[]): string => values.join(", ");
 
-/**
- * Every reason the Corpus must not be written to this database. All of them are
- * found before the first write, because each one would otherwise leave the
- * live data half-seeded or let a stale row live on in search.
- */
+// Collect all preflight faults before the first write so nothing ends up half-seeded.
 function preflightProblems(
   bundle: ICorpusBundle,
   snapshot: ISeedSnapshot,
@@ -198,7 +185,7 @@ function preflightProblems(
     );
   }
 
-  // A pinned row is updated by id, so it could not receive the new Dhikr's text; the insert that follows would then collide with the unique index.
+  // Pinned rows are updated by id, so claiming a Situational number would collide on insert.
   const collisions = snapshot.adhkar.filter(
     (row) =>
       row.hisn_number !== null &&
@@ -246,7 +233,6 @@ const hisnKeyOf = (hisnNumber: number): string => `hisn:${hisnNumber}`;
 
 const membershipKey = (dhikrId: string, category: string): string => `${dhikrId}|${category}`;
 
-/** The one value a step cannot continue without; its absence is a fault of the plan, never of the data. */
 function mustHave<T>(value: T | undefined, what: string): T {
   if (value === undefined) throw new Error(`${what} is missing from the plan`);
   return value;
@@ -255,13 +241,8 @@ function mustHave<T>(value: T | undefined, what: string): T {
 // ───── PIPELINE ──────────────────────────────
 
 /**
- * Writes the Corpus to the database without ever duplicating or displacing a
- * live row: the 57 v1 rows are matched by their pinned ids and updated in
- * place, new Dhikr are matched by Hisn number, and nothing is written until
- * the whole plan is known to be safe. A dry run follows the same path and only
- * counts, so its summary is exactly what a live run would do next.
- *
- * Throws before the first write when the live data disagrees with the Corpus.
+ * Syncs the Corpus in place without duplicating or displacing live rows; throws before any
+ * write on preflight failure. Dry runs execute the same planning path without mutating.
  */
 export async function runSeedPipeline(
   bundle: ICorpusBundle,
@@ -283,7 +264,7 @@ export async function runSeedPipeline(
 
   const liveById = new Map(snapshot.adhkar.map((row) => [row.id, row]));
   const pinnedIds = new Set(bundle.v1Enrichments.map((row) => row.id));
-  // Only rows outside the pinned set are matched by Hisn number; a pinned row is matched by id alone.
+  // Pinned rows match by id alone; only non-pinned rows match by Hisn number.
   const liveSituationalByHisn = new Map<number, ILiveDhikrRow>();
   for (const row of snapshot.adhkar) {
     if (row.hisn_number !== null && !pinnedIds.has(row.id)) {
@@ -311,8 +292,7 @@ export async function runSeedPipeline(
     elapsedMs: Math.max(0, Math.round(now() - startedMs)),
   });
 
-  // A dry run names rows and Categories that do not exist yet. The names stand in
-  // for their ids inside the plan and never reach the repository.
+  // Dry-run placeholders keep uncreated rows linkable in memory and never reach the repo.
   const placeholderFor = (what: string): string => {
     if (!dryRun) throw new Error(`${what} is not live, so it cannot be linked`);
     return what;
@@ -323,7 +303,7 @@ export async function runSeedPipeline(
   const liveCategoryByName = new Map(
     snapshot.categories.map((row) => [row.name, row]),
   );
-  // Only a Category that is missing or has drifted is written, so a re-run on an unchanged Corpus is a true no-op.
+  // Skip unchanged Categories so re-runs stay true no-ops.
   const categoriesToWrite = bundle.categories.filter((category) => {
     if (category.is_daily_routine) return false;
     const live = liveCategoryByName.get(category.name);
@@ -354,9 +334,7 @@ export async function runSeedPipeline(
     }
   }
 
-  // Pass one clears every Hisn number that is about to move. The unique index
-  // ignores null, so two rows can then exchange numbers, or a number can move
-  // along a chain, without either update crossing the other.
+  // Pass 1 clears changing numbers so swaps and releases never trip the partial unique index (NULLs ignored).
   const toClear = v1Changes.filter(({ id, patch }) => {
     const liveHisnNumber = liveById.get(id)?.hisn_number ?? null;
     return liveHisnNumber !== null && patch.hisn_number !== liveHisnNumber;
@@ -398,8 +376,7 @@ export async function runSeedPipeline(
     summary.situationalInserted += 1;
   }
 
-  // ── Situational memberships: upsert what the Corpus wants, prune what it no longer holds ──
-  // The plan speaks in Category names, which exist in a dry run before their rows do.
+  // ── Situational memberships ──
   const desiredMemberships = new Map<string, IDesiredMembership>();
   const desireMembership = (dhikrId: string, membership: { category: string; order: number }): void => {
     desiredMemberships.set(membershipKey(dhikrId, membership.category), {
@@ -432,7 +409,7 @@ export async function runSeedPipeline(
   const linksToUpsert: ILiveMembershipRow[] = [];
   const linksToDelete: Array<{ dhikr_id: string; type_id: string }> = [];
   const liveSituationalKeys = new Set<string>();
-  // Daily-routine links are never visited, so the plan can neither add nor remove one.
+  // Daily-routine links are never touched.
   for (const link of snapshot.memberships) {
     const category = categoryById.get(link.type_id);
     if (category?.is_daily_routine !== false) continue;
@@ -447,7 +424,6 @@ export async function runSeedPipeline(
     }
   }
   for (const wanted of desiredMemberships.values()) {
-    // A wanted link absent above has no live row yet.
     if (!liveSituationalKeys.has(membershipKey(wanted.dhikr_id, wanted.category))) {
       linksToUpsert.push(toMembershipRow(wanted));
     }
@@ -458,8 +434,7 @@ export async function runSeedPipeline(
   summary.membershipsUpserted = linksToUpsert.length;
   summary.situationalMembershipsPruned = linksToDelete.length;
 
-  // ── search_text: rebuild from the final row and its final Categories ──
-  // The Daily-routine links a row keeps, and the Situational links the Corpus leaves it with.
+  // ── search_text ──
   const dailyRoutineCategoryNames = new Map<string, string[]>();
   for (const link of snapshot.memberships) {
     const category = categoryById.get(link.type_id);
@@ -477,7 +452,6 @@ export async function runSeedPipeline(
     ]);
   }
 
-  // The Corpus holds the canonical titles; a live Category it does not declare keeps its own.
   const corpusCategoryByName = new Map(bundle.categories.map((category) => [category.name, category]));
   const searchTextCategoryOf = (name: string): ISearchTextCategory => {
     const declared = corpusCategoryByName.get(name);
@@ -497,7 +471,7 @@ export async function runSeedPipeline(
   ): Promise<void> => {
     const live = liveById.get(id);
     const next = buildSearchText(content, categoryNames.map(searchTextCategoryOf));
-    // An identical value is left alone, which also keeps the row's vector intact.
+    // Leave unchanged search_text untouched to preserve the row's vector.
     if (live?.search_text === next) return;
 
     const hadEmbedding = live?.has_embedding === true;

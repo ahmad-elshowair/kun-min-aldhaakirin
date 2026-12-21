@@ -12,9 +12,7 @@ export const MIN_BATCH_SIZE = 10;
 export const DEFAULT_BATCH_SIZE = 12;
 export const MAX_BATCH_SIZE = 15;
 export const DEFAULT_DELAY_MS = 1500;
-// The model caps one value at 2,048 tokens. A character count is checked first
-// because it costs nothing, while an over-long value fails its whole batch with
-// a request that cannot be retried.
+// Pre-flight char guard before Gemini's 2,048-token cap avoids paying for non-retryable failures.
 export const MAX_INPUT_CHARS = 6000;
 export const MAX_RETRIES = 5;
 export const BACKOFF_BASE_MS = 2000;
@@ -32,16 +30,11 @@ export interface IEmbeddingInputRow {
 }
 
 const labeledLine = (label: string, value: string | null): string[] => {
-  // An empty label teaches the model nothing, so a line is written only when it has content.
   if (value === null || value.trim() === "") return [];
   return [`${label}: ${value}`];
 };
 
-/**
- * The text one Dhikr is embedded as: a labeled bilingual template of its
- * Categories, Situations, Arabic, English, and optional Virtues. The phonetic
- * transliteration is left out on purpose; keyword search already indexes it.
- */
+/** Labeled bilingual embedding text; omits `transliteration` (already covered by keyword search). */
 export function buildEmbeddingInput(row: IEmbeddingInputRow): string {
   const categories = [...row.categories]
     .sort(compareCategoryNames)
@@ -62,7 +55,6 @@ export function buildEmbeddingInput(row: IEmbeddingInputRow): string {
 
 const embeddingSchema = z.array(z.number()).length(EMBEDDING_DIMENSIONS);
 
-/** What is wrong with one returned vector, or null when its shape is sound. */
 function describeVector(vector: unknown, index: number): string | null {
   if (!Array.isArray(vector)) {
     return `vector ${index} is not an array of numbers`;
@@ -97,11 +89,7 @@ function describeBatchRejection(
   return "the response does not match the embedding contract";
 }
 
-/**
- * Checks a whole provider response before any of it is written: one vector per
- * value requested, each of the column's width, finite throughout, and with a
- * norm the cosine distance can be computed from. Throws on the first fault.
- */
+/** Validates count, dimension, finiteness, and non-zero norm before any write; throws on first fault. */
 export function validateEmbeddingBatch(
   rawVectors: unknown,
   expectedCount: number,
@@ -117,7 +105,7 @@ export function validateEmbeddingBatch(
   }
 
   parsed.data.forEach((vector, index) => {
-    // hypot cannot overflow on values whose norm fits a double; infinity here means the norm itself does not.
+    // Math.hypot avoids overflow on large finite components.
     const norm = Math.hypot(...vector);
     if (!(norm > 0) || !Number.isFinite(norm)) {
       throw new Error(
@@ -131,10 +119,7 @@ export function validateEmbeddingBatch(
 
 // ───── RETRY-AFTER HEADER ──────────────────────────────
 
-/**
- * The wait a Retry-After header asks for, in milliseconds from `nowMs`; null
- * when the header is absent or says nothing usable.
- */
+/** Parses Retry-After (delta-seconds or HTTP-date) to ms from `nowMs`, or null if unusable. */
 export function parseRetryAfterMs(
   headerValue: string | null | undefined,
   nowMs: number,
@@ -145,13 +130,11 @@ export function parseRetryAfterMs(
 
   if (/^\d+$/.test(value)) return Number(value) * 1000;
 
-  // Every HTTP-date starts with a weekday. Without that guard Date.parse would
-  // accept stray numbers such as "-5" as a year and invent a wait from them.
+  // Guard against Date.parse accepting bare numbers like "-5" as years.
   if (!/^[A-Za-z]{3,9}[ ,]/.test(value)) return null;
 
   const resetAtMs = Date.parse(value);
   if (!Number.isFinite(resetAtMs)) return null;
-  // A date already passed asks for no wait, not for a negative one.
   return Math.max(0, resetAtMs - nowMs);
 }
 
@@ -161,11 +144,11 @@ export interface IRetryVerdict {
   retryable: boolean;
   retryAfterMs: number | null;
   statusCode: number | null;
-  /** The provider's own wait is past the pipeline's cap, so retrying sooner would only be refused again. */
+  /** True when Retry-After exceeds BACKOFF_CAP_MS, so retrying early would only fail again. */
   quotaResetExceeded: boolean;
 }
 
-// The codes the SDK treats as a dropped connection; every undici timeout code shares its prefix.
+// Connection codes the SDK treats as transient; undici timeout codes share the UND_ERR_ prefix.
 const CONNECTION_ERROR_CODES: ReadonlySet<string> = new Set([
   "ConnectionRefused",
   "ConnectionClosed",
@@ -179,8 +162,7 @@ const CONNECTION_ERROR_CODES: ReadonlySet<string> = new Set([
 const isConnectionCode = (code: string): boolean =>
   CONNECTION_ERROR_CODES.has(code) || code.startsWith("UND_ERR_");
 
-// The names fetch gives a timeout. The SDK hands these back unwrapped, so they
-// never arrive inside an APICallError.
+// Unwrapped fetch timeout names not delivered inside APICallError.
 const TIMEOUT_ERROR_NAMES: ReadonlySet<string> = new Set([
   "AbortError",
   "TimeoutError",
@@ -193,7 +175,6 @@ const hasOwn = (
 ): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && key in value;
 
-/** The first connection code on an error's cause chain, or null when there is none. */
 function findConnectionCode(error: unknown): string | null {
   const visited = new Set<unknown>();
   let current = error;
@@ -217,11 +198,7 @@ const retryAfterHeaderOf = (
   return entry?.[1];
 };
 
-/**
- * Whether a failed request may be repeated, and how long to wait first. An SDK
- * error carries the HTTP verdict; anything else is repeated only when a
- * connection code or a timeout in its cause chain says the failure was transient.
- */
+/** Classifies SDK HTTP errors or transient connection/timeout failures in the cause chain. */
 export function classifyRetryableError(
   error: unknown,
   nowMs: number = Date.now(),
@@ -258,11 +235,7 @@ export function classifyRetryableError(
 
 // ───── BACKOFF ──────────────────────────────
 
-/**
- * How long to wait before retry attempt `attempt` (counted from 1): the wait the
- * provider asked for, or an exponential backoff with jitter that never exceeds
- * half to all of its nominal delay.
- */
+/** Wait before 1-based retry `attempt`: clamped Retry-After or 50–100% jittered exponential backoff. */
 export function computeBackoffMs(
   attempt: number,
   retryAfterMs: number | null,
@@ -294,12 +267,7 @@ const defaultSleep = (ms: number) =>
 const describeError = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-/**
- * Runs one provider request and repeats it while the failure is one a retry can
- * fix, at most MAX_RETRIES times, waiting what Retry-After asks for or a
- * jittered exponential backoff. A wait past the cap ends the run at once: every
- * retry would be refused the same way until the quota resets.
- */
+/** Runs `request` with up to MAX_RETRIES retries; stops immediately when Retry-After exceeds the cap. */
 export async function callWithRetry<T>(
   request: () => Promise<T>,
   what: string,
@@ -379,7 +347,7 @@ function resolveSetting(
   const setting = value ?? rule.fallback;
   if (rule.accepts(setting)) return setting;
 
-  // A command-line flag arrives as text; it is quoted back so "12.5" is seen as typed.
+  // Quote raw CLI input back so values like "12.5" read as typed.
   const shown =
     received === undefined ? String(setting) : JSON.stringify(received);
   throw new Error(
@@ -387,7 +355,6 @@ function resolveSetting(
   );
 }
 
-/** The batch size a run uses: an integer from ten to fifteen, twelve by default. */
 export function resolveBatchSize(
   value: number | undefined,
   received?: string,
@@ -395,7 +362,6 @@ export function resolveBatchSize(
   return resolveSetting(BATCH_SIZE_RULE, value, received);
 }
 
-/** The pacing delay a run uses: a whole number of milliseconds, 1500 by default. */
 export function resolveDelayMs(
   value: number | undefined,
   received?: string,
@@ -417,14 +383,8 @@ export interface IEmbeddingTargetRow {
 }
 
 export interface IEmbeddingRepository {
-  /** Every row to embed: all of them under `force`, otherwise those still missing a vector. */
   fetchTargetRows(options: { force: boolean }): Promise<IEmbeddingTargetRow[]>;
-  /**
-   * Stores one batch of vectors. Each row is written only while its
-   * `search_text` still equals the one the vector was built from, so a row
-   * changed by a concurrent seed is skipped and reported instead of receiving a
-   * stale vector.
-   */
+  /** Writes vectors only where `search_text` still matches, skipping rows changed mid-run. */
   saveBatch(
     items: ReadonlyArray<{ id: string; search_text: string; vector: number[] }>,
   ): Promise<{
@@ -436,17 +396,13 @@ export interface IEmbeddingRepository {
 export interface IEmbeddingRunOptions {
   dryRun: boolean;
   force: boolean;
-  /** Validated as an integer from ten to fifteen; the final batch may be smaller. */
   batchSize?: number;
-  /** Pacing wait between two batches; validated as an integer of 0 or more. */
   delayMs?: number;
   embedBatch: (texts: string[]) => Promise<unknown>;
   sleep?: (ms: number) => Promise<void>;
   random?: () => number;
   now?: () => number;
-  /** Called after a batch is stored; `saved` and `skippedStale` count that batch alone. */
   onBatchProgress?: (info: {
-    /** Zero-based position of the batch that was just stored. */
     batchIndex: number;
     totalBatches: number;
     saved: number;
@@ -459,11 +415,10 @@ export interface IEmbeddingRunSummary {
   force: boolean;
   batchSize: number;
   delayMs: number;
-  /** Rows in this run's scope: every row under `force`, otherwise those still missing a vector. */
   targetRows: number;
   maxInputChars: number;
   batches: number;
-  /** Requests sent to the provider, retries included: what the quota pays for. */
+  /** Includes retries. */
   apiCalls: number;
   retries: number;
   saved: number;
@@ -471,7 +426,6 @@ export interface IEmbeddingRunSummary {
   elapsedMs: number;
 }
 
-/** Refuses any input past the character limit, naming the row, before a single request is paid for. */
 function assertInputLengths(
   rows: readonly IEmbeddingTargetRow[],
   inputs: readonly string[],
@@ -492,12 +446,7 @@ function assertInputLengths(
   );
 }
 
-/**
- * Embeds the repository's target rows in bounded batches and stores each batch
- * as soon as it validates, so a failed or interrupted run keeps every earlier
- * batch and the next incremental run continues from where it stopped. A dry run
- * reads the target rows, checks their input, and reports what it would send.
- */
+/** Embeds target rows in batches, persisting each validated batch before sleeping so re-runs resume. */
 export async function runEmbeddingPipeline(
   repo: IEmbeddingRepository,
   options: IEmbeddingRunOptions,
@@ -574,7 +523,7 @@ export async function runEmbeddingPipeline(
       summary.skippedStale += outcome.skippedStale;
       lastBatch = outcome;
     } catch (error) {
-      // The failure's message alone would not say how far the run got, which decides what a re-run will do.
+      // Include saved count so the operator knows how much a re-run skips.
       const reason = describeError(error).trimEnd().replace(/\.*$/, "");
       const rowsWord = summary.saved === 1 ? "row was" : "rows were";
       throw new Error(
@@ -590,7 +539,6 @@ export async function runEmbeddingPipeline(
       skippedStale: lastBatch.skippedStale,
     });
 
-    // No wait after the last batch: nothing follows it.
     if (batchIndex < totalBatches - 1) await sleep(delayMs);
   }
 
@@ -599,11 +547,7 @@ export async function runEmbeddingPipeline(
 
 // ───── STORED VECTOR TEXT ──────────────────────────────
 
-/**
- * Reads the text a select returns for a vector column, `[0.1,0.2,...]`. Returns
- * null for anything that is not a JSON array, so a damaged value is refused
- * instead of being read as a vector.
- */
+/** Parses a pgvector text literal (`[0.1,0.2,...]`), returning null if malformed. */
 export function parsePgVector(text: string): unknown {
   if (!text.trim().startsWith("[")) return null;
   try {

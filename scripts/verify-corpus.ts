@@ -42,7 +42,6 @@ import {
 
 // ───── ARGUMENTS ──────────────────────────────
 
-/** The verifier takes no flag: it is one fixed, repeatable pass. Anything else is refused. */
 export function parseVerifyArgs(args: readonly string[]): void {
   const operands = args[0] === "--" ? args.slice(1) : args;
   if (operands.length > 0) {
@@ -54,13 +53,10 @@ export function parseVerifyArgs(args: readonly string[]): void {
 
 export interface ICheckResult {
   name: string;
-  /** What was counted, written on the PASS line. */
   summary: string;
-  /** Empty when the check passed. */
   problems: string[];
 }
 
-/** One live `adhkar` row with everything this pass inspects, the stored vector included. */
 export type TLiveAuditRow = IDhikrV2 & {
   situation_tags: string[];
   search_text: string | null;
@@ -73,7 +69,6 @@ export interface ILiveAudit {
   memberships: ILiveMembershipRow[];
 }
 
-/** Closes a check: its problems are the verdict, and a failed line opens with how many there are. */
 function check(
   name: string,
   summary: string,
@@ -89,7 +84,7 @@ function check(
   };
 }
 
-/** The message an operator can act on: a schema failure names its first fault instead of dumping every issue. */
+/** Summarizes Zod errors to their first fault instead of dumping all issues. */
 export function describeError(error: unknown): string {
   if (error instanceof z.ZodError) {
     const count = error.issues.length;
@@ -116,7 +111,6 @@ const CITATION_COLUMNS = [
 
 type TCitationState = "complete" | "empty" | "partial";
 
-/** Complete, empty, or half-filled. The preserved v1 rows that keep an empty Citation make the last two worth telling apart. */
 export function citationState(row: TNullableCitation): TCitationState {
   const filled = CITATION_COLUMNS.filter((column) => row[column] !== null).length;
   if (filled === 0) return "empty";
@@ -125,7 +119,7 @@ export function citationState(row: TNullableCitation): TCitationState {
 
 export function citationCheck(bundle: ICorpusBundle, rows: readonly TLiveAuditRow[]): ICheckResult {
   const pinnedIds = new Set(bundle.v1Enrichments.map((row) => row.id));
-  // The Corpus itself lists which v1 rows keep an empty Citation: live data must agree with it row for row.
+  // Live empty Citations must match the Corpus row for row.
   const expectedEmptyIds = new Set(
     bundle.v1Enrichments.filter((row) => citationOf(row) === null).map((row) => row.id),
   );
@@ -176,7 +170,7 @@ export function citationCheck(bundle: ICorpusBundle, rows: readonly TLiveAuditRo
 // ───── SEARCH TEXT AND VECTORS ──────────────────────────────
 
 export function searchTextCheck(rows: readonly TLiveAuditRow[]): ICheckResult {
-  // A null is no search text either: `?.trim()` alone would let an untouched column pass.
+  // Reject both null and whitespace-only values (`?.trim()` alone misses null).
   const blank = rows.filter((row) => !row.search_text?.trim());
   return check(
     "search_text coverage",
@@ -279,7 +273,7 @@ export function categoryCheck(
       problems.push(`Situational Category "${name}" lacks its bilingual titles or its flag`);
       continue;
     }
-    // Each Category is measured against the floor the book can fill, not one floor for all eight.
+    // Per-Category floors follow actual Hisn coverage.
     const floor = SITUATIONAL_CATEGORY_MINIMUMS[name];
     const linkedIds = new Set(
       memberships
@@ -343,8 +337,6 @@ interface ISearchProbe {
   category: (typeof CORE_SITUATIONAL_CATEGORY_NAMES)[number];
 }
 
-// One situation per probe, in each language, and one control: each must surface
-// a member of its own Category among the best results.
 const SEARCH_PROBES: readonly ISearchProbe[] = [
   { name: "Arabic worry", query: "أشعر بالقلق والهم والحزن", category: "anxiety" },
   { name: "English worry", query: "feeling anxious, worried, and distressed", category: "anxiety" },
@@ -383,7 +375,6 @@ export async function probeCheck(
     }
 
     try {
-      // The same retries the embedding pipeline uses, so a rate-limited probe waits as a batch would.
       const { value } = await callWithRetry(
         () => embedQuery(probe.query),
         `The ${probe.name} probe`,
@@ -399,7 +390,7 @@ export async function probeCheck(
       const results = searchAdhkarResultListSchema.parse(data);
       if (results.length === 0) throw new Error("hybrid search returned no rows");
 
-      // A row found by keywords alone has no similarity; the best semantic match is what proves meaning search works.
+      // Keyword-only hits have null similarity; check best semantic match instead.
       const similarities = results.flatMap((result) =>
         result.semantic_similarity === null ? [] : [result.semantic_similarity],
       );
@@ -436,8 +427,7 @@ export async function probeCheck(
 
 // ───── LIVE READ ──────────────────────────────
 
-// The row contract the app already validates RPC answers against, plus the
-// three columns only the table exposes.
+// Extend the RPC schema with the three table-only columns.
 const liveAuditRowSchema = dhikrV2RowSchema.extend({
   situation_tags: z.array(z.string()),
   search_text: z.string().nullable(),
@@ -461,7 +451,7 @@ function googleQueryEmbedder(apiKey: string): (text: string) => Promise<unknown>
     const { embedding } = await embed({
       model,
       value: text,
-      // The SDK's own retries are off here too: the retry loop above owns them.
+      // Shared retry loop owns retries here too.
       maxRetries: 0,
       providerOptions: {
         google: {
@@ -491,7 +481,6 @@ export function formatCheckTable(results: readonly ICheckResult[]): string {
 
 // ───── ENTRY ──────────────────────────────
 
-/** Prints the table and fails the process when any check did, so a run is never green by leaving a check out. */
 function report(results: readonly ICheckResult[]): void {
   process.stdout.write(
     `Corpus verification (read-only, public key)\n${formatCheckTable(results)}\n`,
@@ -501,11 +490,9 @@ function report(results: readonly ICheckResult[]): void {
   }
 }
 
-/** One fixed read-only pass: every check that can run reports, and the exit code is 1 when any of them failed. */
 async function main(args: readonly string[], secrets: string[]): Promise<void> {
   parseVerifyArgs(args);
 
-  // A Corpus that does not validate leaves nothing to verify against, so the pass ends here.
   let bundle: ICorpusBundle;
   try {
     bundle = await loadCorpusFromDisk();
@@ -522,7 +509,7 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
     ),
   ];
 
-  // The public key is all this verifier holds for the database; its grants make every read read-only.
+  // Anon key keeps all database reads read-only by DB grants.
   let client: SupabaseClient;
   let audit: ILiveAudit;
   try {
@@ -530,7 +517,7 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
     client = createClient(env.supabaseUrl, env.supabaseAnonKey, CLI_AUTH_OPTIONS);
     audit = await readAudit(client);
   } catch (error) {
-    // Named for what failed: the Corpus did validate, and saying otherwise would send the operator to the wrong file.
+    // Report under its own label so a live-read failure is not blamed on the Corpus.
     report([...results, check("Live read", "", [describeError(error)])]);
     return;
   }
@@ -543,7 +530,7 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
     categoryCheck(bundle, audit),
   );
 
-  // Only the search probes call the provider, so only they need its key; without it the other checks still report.
+  // Provider key is read only here so Checks 1–6 and 8 still run without it.
   try {
     const googleApiKey = parseGoogleApiKey(process.env);
     secrets.push(googleApiKey);
@@ -558,9 +545,8 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
   report(results);
 }
 
-// Only act as a CLI when executed directly, so tests can import the pure checks.
+// Guard CLI entry so tests can import pure checks.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Filled in as credentials are parsed, so an error is redacted with exactly the secrets this process has read.
   const secrets: string[] = [];
   void runCli(() => main(process.argv.slice(2), secrets), () => secrets);
 }

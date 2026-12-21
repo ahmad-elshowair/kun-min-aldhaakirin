@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-/** A view of environment variables: name to value, `undefined` when unset. */
 export type TEnvSource = Readonly<Record<string, string | undefined>>;
 
 export interface IReadOnlyEnv {
@@ -19,8 +18,7 @@ export interface IEmbedEnv extends ISeedEnv {
 
 // ───── SCHEMAS ──────────────────────────────
 
-// Mirrors the unexported nonEmptyEnvString in src/lib/supabase/config.ts: that module
-// keeps it private and this pipeline must not edit src/, so the rule lives twice.
+// Mirrors private nonEmptyEnvString in src/lib/supabase/config.ts to avoid editing src/.
 const nonEmptyEnvString = z
   .string()
   .trim()
@@ -43,14 +41,13 @@ const httpsOrLocalhostUrl = nonEmptyEnvString.refine((value) => {
 
 // ───── KEY SHAPES ──────────────────────────────
 
-// Shape checks stay purely local: a truncated or wrong key is caught before any
-// network call, and the check reveals nothing about a valid key.
+// Local shape checks catch truncated or wrong keys before any network call.
 const GOOGLE_API_KEY_REGEX = /^AIza[0-9A-Za-z_-]{35}$/;
 const SUPABASE_SECRET_KEY_REGEX = /^sb_secret_[0-9A-Za-z_-]+$/;
 
 const serviceRolePayloadSchema = z.object({ role: z.literal("service_role") });
 
-/** A legacy Supabase JWT whose payload grants `service_role`, or a new-format `sb_secret_` key. */
+// Accepts legacy JWTs with role "service_role" or new sb_secret_ keys.
 function isServiceRoleKey(key: string): boolean {
   if (SUPABASE_SECRET_KEY_REGEX.test(key)) return true;
 
@@ -77,11 +74,7 @@ const googleApiKeyString = nonEmptyEnvString.refine(
 
 // ───── PARSING ──────────────────────────────
 
-/**
- * Validates `source` and returns only the named keys.
- * The thrown message lists failing variable names and nothing else, so a malformed
- * key value can never reach a log through it.
- */
+// Throws variable names only, never values.
 function readEnv<S extends z.ZodRawShape>(
   shape: S,
   source: TEnvSource,
@@ -160,10 +153,7 @@ export function parseEmbedEnv(source: TEnvSource): IEmbedEnv {
   };
 }
 
-/**
- * The provider key on its own, for a read-only run that still calls Gemini:
- * such a run must not have to hold the privileged Supabase credential.
- */
+/** Reads only the provider key so read-only checks do not require the service-role key. */
 export function parseGoogleApiKey(source: TEnvSource): string {
   const env = readEnv(
     { GOOGLE_GENERATIVE_AI_API_KEY: googleApiKeyString },
@@ -178,11 +168,7 @@ const REDACTED = "[REDACTED]";
 const BEARER_TOKEN_REGEX = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi;
 const KEY_QUERY_VALUE_REGEX = /\bkey=[^\s&"'<>]+/gi;
 
-/**
- * Removes secret values from text that is about to reach a log: every listed
- * secret, plus credentials that arrive unlisted inside an Authorization header
- * or a `key=` URL parameter.
- */
+/** Scrubs listed secrets plus `Bearer` headers and `key=` query values from log text. */
 export function redactSecrets(
   message: string,
   secrets: readonly string[],
@@ -196,10 +182,7 @@ export function redactSecrets(
     .replace(KEY_QUERY_VALUE_REGEX, `key=${REDACTED}`);
 }
 
-/**
- * Runs a CLI body; any thrown error becomes one redacted stderr message and
- * exit code 1, so no entrypoint can forget the redaction step.
- */
+/** Runs a CLI body; prints redacted errors to stderr and exits 1 on failure. */
 export async function runCli(
   fn: () => Promise<void>,
   getSecrets?: () => readonly string[],

@@ -39,12 +39,9 @@ export type TSeedMode = "validate_only" | "dry-run" | "live";
 const USAGE =
   "Usage: pnpm corpus:validate (offline) | pnpm seed:dry (read-only) | pnpm seed (writes)";
 
-/**
- * Reads the command line. No flag means a live write, so anything that is not
- * exactly one known flag fails loudly instead of falling through to it.
- */
+/** Rejects unknown/extra flags so typos never fall through to a live write. */
 export function parseSeedArgs(args: readonly string[]): TSeedMode {
-  // pnpm forwards the end-of-options marker along with the arguments.
+  // pnpm forwards `--` with script arguments.
   const operands = args[0] === "--" ? args.slice(1) : args;
 
   if (operands.length === 0) return "live";
@@ -59,7 +56,6 @@ export function parseSeedArgs(args: readonly string[]): TSeedMode {
 
 // ───── SUMMARIES ──────────────────────────────
 
-/** The counts a Corpus review starts from, one line per kind of content and then one per Situational Category. */
 export function formatCorpusSummary(bundle: ICorpusBundle): string {
   const dailyRoutine = bundle.categories.filter(
     (category) => category.is_daily_routine,
@@ -67,7 +63,6 @@ export function formatCorpusSummary(bundle: ICorpusBundle): string {
   const withHisnNumber = bundle.v1Enrichments.filter(
     (row) => row.hisn_number !== null,
   ).length;
-  // Stated in every review, so the rows waiting for a verified report are counted, never assumed away.
   const withEmptyCitation = bundle.v1Enrichments.filter(
     (row) => citationOf(row) === null,
   ).length;
@@ -102,7 +97,6 @@ export function formatCorpusSummary(bundle: ICorpusBundle): string {
   return lines.join("\n");
 }
 
-/** A one-line headline that says whether anything was written, then every count of the run. */
 export function formatSeedRunSummary(summary: ISeedRunSummary): string {
   const headline =
     summary.mode === "dry-run"
@@ -113,8 +107,7 @@ export function formatSeedRunSummary(summary: ISeedRunSummary): string {
 
 // ───── LIVE ROW SCHEMAS ──────────────────────────────
 
-// The v2 row contract the app already validates RPC answers against, plus the
-// two columns only the table exposes.
+// Extend the RPC schema with the two table-only columns.
 const liveDhikrRowSchema = dhikrV2RowSchema.extend({
   situation_tags: z.array(z.string()),
   search_text: z.string().nullable(),
@@ -131,7 +124,6 @@ interface IWriteResult {
   error: { message: string; code?: string } | null;
 }
 
-/** Awaits one write and turns a database error into a message that names the write. A PostgREST error carries no credential. */
 async function expectNoError(
   pending: PromiseLike<IWriteResult>,
   what: string,
@@ -145,8 +137,7 @@ async function expectNoError(
 async function fetchSnapshot(client: SupabaseClient): Promise<ISeedSnapshot> {
   const embeddedRowSchema = z.object({ id: z.uuid() });
 
-  // The vector itself is never read: only which rows hold one, so the snapshot
-  // stays small and a changed vector cannot look like a changed row.
+  // Read only embedded row ids to avoid pulling full vectors into memory.
   const [categories, adhkar, embedded, memberships] = await Promise.all([
     readRows(client, "types", "id, name, title_ar, title_en, is_daily_routine", z.array(liveCategoryRowSchema)),
     readRows(client, "adhkar", `${DHIKR_V2_COLUMNS}, situation_tags, search_text`, z.array(liveDhikrRowSchema)),
@@ -167,7 +158,6 @@ async function fetchSnapshot(client: SupabaseClient): Promise<ISeedSnapshot> {
   };
 }
 
-/** The only columns a preserved v1 row may ever receive; a patch naming anything else is refused before it is sent. */
 const V1_WRITABLE_COLUMNS: ReadonlySet<string> = new Set([
   "hisn_number",
   "bless_en",
@@ -223,7 +213,7 @@ function supabaseSeedRepository(client: SupabaseClient): ISeedRepository {
     },
 
     async updateV1Dhikr(id, patch) {
-      // By pinned id, never by Hisn number: the partial unique index would turn a number-based upsert into a second row.
+      // Match by pinned id; the partial unique index makes hisn_number unsafe for v1 rows.
       await expectNoError(
         client.from("adhkar").update(v1PatchRow(patch)).eq("id", id),
         `Updating v1 row ${id}`,
@@ -238,7 +228,7 @@ function supabaseSeedRepository(client: SupabaseClient): ISeedRepository {
     },
 
     async insertSituationalDhikr(row: TSituationalDhikrWrite) {
-      // The id is chosen here so the insert does not depend on the column having a default.
+      // Supply id client-side so inserts do not depend on a column default.
       const { data, error } = await client
         .from("adhkar")
         .insert({ id: randomUUID(), ...row })
@@ -257,10 +247,8 @@ function supabaseSeedRepository(client: SupabaseClient): ISeedRepository {
         client
           .from("adhkar_types")
           .upsert(
-            // A new link needs an id of its own and the column default is not
-            // known, so one is generated here. PostgREST also writes every sent
-            // column on conflict: `order` is kept in step, and the surrogate id
-            // of an existing link is replaced, which nothing references.
+            // Client UUID avoids assuming a default; PostgREST overwrites sent columns on conflict
+            // (unlike `types`, `adhkar_types.id` is an unreferenced surrogate).
             rows.map((row) => ({ id: randomUUID(), ...row })),
             { onConflict: "dhikr_id,type_id" },
           ),
@@ -287,7 +275,6 @@ function supabaseSeedRepository(client: SupabaseClient): ISeedRepository {
           .from("adhkar")
           .update({
             search_text: searchText,
-            // An unchanged row keeps its vector; a changed one is queued for the next embedding run.
             ...(invalidateEmbedding ? { embedding: null } : {}),
           })
           .eq("id", id),
@@ -303,7 +290,7 @@ function createCliClient(supabaseUrl: string, apiKey: string): SupabaseClient {
   return createClient(supabaseUrl, apiKey, CLI_AUTH_OPTIONS);
 }
 
-/** The one credential a mode needs: the public key for a dry run, which the database's grants make read-only, the service role for a live run. */
+// Dry runs use the anon key, which DB grants keep read-only.
 function clientCredentials(mode: TSeedMode, secrets: string[]): { supabaseUrl: string; apiKey: string } {
   if (mode === "dry-run") {
     const env = parseReadOnlyEnv(process.env);
@@ -314,15 +301,10 @@ function clientCredentials(mode: TSeedMode, secrets: string[]): { supabaseUrl: s
   return { supabaseUrl: env.supabaseUrl, apiKey: env.supabaseServiceRoleKey };
 }
 
-/**
- * Validates the Corpus, then either only reports it (`--validate-only`, no
- * environment, no database), previews the run (`--dry-run`, public anon key,
- * read-only by construction), or writes it with the service-role credential.
- */
 async function main(args: readonly string[], secrets: string[]): Promise<void> {
   const mode = parseSeedArgs(args);
 
-  // The Corpus is validated before any credential is read, so a bad file never gets as far as the database.
+  // Validate Corpus before reading credentials or contacting the database.
   const bundle = await loadCorpusFromDisk();
 
   if (mode === "validate_only") {
@@ -339,9 +321,7 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
   process.stdout.write(`${formatSeedRunSummary(summary)}\n`);
 }
 
-// Only act as a CLI when executed directly, so tests can import the pure helpers.
-// `secrets` is filled in as credentials are parsed, so an error is redacted with
-// exactly the secrets this process has read.
+// Guard CLI entry so tests can import pure helpers.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const secrets: string[] = [];
   void runCli(() => main(process.argv.slice(2), secrets), () => secrets);

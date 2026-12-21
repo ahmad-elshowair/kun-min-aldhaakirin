@@ -28,7 +28,7 @@ const CANONICAL_GRADES: ReadonlyArray<{ ar: string; en: string }> = [
   { ar: "حسن", en: "Hasan" },
 ];
 
-/** Qualified Grade pairs from agreeing, documented sources; allowed only on preserved v1 rows. */
+/** Qualified Grade pairs allowed on preserved v1 rows only. */
 export const V1_QUALIFIED_GRADE_ALLOWLIST: ReadonlyArray<{
   ar: string;
   en: string;
@@ -42,7 +42,6 @@ export const V1_QUALIFIED_GRADE_ALLOWLIST: ReadonlyArray<{
   { ar: "إسناده حسن", en: "Hasan Isnad" },
 ];
 
-/** The sunnah.com path slug of each collection the Corpus may cite. */
 export const SUNNAH_SLUG_TO_BOOK: Record<string, { ar: string; en: string }> = {
   bukhari: { ar: "صحيح البخاري", en: "Sahih al-Bukhari" },
   muslim: { ar: "صحيح مسلم", en: "Sahih Muslim" },
@@ -58,7 +57,7 @@ export const SUNNAH_SLUG_TO_BOOK: Record<string, { ar: string; en: string }> = {
 
 // ───── GRADE NORMALIZATION ──────────────────────────────
 
-// Same range src/lib/citations.ts strips; that module keeps its regex private.
+// Matches the private regex in src/lib/citations.ts.
 const ARABIC_DIACRITICS_REGEX =
   /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 
@@ -77,11 +76,7 @@ const normalizeArabicGrade = (grade: string): string =>
 const normalizeEnglishGrade = (grade: string): string =>
   normalizeWhitespace(grade).toLowerCase();
 
-/**
- * Matches a Grade pair against the canonical pairs and, for preserved v1 rows
- * only, the documented qualified allowlist. Both sides must agree exactly after
- * diacritics, case, and whitespace are normalized; anything else is rejected.
- */
+/** Validates Arabic/English Grade agreement after diacritic, case, and whitespace normalization. */
 export function normalizeGradePair(
   gradeAr: string,
   gradeEn: string,
@@ -113,8 +108,7 @@ export function normalizeGradePair(
 
 // ───── SEARCH TEXT (MIRRORS THE SQL FUNCTIONS) ──────────────────────────────
 
-// Same range as public.normalize_arabic in migration 001. JavaScript's \s and
-// PostgreSQL's [[:space:]] agree on every character this Corpus contains.
+// Mirrors public.normalize_arabic in migration 001.
 const LETTER_FOLDS: Record<string, string> = {
   أ: "ا",
   إ: "ا",
@@ -124,7 +118,7 @@ const LETTER_FOLDS: Record<string, string> = {
   ة: "ه",
 };
 
-/** Exact mirror of `public.normalize_arabic`, so a recomputed `search_text` equals what the database stores. */
+/** Exact mirror of `public.normalize_arabic`. */
 export function normalizeArabic(input: string): string {
   return normalizeWhitespace(
     input
@@ -149,18 +143,12 @@ export interface ISearchTextCategory {
   title_en: string;
 }
 
-/** `types.name ASC`: the one order both `search_text` and the embedding input list Categories in. */
 export const compareCategoryNames = (
   a: { name: string },
   b: { name: string },
 ): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
-/**
- * Exact mirror of the `search_text` composition in migration 001: the row's
- * text fields, its Situation tags, then each linked Category's name and titles.
- * Categories are sorted by name because the SQL has no ORDER BY, and a changed
- * pass-in order must never read as a content change.
- */
+/** Exact mirror of migration 001's `search_text`, sorting Categories by name for determinism. */
 export function buildSearchText(
   row: ISearchTextInput,
   categories: readonly ISearchTextCategory[],
@@ -205,7 +193,6 @@ export interface IReview {
   checked_on: string;
 }
 
-/** The eight Citation fields every new Corpus row carries. */
 export interface ICitation {
   narrator_ar: string;
   narrator_en: string;
@@ -217,20 +204,14 @@ export interface ICitation {
   source_url: string;
 }
 
-/**
- * The Citation fields as a preserved v1 row carries them: all filled, or all
- * null while the Citation is empty, because no report with an accepted Grade
- * was found for the live Dhikr.
- */
+/** All fields filled, or all null when no accepted-Grade report exists for a preserved v1 row. */
 export type TNullableCitation = { [K in keyof ICitation]: string | null };
 
-/** One Dhikr's position inside one Category. */
 export interface IMembership {
   category: string;
   order: number;
 }
 
-/** What the Corpus adds to one preserved v1 row; the v1 content itself never appears here. */
 export interface IV1Enrichment extends TNullableCitation {
   id: string;
   hisn_number: number | null;
@@ -262,7 +243,6 @@ export interface ICorpusBundle {
 
 export interface ICorpusIssue {
   file: TCorpusFile;
-  /** The row's position in its file, or null for a file-level rule. */
   index: number | null;
   path: string;
   message: string;
@@ -292,11 +272,6 @@ export const categorySchema = z
   })
   .strict();
 
-/**
- * Situation tags: at least one, none blank or repeated, in ascending order so
- * two files that differ only in writing order cannot hold the same tag twice.
- * Every rule is reported on the array itself, naming the tag that broke it.
- */
 const situationTagsSchema = z
   .array(z.string())
   .min(1)
@@ -327,7 +302,6 @@ const situationTagsSchema = z
   })
   .transform((tags) => tags.map((tag) => tag.trim()));
 
-// Written where a Virtue is absent: the row must say null instead.
 const PLACEHOLDER_VIRTUE_REGEX = /^(n\/a|na|none|null|-|—|…)$/i;
 
 const virtueSchema = z
@@ -340,8 +314,7 @@ const virtueSchema = z
   )
   .nullable();
 
-// The single URL parser of the app; reused so the Corpus accepts exactly what
-// the citation dialog would render.
+// Reuse the app's URL sanitizer so the Corpus matches what the citation dialog renders.
 const sourceUrlSchema = z
   .string()
   .refine(
@@ -361,10 +334,8 @@ const citationShape = {
   source_url: sourceUrlSchema,
 } satisfies z.ZodRawShape;
 
-/** Every Citation field, taken from the row schema so a new field cannot miss the all-or-nothing rule on v1 rows. */
 const CITATION_FIELDS = Object.keys(citationShape) as Array<keyof ICitation>;
 
-/** The same fields on a preserved v1 row, where an empty Citation is all of them null at once. */
 const emptyableCitationShape = {
   narrator_ar: citationShape.narrator_ar.nullable(),
   narrator_en: citationShape.narrator_en.nullable(),
@@ -402,7 +373,6 @@ const compactArabic = (text: string): string =>
 const HISN_BOOK_NAMES = new Set(["hisnalmuslim", "fortressofthemuslim"]);
 const HISN_BOOK_NAME_AR = "حصنالمسلم";
 
-/** The Citation fields plus the Hisn number the fallback-link rule compares against. */
 type TCitationRulesInput = ICitation & { hisn_number: number | null };
 
 const sameBookAr = (
@@ -422,12 +392,7 @@ const sameBook = (
   row: TCitationRulesInput,
 ): boolean => sameBookAr(book, row) && sameBookEn(book, row);
 
-/**
- * Grade agreement and the Citation↔Source link rules, as `[path, message]`
- * pairs: the Source book is the original collection, never Hisn al-Muslim; the
- * hadith number is the collection's own; and a Hisn fallback link points at
- * the row's own entry.
- */
+// Enforce grade agreement, original-collection book names, and sunnah.com URL consistency.
 function citationIssues(
   row: TCitationRulesInput,
   mode: TGradeMode,
@@ -533,7 +498,6 @@ function citationIssues(
   return issues;
 }
 
-/** `"a", "b" and "c"`, so an issue message reads as a sentence. */
 const quoteList = (fields: readonly string[]): string => {
   const quoted = fields.map((field) => `"${field}"`);
   const last = quoted.pop();
@@ -547,21 +511,11 @@ const quoteList = (fields: readonly string[]): string => {
 const hasCitation = (row: TNullableCitation): row is ICitation =>
   CITATION_FIELDS.every((field) => row[field] !== null);
 
-/**
- * The Citation of a preserved v1 row, or null while it is empty: the live
- * Dhikr has no report with an accepted Grade, so the app shows no Citation.
- */
 export function citationOf(row: TNullableCitation): ICitation | null {
   return hasCitation(row) ? row : null;
 }
 
-/**
- * A preserved v1 row carries a complete Citation or none at all. Some live
- * Dhikr have no report with an accepted Grade; their Citation stays empty
- * rather than cite a weak one, and a half-filled Citation would render a
- * badge beside a dead link. An empty Citation cannot carry an English Virtue,
- * which would come from the very report that was rejected.
- */
+// Preserved v1 rows must be either fully cited or entirely empty (with bless_en null).
 function v1CitationIssues(row: IV1Enrichment): Array<[string, string]> {
   if (hasCitation(row)) return citationIssues(row, "allow_v1_qualified");
 
@@ -592,7 +546,6 @@ const addIssues = (
   }
 };
 
-/** Rewrites a Grade pair to its canonical spelling once both sides have been found to agree. */
 const withCanonicalGrade = <T extends TNullableCitation>(
   row: T,
   mode: TGradeMode,
@@ -611,7 +564,7 @@ export const v1EnrichmentSchema = z
     bless_en: virtueSchema,
     ...emptyableCitationShape,
     situation_tags: situationTagsSchema,
-    // A fresh array per row, so later passes cannot share and mutate one list.
+    // Fresh array per row so callers cannot mutate shared state.
     situational_memberships: z
       .array(membershipSchema)
       .optional()
@@ -667,22 +620,13 @@ export const corpusBundleSchema = z
 
 // ───── CORPUS VALIDATION ──────────────────────────────
 
-/** One record per live v1 row: 56 linked to a Daily-routine Category and one uncategorized. */
 export const V1_ROW_COUNT = 57;
 
-/** Newly added Adhkar the Corpus must hold overall, whichever Categories they sit in. */
 export const MIN_NEW_ADHKAR = 24;
 
-/** Fewer Adhkar than this across both files means a Category was emptied while still passing its own minimum. */
 export const MIN_UNIQUE_ADHKAR = V1_ROW_COUNT + MIN_NEW_ADHKAR;
 
-/**
- * What each Situational Category must hold: the product minimum of three newly
- * added Adhkar and four linked in all (new rows plus preserved v1 rows)
- * wherever Hisn al-Muslim holds that many reports with an accepted Grade, and
- * the book's own size where it does not. The owner accepted the smaller
- * Categories over citing a weak report or padding one with a loose fit.
- */
+/** Per-Category floors matching actual Hisn al-Muslim coverage with accepted Grades. */
 export const SITUATIONAL_CATEGORY_MINIMUMS: Readonly<
   Record<
     (typeof CORE_SITUATIONAL_CATEGORY_NAMES)[number],
@@ -699,8 +643,7 @@ export const SITUATIONAL_CATEGORY_MINIMUMS: Readonly<
   protection: { newAdhkar: 1, linked: 6 },
 };
 
-// The shape is checked loosely first, so one malformed file still yields
-// issues for every other file instead of a single opaque type error.
+// Check container shape loosely first so one malformed file does not mask errors in others.
 const bundleShapeSchema = z.object({
   categories: z.array(z.unknown()),
   v1Enrichments: z.array(z.unknown()),
@@ -738,7 +681,7 @@ function parseRows<T>(
     const parsed = schema.safeParse(rawRow);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
-        // A strict object reports every unknown field in one issue; split it so each field is named.
+        // Split unrecognized_keys so every unknown field is reported individually.
         if (issue.code === "unrecognized_keys") {
           issues.push(
             ...issue.keys.map((key) => ({
@@ -1056,7 +999,6 @@ function membershipAndFloorIssues(bundle: ICorpusBundle): ICorpusIssue[] {
   return issues;
 }
 
-/** Rules that need more than one row: the Category set, the pinned ids, Hisn numbers, memberships and minimums. */
 function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
   return [
     ...categoryIssues(bundle.categories),
@@ -1066,12 +1008,7 @@ function crossFileIssues(bundle: ICorpusBundle): ICorpusIssue[] {
   ];
 }
 
-/**
- * Validates the three Corpus files together and reports every problem it can
- * find: file shape, each row on its own, then the rules that span rows. The
- * row rules run first on purpose, because a row that fails them would only
- * mislead the cross-file counts.
- */
+/** Validates shape, row schemas, and cross-file rules; skips cross-file checks when row rules fail. */
 export function validateCorpusBundle(raw: unknown): TCorpusValidationResult {
   const shape = bundleShapeSchema.safeParse(raw);
   if (!shape.success) {
@@ -1112,7 +1049,6 @@ export function validateCorpusBundle(raw: unknown): TCorpusValidationResult {
   return issues.length > 0 ? { ok: false, issues } : { ok: true, bundle };
 }
 
-/** One line per issue, in the same `file[row].field` form the validator reports. */
 export function formatCorpusIssue(issue: ICorpusIssue): string {
   const row = issue.index === null ? "-" : String(issue.index);
   const field = issue.path === "" ? "" : `.${issue.path}`;
@@ -1145,11 +1081,7 @@ async function readJsonFile(filePath: string): Promise<unknown> {
   }
 }
 
-/**
- * Reads the three Corpus files and returns them only when they pass
- * `validateCorpusBundle`; otherwise it throws, listing every failing path so
- * one run is enough to fix the files.
- */
+/** Loads and validates all three Corpus JSON files; throws listing every issue on failure. */
 export async function loadCorpusFromDisk(
   corpusDir: string = resolve(process.cwd(), "data", "hisn-corpus"),
 ): Promise<ICorpusBundle> {

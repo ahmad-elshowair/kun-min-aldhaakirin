@@ -41,14 +41,9 @@ const NUMERIC_ARGS: Record<
   delayMs: { flag: "--delay-ms", resolve: resolveDelayMs },
 };
 
-/**
- * Reads the command line. No flag means a live incremental run, so every
- * setting must be spelled exactly; a mistyped flag fails here instead of
- * quietly turning into a paid run. Each value is checked with the rule the
- * pipeline applies, so a bad one fails before any credential is read.
- */
+/** Rejects unknown/duplicate flags so typos never trigger a paid embedding run. */
 export function parseEmbedArgs(args: readonly string[]): IEmbedCliArgs {
-  // pnpm forwards the end-of-options marker along with the arguments.
+  // pnpm forwards `--` with script arguments.
   const operands = args[0] === "--" ? args.slice(1) : args;
   const parsed: IEmbedCliArgs = { dryRun: false, force: false };
   const given = new Set<string>();
@@ -58,7 +53,7 @@ export function parseEmbedArgs(args: readonly string[]): IEmbedCliArgs {
   const readNumber = (name: TNumericArg, raw: string | undefined): void => {
     if (given.has(name) || raw === undefined) throw usageError();
     given.add(name);
-    // Only digits are a number as typed; "12.5", "-1" or " 12" go to the rule as what they are.
+    // Pass non-digit strings as NaN so the rule reports the raw token.
     const value = /^\d+$/.test(raw) ? Number(raw) : Number.NaN;
     parsed[name] = NUMERIC_ARGS[name].resolve(value, raw);
   };
@@ -90,7 +85,6 @@ export function parseEmbedArgs(args: readonly string[]): IEmbedCliArgs {
 
 // ───── SUMMARY ──────────────────────────────
 
-/** A headline that says what the run did, then every count of the run. */
 export function formatEmbeddingRunSummary(summary: IEmbeddingRunSummary): string {
   const lines = [
     summary.mode === "dry-run"
@@ -108,14 +102,11 @@ export function formatEmbeddingRunSummary(summary: IEmbeddingRunSummary): string
 
 // ───── LIVE ROW SCHEMAS ──────────────────────────────
 
-// The row contract the app already validates RPC answers against, narrowed to
-// what the embedding input is built from.
 const liveTargetRowSchema = dhikrV2RowSchema
   .pick({ id: true, dhikr: true, translation: true, bless: true, bless_en: true })
   .extend({
     situation_tags: z.array(z.string()),
-    // A row without search text has no value to guard its write against a
-    // concurrent change, so the run stops here instead of embedding it.
+    // Required non-null for optimistic-lock matching in saveBatch.
     search_text: z.string(),
     adhkar_types: z.array(
       z.object({
@@ -128,7 +119,7 @@ const liveTargetRowSchema = dhikrV2RowSchema
     ),
   });
 
-// A left join, so a row linked to no Category is still embedded.
+// Left join keeps uncategorized rows in the embedding scope.
 const TARGET_SELECT =
   "id, dhikr, translation, bless, bless_en, situation_tags, search_text, " +
   "adhkar_types!left(types(name, title_ar, title_en))";
@@ -140,7 +131,6 @@ function supabaseEmbeddingRepository(client: SupabaseClient): IEmbeddingReposito
     async fetchTargetRows({ force }) {
       const rows = await readRows(client, "adhkar", TARGET_SELECT, z.array(liveTargetRowSchema), {
         order: "id",
-        // Incremental mode is the default: only rows that still have no vector are read.
         filter: force ? undefined : (query) => query.is("embedding", null),
       });
       return rows.map(
@@ -162,12 +152,11 @@ function supabaseEmbeddingRepository(client: SupabaseClient): IEmbeddingReposito
       let skippedStale = 0;
 
       for (const item of items) {
-        // pgvector reads its text form, `[0.1,0.2,...]`, which is what JSON.stringify writes.
         const { data, error } = await client
           .from("adhkar")
           .update({ embedding: JSON.stringify(item.vector) })
           .eq("id", item.id)
-          // The vector belongs to this exact search text. A row re-seeded meanwhile no longer matches and is left for the next run.
+          // Skip rows whose search_text changed since fetch.
           .eq("search_text", item.search_text)
           .select("id");
 
@@ -197,7 +186,7 @@ function googleEmbedBatch(
     const { embeddings } = await embedMany({
       model,
       values: texts,
-      // The SDK's own retries are off: this pipeline owns every retry, so a rate limit is never retried twice.
+      // Pipeline owns retries so rate limits are never retried twice.
       maxRetries: 0,
       maxParallelCalls: 1,
       providerOptions: {
@@ -213,18 +202,13 @@ function googleEmbedBatch(
 
 // ───── ENTRY ──────────────────────────────
 
-/**
- * Reports what an embedding run would do (`--dry-run`: public anon key, no
- * provider key, no request) or embeds the target rows with the service-role
- * credential and the Gemini key.
- */
 async function main(args: readonly string[], secrets: string[]): Promise<void> {
   const cliArgs = parseEmbedArgs(args);
 
   let client: SupabaseClient;
   let embedBatch: IEmbeddingRunOptions["embedBatch"];
   if (cliArgs.dryRun) {
-    // The public key is all a dry run holds: the database's grants make it read-only by construction.
+    // Anon key is read-only by DB grants and avoids requiring the provider key.
     const env = parseReadOnlyEnv(process.env);
     client = createClient(env.supabaseUrl, env.supabaseAnonKey, CLI_AUTH_OPTIONS);
     embedBatch = async () => {
@@ -254,9 +238,8 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
   process.stdout.write(`${formatEmbeddingRunSummary(summary)}\n`);
 }
 
-// Only act as a CLI when executed directly, so tests can import the pure helpers.
+// Guard CLI entry so tests can import pure helpers.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Filled in as credentials are parsed, so an error is redacted with exactly the secrets this process has read.
   const secrets: string[] = [];
   void runCli(() => main(process.argv.slice(2), secrets), () => secrets);
 }
