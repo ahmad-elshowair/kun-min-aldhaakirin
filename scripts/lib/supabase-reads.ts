@@ -12,6 +12,20 @@ export const CLI_AUTH_OPTIONS = {
   auth: { persistSession: false, autoRefreshToken: false },
 } as const;
 
+export const liveCategoryRowSchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(1),
+  title_ar: z.string().nullable(),
+  title_en: z.string().nullable(),
+  is_daily_routine: z.boolean(),
+});
+
+export const liveMembershipRowSchema = z.object({
+  dhikr_id: z.uuid(),
+  type_id: z.uuid(),
+  order: z.number().int(),
+});
+
 export type TPublicTable = "adhkar" | "adhkar_types" | "types";
 
 // ───── READS ──────────────────────────────

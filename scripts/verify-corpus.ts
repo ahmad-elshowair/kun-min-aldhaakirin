@@ -24,6 +24,7 @@ import {
   callWithRetry,
   parsePgVector,
   validateEmbeddingBatch,
+  type IRetryHooks,
 } from "./lib/embedding-engine";
 import { parseGoogleApiKey, parseReadOnlyEnv, runCli } from "./lib/env";
 import {
@@ -31,7 +32,13 @@ import {
   type ILiveCategoryRow,
   type ILiveMembershipRow,
 } from "./lib/seed-engine";
-import { CLI_AUTH_OPTIONS, DHIKR_V2_COLUMNS, readRows } from "./lib/supabase-reads";
+import {
+  CLI_AUTH_OPTIONS,
+  DHIKR_V2_COLUMNS,
+  liveCategoryRowSchema,
+  liveMembershipRowSchema,
+  readRows,
+} from "./lib/supabase-reads";
 
 // ───── ARGUMENTS ──────────────────────────────
 
@@ -274,13 +281,15 @@ export function categoryCheck(
     }
     // Each Category is measured against the floor the book can fill, not one floor for all eight.
     const floor = SITUATIONAL_CATEGORY_MINIMUMS[name];
-    const linkedIds = memberships
-      .filter((link) => link.type_id === live.id)
-      .map((link) => link.dhikr_id);
-    const newlyAdded = linkedIds.filter((id) => !pinnedIds.has(id)).length;
-    if (linkedIds.length < floor.linked) {
+    const linkedIds = new Set(
+      memberships
+        .filter((link) => link.type_id === live.id)
+        .map((link) => link.dhikr_id),
+    );
+    const newlyAdded = [...linkedIds].filter((id) => !pinnedIds.has(id)).length;
+    if (linkedIds.size < floor.linked) {
       problems.push(
-        `Situational Category "${name}" links ${linkedIds.length} Adhkar, fewer than ${floor.linked}`,
+        `Situational Category "${name}" links ${linkedIds.size} Adhkar, fewer than ${floor.linked}`,
       );
     }
     if (newlyAdded < floor.newAdhkar) {
@@ -344,10 +353,25 @@ const SEARCH_PROBES: readonly ISearchProbe[] = [
 
 const PROBE_RESULT_COUNT = 5;
 
-async function probeCheck(
+export type THybridSearchFn = (params: {
+  query_text: string;
+  query_embedding: string;
+  match_count: number;
+}) => Promise<unknown>;
+
+function supabaseHybridSearch(client: SupabaseClient): THybridSearchFn {
+  return async (params) => {
+    const { data, error } = await client.rpc("search_adhkar_hybrid", params);
+    if (error) throw new Error(`hybrid search failed: ${error.message}`);
+    return data;
+  };
+}
+
+export async function probeCheck(
   bundle: ICorpusBundle,
-  client: SupabaseClient,
+  searchHybrid: THybridSearchFn,
   embedQuery: (text: string) => Promise<unknown>,
+  retryHooks?: IRetryHooks,
 ): Promise<ICheckResult> {
   const problems: string[] = [];
 
@@ -363,14 +387,14 @@ async function probeCheck(
       const { value } = await callWithRetry(
         () => embedQuery(probe.query),
         `The ${probe.name} probe`,
+        retryHooks,
       );
       const vector = validateEmbeddingBatch(value, 1)[0] ?? [];
-      const { data, error } = await client.rpc("search_adhkar_hybrid", {
+      const data = await searchHybrid({
         query_text: probe.query,
         query_embedding: JSON.stringify(vector),
         match_count: PROBE_RESULT_COUNT,
       });
-      if (error) throw new Error(`hybrid search failed: ${error.message}`);
 
       const results = searchAdhkarResultListSchema.parse(data);
       if (results.length === 0) throw new Error("hybrid search returned no rows");
@@ -418,20 +442,6 @@ const liveAuditRowSchema = dhikrV2RowSchema.extend({
   situation_tags: z.array(z.string()),
   search_text: z.string().nullable(),
   embedding: z.string().nullable(),
-});
-
-const liveCategoryRowSchema = z.object({
-  id: z.uuid(),
-  name: z.string().min(1),
-  title_ar: z.string().nullable(),
-  title_en: z.string().nullable(),
-  is_daily_routine: z.boolean(),
-});
-
-const liveMembershipRowSchema = z.object({
-  dhikr_id: z.uuid(),
-  type_id: z.uuid(),
-  order: z.number().int(),
 });
 
 async function readAudit(client: SupabaseClient): Promise<ILiveAudit> {
@@ -537,7 +547,9 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
   try {
     const googleApiKey = parseGoogleApiKey(process.env);
     secrets.push(googleApiKey);
-    results.push(await probeCheck(bundle, client, googleQueryEmbedder(googleApiKey)));
+    results.push(
+      await probeCheck(bundle, supabaseHybridSearch(client), googleQueryEmbedder(googleApiKey)),
+    );
   } catch (error) {
     results.push(check("Meaning-based Hybrid search", "", [describeError(error)]));
   }

@@ -724,12 +724,33 @@ describe("runSeedPipeline hisn_number changes", () => {
     expect(rowOf(state, uuid(6)).hisn_number).toBe(999);
   });
 
-  it("drops a Hisn number to null without clearing it first", async () => {
+  it("clears a Hisn number that drops to null", async () => {
     const { fake, state } = await reseedingWith((bundle) => {
       bundle.v1Enrichments[7] = { ...bundle.v1Enrichments[7]!, hisn_number: null };
     });
 
-    expect(fake.calls.filter((call) => call.startsWith("clearHisnNumbers:"))).toEqual([]);
+    expect(fake.calls.filter((call) => call.startsWith("clearHisnNumbers:"))).toEqual([
+      `clearHisnNumbers:${uuid(8)}`,
+    ]);
+    expect(rowOf(state, uuid(8)).hisn_number).toBeNull();
+  });
+
+  it("releases a Hisn number dropped to null before an earlier v1 row claims it", async () => {
+    const { summary, fake, state } = await reseedingWith((bundle) => {
+      const released = bundle.v1Enrichments[7]!;
+      const claimer = bundle.v1Enrichments[DUPLICATE_TEXT - 1]!;
+      bundle.v1Enrichments[DUPLICATE_TEXT - 1] = {
+        ...claimer,
+        hisn_number: released.hisn_number,
+      };
+      bundle.v1Enrichments[7] = { ...released, hisn_number: null };
+    });
+
+    expect(summary).toMatchObject({ v1Updated: 2, v1Unchanged: 55 });
+    const clearAt = fake.calls.indexOf(`clearHisnNumbers:${uuid(8)}`);
+    expect(clearAt).toBeGreaterThanOrEqual(0);
+    expect(fake.calls.indexOf(`updateV1Dhikr:${uuid(DUPLICATE_TEXT)}`)).toBeGreaterThan(clearAt);
+    expect(rowOf(state, uuid(DUPLICATE_TEXT)).hisn_number).toBe(108);
     expect(rowOf(state, uuid(8)).hisn_number).toBeNull();
   });
 });

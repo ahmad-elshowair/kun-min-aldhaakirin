@@ -27,10 +27,12 @@ import {
   formatCheckTable,
   parseVerifyArgs,
   parityCheck,
+  probeCheck,
   searchTextCheck,
   uniquenessCheck,
   type ICheckResult,
   type ILiveAudit,
+  type THybridSearchFn,
   type TLiveAuditRow,
 } from "../../scripts/verify-corpus";
 
@@ -489,6 +491,169 @@ describe("verify-corpus offline checks", () => {
           rows: dropRows(audit.rows, filled.id),
         }).problems,
       ).toContain(`pinned v1 row ${filled.id} is missing`);
+    });
+
+    it("deduplicates repeated memberships before checking category floors", async () => {
+      const { bundle, audit } = await seededState();
+      const illnessId = typeId("illness");
+      const firstIllness = mustHave(
+        audit.memberships.find((link) => link.type_id === illnessId),
+        "illness membership",
+      );
+      const duplicated = [
+        ...audit.memberships.filter((link) => link.type_id !== illnessId),
+        firstIllness,
+        firstIllness,
+        firstIllness,
+        firstIllness,
+      ];
+      const floor = SITUATIONAL_CATEGORY_MINIMUMS.illness;
+      expect(
+        categoryCheck(bundle, { ...audit, memberships: duplicated }).problems,
+      ).toEqual([
+        `Situational Category "illness" links 1 Adhkar, fewer than ${floor.linked}`,
+        `Situational Category "illness" holds 1 newly added Adhkar, fewer than ${floor.newAdhkar}`,
+      ]);
+    });
+  });
+
+  describe("probeCheck", () => {
+    const unitVector = [new Array(EMBEDDING_DIMENSIONS).fill(0.01)];
+    const embedStub = async () => unitVector;
+    const retryHooks = { sleep: async () => undefined, random: () => 0 };
+
+    const resultRow = (
+      category: { title_ar: string; title_en: string },
+      overrides: Record<string, unknown> = {},
+    ) => ({
+      id: "00000000-0000-4000-8000-000000000001",
+      dhikr: "ذِكْرٌ",
+      translation: "Dhikr",
+      transliteration: "Dhikr",
+      bless: "فضل",
+      bless_en: "Virtue",
+      repeat: 1,
+      audio: null,
+      narrator_ar: "راوٍ",
+      narrator_en: "Narrator",
+      source_book_ar: "صحيح البخاري",
+      source_book_en: "Sahih al-Bukhari",
+      hadith_number: "1",
+      grade_ar: "صحيح",
+      grade_en: "Sahih",
+      source_url: "https://sunnah.com/bukhari:1",
+      hisn_number: 1,
+      categories_ar: [category.title_ar],
+      categories_en: [category.title_en],
+      rrf_score: 0.03,
+      semantic_similarity: 0.85,
+      ...overrides,
+    });
+
+    const categoryFor = (bundle: ICorpusBundle, name: string) =>
+      mustHave(
+        bundle.categories.find((entry) => entry.name === name),
+        `category "${name}"`,
+      );
+
+    it("passes all three probes with valid similarity, matching bilingual categories, and complete citations", async () => {
+      const { bundle } = await seededState();
+      const anxiety = categoryFor(bundle, "anxiety");
+      const mosque = categoryFor(bundle, "mosque");
+      const searchHybrid: THybridSearchFn = async ({ query_text }) => [
+        resultRow(query_text.includes("mosque") ? mosque : anxiety),
+      ];
+
+      const result = await probeCheck(bundle, searchHybrid, embedStub, retryHooks);
+      expect(result.problems).toEqual([]);
+      expect(result.summary).toBe("3 probes each found a member of their own Category");
+    });
+
+    it.each([
+      { label: "null", similarity: null },
+      { label: "zero", similarity: 0 },
+      { label: "above 1", similarity: 1.1 },
+    ])("rejects semantic similarity that is $label", async ({ similarity }) => {
+      const { bundle } = await seededState();
+      const anxiety = categoryFor(bundle, "anxiety");
+      const searchHybrid: THybridSearchFn = async () => [
+        resultRow(anxiety, { semantic_similarity: similarity }),
+      ];
+
+      const result = await probeCheck(bundle, searchHybrid, embedStub, retryHooks);
+      expect(result.problems).toHaveLength(3);
+      for (const problem of result.problems) {
+        expect(problem).toContain("no result carries a semantic similarity inside (0, 1]");
+      }
+    });
+
+    it("rejects when no result belongs to the probe category", async () => {
+      const { bundle } = await seededState();
+      const travel = categoryFor(bundle, "travel");
+      const searchHybrid: THybridSearchFn = async () => [resultRow(travel)];
+
+      const result = await probeCheck(bundle, searchHybrid, embedStub, retryHooks);
+      expect(result.problems).toHaveLength(3);
+      expect(result.problems[0]).toContain('none of the 1 results belongs to "');
+    });
+
+    it("rejects a matched row with a partial citation or missing bilingual categories", async () => {
+      const { bundle } = await seededState();
+      const anxiety = categoryFor(bundle, "anxiety");
+      const mosque = categoryFor(bundle, "mosque");
+
+      const partialCitation = await probeCheck(
+        bundle,
+        async ({ query_text }) => [
+          resultRow(query_text.includes("mosque") ? mosque : anxiety, {
+            narrator_en: null,
+          }),
+        ],
+        embedStub,
+        retryHooks,
+      );
+      expect(partialCitation.problems).toHaveLength(3);
+      expect(partialCitation.problems[0]).toContain("half-filled Citation");
+
+      const missingEn = await probeCheck(
+        bundle,
+        async ({ query_text }) => [
+          resultRow(query_text.includes("mosque") ? mosque : anxiety, {
+            categories_en: [],
+          }),
+        ],
+        embedStub,
+        retryHooks,
+      );
+      expect(missingEn.problems).toHaveLength(3);
+      expect(missingEn.problems[0]).toContain("bilingual Categories");
+    });
+
+    it("reports an RPC error or malformed payload under the probe name", async () => {
+      const { bundle } = await seededState();
+
+      const rpcFail = await probeCheck(
+        bundle,
+        async () => {
+          throw new Error("hybrid search failed: boom");
+        },
+        embedStub,
+        retryHooks,
+      );
+      expect(rpcFail.problems).toEqual([
+        "Arabic worry: hybrid search failed: boom",
+        "English worry: hybrid search failed: boom",
+        "control, the mosque: hybrid search failed: boom",
+      ]);
+
+      const malformed = await probeCheck(
+        bundle,
+        async () => [{ unexpected: true }],
+        embedStub,
+        retryHooks,
+      );
+      expect(malformed.problems).toHaveLength(3);
+      expect(malformed.problems[0]).toMatch(/^Arabic worry: \d+ malformed values; /);
     });
   });
 

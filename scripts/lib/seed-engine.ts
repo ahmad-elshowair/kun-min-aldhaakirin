@@ -359,11 +359,7 @@ export async function runSeedPipeline(
   // along a chain, without either update crossing the other.
   const toClear = v1Changes.filter(({ id, patch }) => {
     const liveHisnNumber = liveById.get(id)?.hisn_number ?? null;
-    return (
-      liveHisnNumber !== null &&
-      patch.hisn_number !== null &&
-      patch.hisn_number !== liveHisnNumber
-    );
+    return liveHisnNumber !== null && patch.hisn_number !== liveHisnNumber;
   });
   if (!dryRun && toClear.length > 0) {
     await repo.clearHisnNumbers(toClear.map(({ id }) => id));

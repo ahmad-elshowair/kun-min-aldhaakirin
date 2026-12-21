@@ -278,7 +278,7 @@ export function computeBackoffMs(
   return nominalMs * (0.5 + 0.5 * randomFn());
 }
 
-// ───── RETRYED REQUEST ──────────────────────────────
+// ───── RETRIED REQUEST ──────────────────────────────
 
 export interface IRetryHooks {
   sleep?: (ms: number) => Promise<void>;

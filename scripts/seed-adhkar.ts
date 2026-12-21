@@ -15,7 +15,13 @@ import {
   parseSeedEnv,
   runCli,
 } from "./lib/env";
-import { CLI_AUTH_OPTIONS, DHIKR_V2_COLUMNS, readRows } from "./lib/supabase-reads";
+import {
+  CLI_AUTH_OPTIONS,
+  DHIKR_V2_COLUMNS,
+  liveCategoryRowSchema,
+  liveMembershipRowSchema,
+  readRows,
+} from "./lib/supabase-reads";
 import {
   runSeedPipeline,
   type ILiveMembershipRow,
@@ -107,25 +113,11 @@ export function formatSeedRunSummary(summary: ISeedRunSummary): string {
 
 // ───── LIVE ROW SCHEMAS ──────────────────────────────
 
-const liveCategoryRowSchema = z.object({
-  id: z.uuid(),
-  name: z.string().min(1),
-  title_ar: z.string().nullable(),
-  title_en: z.string().nullable(),
-  is_daily_routine: z.boolean(),
-});
-
 // The v2 row contract the app already validates RPC answers against, plus the
 // two columns only the table exposes.
 const liveDhikrRowSchema = dhikrV2RowSchema.extend({
   situation_tags: z.array(z.string()),
   search_text: z.string().nullable(),
-});
-
-const liveMembershipRowSchema = z.object({
-  dhikr_id: z.uuid(),
-  type_id: z.uuid(),
-  order: z.number().int(),
 });
 
 const insertedRowSchema = z.object({
