@@ -385,6 +385,7 @@ const validSeedEnv = {
   [PRIVILEGED_KEY]: serviceRoleJwt,
 };
 const validGoogleKey = `AIza${"a".repeat(35)}`;
+const newGoogleKey = `AQ.${"a".repeat(50)}`;
 
 describe("parseSeedEnv", () => {
   it("accepts a JWT whose payload carries the service_role role", () => {
@@ -465,11 +466,25 @@ describe("parseEmbedEnv", () => {
     });
   });
 
+  it("accepts the AQ. auth key AI Studio issues now", () => {
+    expect(
+      parseEmbedEnv({ ...validEmbedEnv, [PROVIDER_KEY]: newGoogleKey }),
+    ).toEqual({
+      supabaseUrl: publicUrl,
+      supabaseServiceRoleKey: serviceRoleJwt,
+      googleApiKey: newGoogleKey,
+    });
+  });
+
   it.each([
     { reason: "one character short", key: `AIza${"a".repeat(34)}` },
     { reason: "one character long", key: `AIza${"a".repeat(36)}` },
     { reason: "missing the AIza prefix", key: "a".repeat(39) },
     { reason: "padded with a character outside base64url", key: `AIza${"a".repeat(34)}=` },
+    { reason: "one character short after the AQ. prefix", key: `AQ.${"a".repeat(49)}` },
+    { reason: "one character long after the AQ. prefix", key: `AQ.${"a".repeat(51)}` },
+    { reason: "padded with the AQ. prefix and a character outside base64url", key: `AQ.${"a".repeat(49)}=` },
+    { reason: "using a lower-case aq. prefix", key: `aq.${"a".repeat(50)}` },
   ])("rejects a Gemini key that is $reason", ({ key }) => {
     expect(() =>
       parseEmbedEnv({ ...validEmbedEnv, [PROVIDER_KEY]: key }),
