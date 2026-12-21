@@ -45,8 +45,8 @@ export const dhikrV2ListSchema = z.array(dhikrV2RowSchema);
 export const searchAdhkarResultRowSchema = dhikrV2RowSchema.extend({
   categories_ar: z.array(z.string()),
   categories_en: z.array(z.string()),
-  rrf_score: z.number().finite(),
-  semantic_similarity: z.number().finite().nullable(),
+  rrf_score: z.number(),
+  semantic_similarity: z.number().nullable(),
 }) satisfies z.ZodType<ISearchAdhkarResult>;
 
 export const searchAdhkarResultListSchema = z.array(

@@ -149,6 +149,12 @@ export interface ISearchTextCategory {
   title_en: string;
 }
 
+/** `types.name ASC`: the one order both `search_text` and the embedding input list Categories in. */
+export const compareCategoryNames = (
+  a: { name: string },
+  b: { name: string },
+): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
 /**
  * Exact mirror of the `search_text` composition in migration 001: the row's
  * text fields, its Situation tags, then each linked Category's name and titles.
@@ -160,7 +166,7 @@ export function buildSearchText(
   categories: readonly ISearchTextCategory[],
 ): string {
   const categoryText = [...categories]
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .sort(compareCategoryNames)
     .map(
       (category) =>
         `${category.name} ${category.title_ar} ${category.title_en}`,

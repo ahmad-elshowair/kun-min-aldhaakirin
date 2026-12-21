@@ -11,7 +11,12 @@
     "test": "vitest run",
     "test:offline": "playwright test",
     "snapshot:v1": "node --env-file-if-exists=.env --import tsx scripts/export-v1-snapshot.ts",
-    "corpus:validate": "node --import tsx scripts/seed-adhkar.ts --validate-only"
+    "corpus:validate": "node --import tsx scripts/seed-adhkar.ts --validate-only",
+    "seed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed-adhkar.ts",
+    "seed:dry": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed-adhkar.ts --dry-run",
+    "embed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/embed-adhkar.ts",
+    "embed:dry": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/embed-adhkar.ts --dry-run",
+    "verify:corpus": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/verify-corpus.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",

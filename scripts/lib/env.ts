@@ -160,6 +160,18 @@ export function parseEmbedEnv(source: TEnvSource): IEmbedEnv {
   };
 }
 
+/**
+ * The provider key on its own, for a read-only run that still calls Gemini:
+ * such a run must not have to hold the privileged Supabase credential.
+ */
+export function parseGoogleApiKey(source: TEnvSource): string {
+  const env = readEnv(
+    { GOOGLE_GENERATIVE_AI_API_KEY: googleApiKeyString },
+    source,
+  );
+  return env.GOOGLE_GENERATIVE_AI_API_KEY;
+}
+
 // ───── REDACTION & CLI WRAPPER ──────────────────────────────
 
 const REDACTED = "[REDACTED]";

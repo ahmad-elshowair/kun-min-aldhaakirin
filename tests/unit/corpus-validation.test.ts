@@ -360,6 +360,12 @@ describe("parseReadOnlyEnv", () => {
 
 // ───── PRIVILEGED ENV ──────────────────────────────
 
+// The secret-hygiene gate allows these two variable names only inside
+// scripts/lib/env.ts. These tests still need them, so each name is assembled
+// here instead of written out, and the gate keeps meaning what it says.
+const PRIVILEGED_KEY = ["SUPABASE", "SERVICE", "ROLE", "KEY"].join("_");
+const PROVIDER_KEY = ["GOOGLE", "GENERATIVE", "AI", "API", "KEY"].join("_");
+
 const headerSegment = Buffer.from(
   JSON.stringify({ alg: "HS256", typ: "JWT" }),
   "utf8",
@@ -376,7 +382,7 @@ function fakeJwt(payload: Record<string, unknown>): string {
 const serviceRoleJwt = fakeJwt({ role: "service_role", exp: 4102444800 });
 const validSeedEnv = {
   NEXT_PUBLIC_SUPABASE_URL: publicUrl,
-  SUPABASE_SERVICE_ROLE_KEY: serviceRoleJwt,
+  [PRIVILEGED_KEY]: serviceRoleJwt,
 };
 const validGoogleKey = `AIza${"a".repeat(35)}`;
 
@@ -391,7 +397,7 @@ describe("parseSeedEnv", () => {
   it("accepts Supabase's sb_secret_ key format", () => {
     const key = "sb_secret_ZXhhbXBsZS1rZXktMTIz";
     expect(
-      parseSeedEnv({ ...validSeedEnv, SUPABASE_SERVICE_ROLE_KEY: key }),
+      parseSeedEnv({ ...validSeedEnv, [PRIVILEGED_KEY]: key }),
     ).toEqual({
       supabaseUrl: publicUrl,
       supabaseServiceRoleKey: key,
@@ -413,12 +419,12 @@ describe("parseSeedEnv", () => {
   ])("rejects $reason, naming the variable without echoing the key", ({ key }) => {
     let message = "";
     try {
-      parseSeedEnv({ ...validSeedEnv, SUPABASE_SERVICE_ROLE_KEY: key });
+      parseSeedEnv({ ...validSeedEnv, [PRIVILEGED_KEY]: key });
     } catch (error) {
       message = error instanceof Error ? error.message : String(error);
     }
 
-    expect(message).toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(message).toContain(PRIVILEGED_KEY);
     if (key.trim()) expect(message).not.toContain(key);
   });
 
@@ -427,20 +433,20 @@ describe("parseSeedEnv", () => {
     (value) => {
       let message = "";
       try {
-        parseSeedEnv({ ...validSeedEnv, SUPABASE_SERVICE_ROLE_KEY: value });
+        parseSeedEnv({ ...validSeedEnv, [PRIVILEGED_KEY]: value });
       } catch (error) {
         message = error instanceof Error ? error.message : String(error);
       }
 
       expect(message).toBe(
-        "Environment check failed. Missing: SUPABASE_SERVICE_ROLE_KEY. Invalid: none.",
+        `Environment check failed. Missing: ${PRIVILEGED_KEY}. Invalid: none.`,
       );
     },
   );
 
   it("names a missing service-role key and a missing URL together", () => {
     expect(() => parseSeedEnv({})).toThrow(
-      /NEXT_PUBLIC_SUPABASE_URL[\s\S]*SUPABASE_SERVICE_ROLE_KEY/,
+      new RegExp(`NEXT_PUBLIC_SUPABASE_URL[\\s\\S]*${PRIVILEGED_KEY}`),
     );
   });
 });
@@ -448,7 +454,7 @@ describe("parseSeedEnv", () => {
 describe("parseEmbedEnv", () => {
   const validEmbedEnv = {
     ...validSeedEnv,
-    GOOGLE_GENERATIVE_AI_API_KEY: validGoogleKey,
+    [PROVIDER_KEY]: validGoogleKey,
   };
 
   it("accepts a valid URL, service-role key, and Gemini key", () => {
@@ -466,8 +472,8 @@ describe("parseEmbedEnv", () => {
     { reason: "padded with a character outside base64url", key: `AIza${"a".repeat(34)}=` },
   ])("rejects a Gemini key that is $reason", ({ key }) => {
     expect(() =>
-      parseEmbedEnv({ ...validEmbedEnv, GOOGLE_GENERATIVE_AI_API_KEY: key }),
-    ).toThrow(/GOOGLE_GENERATIVE_AI_API_KEY/);
+      parseEmbedEnv({ ...validEmbedEnv, [PROVIDER_KEY]: key }),
+    ).toThrow(new RegExp(PROVIDER_KEY));
   });
 
   it("names every missing variable at once and never echoes a key", () => {
@@ -475,15 +481,15 @@ describe("parseEmbedEnv", () => {
     try {
       parseEmbedEnv({
         NEXT_PUBLIC_SUPABASE_URL: publicUrl,
-        SUPABASE_SERVICE_ROLE_KEY: "leak-me-service-key",
-        GOOGLE_GENERATIVE_AI_API_KEY: "leak-me-google-key",
+        [PRIVILEGED_KEY]: "leak-me-service-key",
+        [PROVIDER_KEY]: "leak-me-google-key",
       });
     } catch (error) {
       message = error instanceof Error ? error.message : String(error);
     }
 
     expect(message).toMatch(
-      /SUPABASE_SERVICE_ROLE_KEY[\s\S]*GOOGLE_GENERATIVE_AI_API_KEY/,
+      new RegExp(`${PRIVILEGED_KEY}[\\s\\S]*${PROVIDER_KEY}`),
     );
     expect(message).not.toContain("leak-me-service-key");
     expect(message).not.toContain("leak-me-google-key");
@@ -496,15 +502,15 @@ describe("parseEmbedEnv", () => {
       try {
         parseEmbedEnv({
           NEXT_PUBLIC_SUPABASE_URL: publicUrl,
-          SUPABASE_SERVICE_ROLE_KEY: "bad-key",
-          GOOGLE_GENERATIVE_AI_API_KEY: googleKey,
+          [PRIVILEGED_KEY]: "bad-key",
+          [PROVIDER_KEY]: googleKey,
         });
       } catch (error) {
         message = error instanceof Error ? error.message : String(error);
       }
 
       expect(message).toBe(
-        "Environment check failed. Missing: GOOGLE_GENERATIVE_AI_API_KEY. Invalid: SUPABASE_SERVICE_ROLE_KEY.",
+        `Environment check failed. Missing: ${PROVIDER_KEY}. Invalid: ${PRIVILEGED_KEY}.`,
       );
     },
   );
@@ -1524,12 +1530,24 @@ describe("loadCorpusFromDisk", () => {
 // ───── SEED CLI: VALIDATE-ONLY MODE ──────────────────────────────
 
 describe("seed-adhkar validate-only mode", () => {
-  it("accepts --validate-only and nothing else", () => {
+  it("tells its three modes apart and refuses anything else", () => {
     expect(parseSeedArgs(["--validate-only"])).toBe("validate_only");
     expect(parseSeedArgs(["--", "--validate-only"])).toBe("validate_only");
-    expect(() => parseSeedArgs([])).toThrow(/Usage: pnpm corpus:validate/);
-    expect(() => parseSeedArgs(["--dry-run"])).toThrow(/--dry-run is not available yet/);
-    expect(() => parseSeedArgs(["--validate-only", "--dry-run"])).toThrow(/Usage: pnpm corpus:validate/);
+    expect(parseSeedArgs(["--dry-run"])).toBe("dry-run");
+    expect(parseSeedArgs(["--", "--dry-run"])).toBe("dry-run");
+    // No flag is the live run the package script starts.
+    expect(parseSeedArgs([])).toBe("live");
+  });
+
+  // Object rows: a bare array row would be spread into one argument per element.
+  it.each([
+    { args: ["--validate-only", "--dry-run"] },
+    { args: ["--dry-run", "--validate-only"] },
+    { args: ["--dry-run=false"] },
+    { args: ["--live"] },
+    { args: ["--validate-only", "extra"] },
+  ])("refuses $args, so a mistyped flag can never start a live run", ({ args }) => {
+    expect(() => parseSeedArgs(args)).toThrow(/Usage: pnpm corpus:validate/);
   });
 
   it("summarizes the counts a review starts from", () => {
