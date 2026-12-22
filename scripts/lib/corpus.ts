@@ -515,7 +515,7 @@ export function citationOf(row: TNullableCitation): ICitation | null {
   return hasCitation(row) ? row : null;
 }
 
-// Preserved v1 rows must be either fully cited or entirely empty (with bless_en null).
+// Preserved v1 rows must be either fully cited or entirely empty; an English Virtue may still translate the row's Arabic virtue.
 function v1CitationIssues(row: IV1Enrichment): Array<[string, string]> {
   if (hasCitation(row)) return citationIssues(row, "allow_v1_qualified");
 
@@ -526,12 +526,6 @@ function v1CitationIssues(row: IV1Enrichment): Array<[string, string]> {
     issues.push([
       empty[0] ?? "",
       `Citation is incomplete: ${quoteList(filled)} ${filled.length === 1 ? "is" : "are"} filled while ${quoteList(empty)} ${empty.length === 1 ? "is" : "are"} empty; a Citation is either complete or entirely empty`,
-    ]);
-  }
-  if (row.bless_en !== null) {
-    issues.push([
-      "bless_en",
-      "An English Virtue needs the verified Citation that reports it; an empty Citation cannot carry one",
     ]);
   }
   return issues;

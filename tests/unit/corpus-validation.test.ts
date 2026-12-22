@@ -837,14 +837,14 @@ describe("validateCorpusBundle: row rules", () => {
     );
   });
 
-  it("rejects an English Virtue on a preserved v1 row with an empty Citation", () => {
+  it("accepts an English Virtue on a preserved v1 row with an empty Citation", () => {
     const bundle = buildValidBundle();
     bundle.v1Enrichments[0] = {
       ...uncitedV1Row(1),
       bless_en: "It will suffice him against everything.",
     };
 
-    expectIssue(validateCorpusBundle(bundle), "v1-enrichments.json[0].bless_en");
+    expect(validateCorpusBundle(bundle).ok).toBe(true);
   });
 
   it("reports a missing review block on each file", () => {
@@ -1538,6 +1538,33 @@ describe("loadCorpusFromDisk", () => {
       "e07f45b5-00af-41f0-aaf0-e86af7f34e31",
       "e0f9c868-6faf-41f3-8b62-08efb402a48c",
       "ecf848f8-4b1b-4f36-a01f-5ec01b01b062",
+    ]);
+  });
+
+  it("carries an English Virtue on the seven empty-Citation live rows with an Arabic virtue and leaves the other five null", async () => {
+    const bundle = await loadCorpusFromDisk();
+    const emptyCitationRows = bundle.v1Enrichments.filter((row) => citationOf(row) === null);
+
+    expect(
+      emptyCitationRows.filter((row) => row.bless_en !== null).map((row) => row.id),
+    ).toEqual([
+      "087f5580-f3c1-40e4-9184-91d2190270ef",
+      "386086c5-5c00-4d17-93a9-518a30522e03",
+      "5787da1a-ab90-4484-b1b3-68f0e5c1c0d9",
+      "784683a0-f6fa-4677-bd13-8da4da8b68f6",
+      "b342251d-2089-45d1-a0ce-52cc0e472c33",
+      "e07f45b5-00af-41f0-aaf0-e86af7f34e31",
+      "ecf848f8-4b1b-4f36-a01f-5ec01b01b062",
+    ]);
+
+    expect(
+      emptyCitationRows.filter((row) => row.bless_en === null).map((row) => row.id),
+    ).toEqual([
+      "0471c8ec-3ec6-40e9-b0c8-1a10877983ed",
+      "0e8edfdc-0186-45ef-b810-1c51107416a2",
+      "2e7ec741-34b9-47e5-99ff-98fbf7ec0c8a",
+      "d64bfa20-032c-45a6-924e-b2f716b08111",
+      "e0f9c868-6faf-41f3-8b62-08efb402a48c",
     ]);
   });
 });
