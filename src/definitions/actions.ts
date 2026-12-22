@@ -4,7 +4,7 @@ export type TActionErrorKind =
   | "data_source_failure"
   | "missing_configuration";
 
-export interface TActionError {
+export interface IActionError {
   kind: TActionErrorKind;
   operation: "fetchAdhkarByTypeV2" | "searchAdhkarHybrid";
   message: string;
@@ -12,5 +12,4 @@ export interface TActionError {
 
 export type TActionResult<T> =
   | { ok: true; data: T }
-  | { ok: false; error: TActionError };
-
+  | { ok: false; error: IActionError };

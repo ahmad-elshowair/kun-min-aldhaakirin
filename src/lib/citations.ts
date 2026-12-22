@@ -1,12 +1,12 @@
 import type {
-  TCardSource,
+  ICardSource,
   TDhikrCitationInput,
   TDialogMode,
   TGradeVariant,
   TLanguage,
-  TLocalizedField,
-  TResolvedDhikrCitation,
-  TResolvedGrade,
+  ILocalizedField,
+  IResolvedDhikrCitation,
+  IResolvedGrade,
 } from "@/definitions";
 
 // ───── CONSTANTS ──────────────────────────────
@@ -171,7 +171,7 @@ function resolveLocalizedField(
   arValue: string | null | undefined,
   enValue: string | null | undefined,
   language: TLanguage,
-): TLocalizedField | null {
+): ILocalizedField | null {
   const ar = normalizeOptionalText(arValue);
   const en = normalizeOptionalText(enValue);
   const primary = language === "ar" ? ar : en;
@@ -202,7 +202,7 @@ function resolveLocalizedField(
 export function resolveDhikrCitation(
   input: TDhikrCitationInput,
   language: TLanguage,
-): TResolvedDhikrCitation {
+): IResolvedDhikrCitation {
   const labels = CITATION_LABELS[language];
 
   const virtue = resolveLocalizedField(input.bless, input.bless_en, language);
@@ -229,7 +229,7 @@ export function resolveDhikrCitation(
     input.grade_en,
     language,
   );
-  const grade: TResolvedGrade | null =
+  const grade: IResolvedGrade | null =
     gradeVariant && gradeField
       ? { variant: gradeVariant, ...gradeField }
       : null;
@@ -264,7 +264,7 @@ export function resolveDhikrCitation(
   const displaySourceBook = normalizeOptionalText(
     language === "ar" ? input.source_book_ar : input.source_book_en,
   );
-  const cardSource: TCardSource | null = displaySourceBook
+  const cardSource: ICardSource | null = displaySourceBook
     ? { book: displaySourceBook, hadithNumber }
     : null;
 

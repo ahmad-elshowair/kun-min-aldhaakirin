@@ -3,7 +3,7 @@ import {
   fetchAzkarByType,
   searchAdhkarHybrid,
 } from "@/actions";
-import type { TDhikrV2, TSearchAdhkarResult } from "@/definitions";
+import type { IDhikrV2, ISearchAdhkarResult } from "@/definitions";
 import type { Mock } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -33,7 +33,7 @@ const SUPABASE_URL = "https://example.supabase.co";
 const SUPABASE_ANON_KEY = "test-anon-key";
 
 /** One Adhkar of the current corpus: Virtue, Citation and Hisn number still empty. */
-const DHIKR_ROW: TDhikrV2 = {
+const DHIKR_ROW: IDhikrV2 = {
   id: "0f3e8b2c-5c1d-4e7a-9b60-2d4c6a8e1f03",
   dhikr: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ",
   translation: "We have entered the morning and the dominion belongs to Allah",
@@ -73,7 +73,7 @@ const DHIKR_V2_FIELDS = [
   "transliteration",
 ];
 
-const SEARCH_RESULT_ROW: TSearchAdhkarResult = {
+const SEARCH_RESULT_ROW: ISearchAdhkarResult = {
   ...DHIKR_ROW,
   categories_ar: ["أذكار الصباح"],
   categories_en: ["Morning Adhkar"],

@@ -1,0 +1,1391 @@
+[
+  {
+    "id": "011be0b6-7436-47a9-94e3-c20c5af82ad4",
+    "hisn_number": 82,
+    "bless_en": null,
+    "narrator_ar": "أبو بكرة",
+    "narrator_en": "Abu Bakrah",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "5090",
+    "grade_ar": "إسناده حسن",
+    "grade_en": "Hasan Isnad",
+    "source_url": "https://sunnah.com/abudawud:5090",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "صباح",
+      "عافية",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "0438979c-77b7-4f54-913e-d5fe4481e54f",
+    "hisn_number": 70,
+    "bless_en": null,
+    "narrator_ar": "عقبة بن عامر",
+    "narrator_en": "Uqbah ibn Amir",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "1523",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/abudawud:1523",
+    "situation_tags": [
+      "prayer",
+      "protection",
+      "بعد الصلاة",
+      "حماية",
+      "معوذات"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "0471c8ec-3ec6-40e9-b0c8-1a10877983ed",
+    "hisn_number": 89,
+    "bless_en": null,
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "morning",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "06a949ac-1eb5-4e56-b6fb-8ebcf1fb5841",
+    "hisn_number": 105,
+    "bless_en": null,
+    "narrator_ar": "حذيفة",
+    "narrator_en": "Hudhaifa",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6312",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6312",
+    "situation_tags": [
+      "sleeping",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "080bb311-c5e5-486b-b935-337e7d3699e1",
+    "hisn_number": 76,
+    "bless_en": "They will serve you for every purpose.",
+    "narrator_ar": "عبد الله بن خبيب",
+    "narrator_en": "Abdullah ibn Khubayb",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "5082",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/abudawud:5082",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "protection",
+      "حماية",
+      "صباح",
+      "مساء",
+      "معوذات"
+    ],
+    "situational_memberships": [
+      {
+        "category": "protection",
+        "order": 2
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "087f5580-f3c1-40e4-9184-91d2190270ef",
+    "hisn_number": 83,
+    "bless_en": "Whoever says it, Allah will suffice him for what concerns him of the affairs of this world and the Hereafter.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "morning",
+      "توكل",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "09dea294-48e6-45af-8d95-ff48fa86612f",
+    "hisn_number": 87,
+    "bless_en": "It is a duty upon Allah to please him.",
+    "narrator_ar": "ثوبان",
+    "narrator_en": "Thawban",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3389",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/tirmidhi:3389",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "0e8edfdc-0186-45ef-b810-1c51107416a2",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "morning",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "1661be19-de9c-4e29-b0bc-684eb00d1611",
+    "hisn_number": 79,
+    "bless_en": "If somebody recites it during the day with firm faith in it, and dies on the same day before the evening, he will be from the people of Paradise; and if somebody recites it at night with firm faith in it, and dies before the morning, he will be from the people of Paradise.",
+    "narrator_ar": "شداد بن أوس",
+    "narrator_en": "Shaddad bin Aus",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6306",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6306",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "استغفار",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "1818c559-95fb-4b32-85e1-d6f38d616e72",
+    "hisn_number": 85,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3392",
+    "grade_ar": "حسن صحيح",
+    "grade_en": "Hasan Sahih",
+    "source_url": "https://sunnah.com/tirmidhi:3392",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "sleeping",
+      "استعاذة",
+      "صباح",
+      "مساء",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "23497027-d15c-4fec-b90f-62e24fb74004",
+    "hisn_number": 193,
+    "bless_en": null,
+    "narrator_ar": "سليمان بن سرد",
+    "narrator_en": "Sulaiman bin Sarad",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6115",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6115",
+    "situation_tags": [
+      "anger",
+      "evening",
+      "morning",
+      "prayer",
+      "استعاذة",
+      "بعد الصلاة",
+      "صباح",
+      "غضب",
+      "مساء"
+    ],
+    "situational_memberships": [
+      {
+        "category": "anger",
+        "order": 1
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "2732226c-adfd-469d-a65a-4fd1d5444745",
+    "hisn_number": 107,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2713",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2713",
+    "situation_tags": [
+      "protection",
+      "حماية",
+      "نوم"
+    ],
+    "situational_memberships": [
+      {
+        "category": "protection",
+        "order": 4
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "2a65cd44-bf58-49ce-86e3-7d370f44ef56",
+    "hisn_number": 84,
+    "bless_en": null,
+    "narrator_ar": "عبد الله بن عمر",
+    "narrator_en": "Abdullah ibn Umar",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "5074",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/abudawud:5074",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "صباح",
+      "عافية",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "2b2162f4-1865-4889-868d-702df135902a",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "أبو بكرة",
+    "narrator_en": "Abu Bakrah",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "5090",
+    "grade_ar": "إسناده حسن",
+    "grade_en": "Hasan Isnad",
+    "source_url": "https://sunnah.com/abudawud:5090",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "استعاذة",
+      "حماية",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "2e7ec741-34b9-47e5-99ff-98fbf7ec0c8a",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "morning",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "343c2430-7b06-488d-8e98-f589e1525499",
+    "hisn_number": 96,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Huraira",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6307",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6307",
+    "situation_tags": [
+      "morning",
+      "استغفار",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "386086c5-5c00-4d17-93a9-518a30522e03",
+    "hisn_number": 81,
+    "bless_en": "Whoever says it in the morning has given thanks for that day.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "morning",
+      "شكر",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "3b38b1c7-ed4f-4f13-b1ab-2083b36b0b97",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "597a",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:597a",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "3dcc62e9-c0d1-4bd9-b7ee-db289fda65c8",
+    "hisn_number": 78,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3391",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/tirmidhi:3391",
+    "situation_tags": [
+      "morning",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "3ef14c0e-6eff-4425-aae9-d3113929c278",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "عبد الله بن مسعود",
+    "narrator_en": "Abdullah bin Mas'ud",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2723",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2723",
+    "situation_tags": [
+      "evening",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "411aa770-abfe-45e5-8103-ecde69e312b2",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3391",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/tirmidhi:3391",
+    "situation_tags": [
+      "evening",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "4f942b91-aaf4-4b09-815f-42d1c0196f37",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "عبد الله بن مسعود",
+    "narrator_en": "Abdullah bin Mas'ud",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3390",
+    "grade_ar": "حسن صحيح",
+    "grade_en": "Hasan Sahih",
+    "source_url": "https://sunnah.com/tirmidhi:3390",
+    "situation_tags": [
+      "evening",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "4fa7957e-3311-4f1c-8ee6-02997f9b561d",
+    "hisn_number": 91,
+    "bless_en": "Will be forgiven all his sins even if they were as much as the foam of the sea.",
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Huraira",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6405",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6405",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "تسبيح",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "5787da1a-ab90-4484-b1b3-68f0e5c1c0d9",
+    "hisn_number": null,
+    "bless_en": "Whoever says it, Allah will free him from the Fire.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "5ce475e1-c1b6-43f6-8df5-6bebc8c230a8",
+    "hisn_number": 88,
+    "bless_en": null,
+    "narrator_ar": "أنس بن مالك",
+    "narrator_en": "Anas bin Malik",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3524",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/tirmidhi:3524",
+    "situation_tags": [
+      "anxiety",
+      "evening",
+      "morning",
+      "حزن",
+      "صباح",
+      "مساء",
+      "هم"
+    ],
+    "situational_memberships": [
+      {
+        "category": "anxiety",
+        "order": 5
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "5e01a1ca-9588-4483-ab72-7c252f365b74",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "ثوبان",
+    "narrator_en": "Thauban",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "591",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:591",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "6a3b36fe-caa4-4003-8104-c07ac982d3a1",
+    "hisn_number": 94,
+    "bless_en": null,
+    "narrator_ar": "جويرية",
+    "narrator_en": "Juwairiya",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2726",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2726",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "تسبيح",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "6b912201-a208-44c5-9e2f-3cedb89f7ecb",
+    "hisn_number": 86,
+    "bless_en": "He will not suffer sudden affliction till the morning.",
+    "narrator_ar": "عثمان بن عفان",
+    "narrator_en": "Uthman ibn Affan",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "5088",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/abudawud:5088",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "protection",
+      "حماية",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [
+      {
+        "category": "protection",
+        "order": 3
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "6f2d1131-b6f2-4969-9041-396687be3576",
+    "hisn_number": 103,
+    "bless_en": null,
+    "narrator_ar": "عبد الله بن عمر",
+    "narrator_en": "Abdullah b. 'Umar",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2712",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2712",
+    "situation_tags": [
+      "sleeping",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "726f88e9-89b9-403a-bfc7-4470264d8e35",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "معاذ بن جبل",
+    "narrator_en": "Mu'adh b. Jabal",
+    "source_book_ar": "سنن أبي داود",
+    "source_book_en": "Sunan Abi Dawud",
+    "hadith_number": "1522",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/abudawud:1522",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "73b263c3-f688-4c3c-bb43-d4381ad841dd",
+    "hisn_number": 110,
+    "bless_en": "It is the defender, it is the deliverer - it delivers from the punishment of the grave.",
+    "narrator_ar": "عبد الله بن عباس",
+    "narrator_en": "Ibn 'Abbas",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "2890",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/tirmidhi:2890",
+    "situation_tags": [
+      "sleeping",
+      "قرآن",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "76386913-8e50-4390-b2a5-bd4b8a39077c",
+    "hisn_number": 73,
+    "bless_en": null,
+    "narrator_ar": "أم سلمة",
+    "narrator_en": "Umm Salamah",
+    "source_book_ar": "سنن ابن ماجه",
+    "source_book_en": "Sunan Ibn Majah",
+    "hadith_number": "925",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/ibnmajah:925",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "784683a0-f6fa-4677-bd13-8da4da8b68f6",
+    "hisn_number": 80,
+    "bless_en": "Whoever says it, Allah will free him from the Fire.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "morning",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "8bbd9c24-3366-4b0f-8b7c-316c8afe8769",
+    "hisn_number": 95,
+    "bless_en": null,
+    "narrator_ar": "أم سلمة",
+    "narrator_en": "Umm Salamah",
+    "source_book_ar": "سنن ابن ماجه",
+    "source_book_en": "Sunan Ibn Majah",
+    "hadith_number": "925",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/ibnmajah:925",
+    "situation_tags": [
+      "morning",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "9158ac54-ffe8-4e46-92e2-c85a58d79996",
+    "hisn_number": 108,
+    "bless_en": null,
+    "narrator_ar": "أنس بن مالك",
+    "narrator_en": "Anas",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2715",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2715",
+    "situation_tags": [
+      "sleeping",
+      "شكر",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "915e4445-1e0e-46f1-8fd3-a47fbe9cfa19",
+    "hisn_number": 68,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "597a",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:597a",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "9ccb14a9-1551-4824-90a6-a765b1838e7b",
+    "hisn_number": 69,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "597a",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:597a",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة",
+      "تسبيح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "9e9c23ef-9681-4b0d-8901-e4ce155cd550",
+    "hisn_number": 99,
+    "bless_en": "He used to blow on his hands while reciting the Mu'awwidhat, and then pass his hands over his body.",
+    "narrator_ar": "عائشة",
+    "narrator_en": "'Aisha",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6319",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6319",
+    "situation_tags": [
+      "protection",
+      "sleeping",
+      "حماية",
+      "معوذات",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "a9773577-3434-475b-8c7d-cfaded8ab574",
+    "hisn_number": 106,
+    "bless_en": null,
+    "narrator_ar": "علي بن أبي طالب",
+    "narrator_en": "'Ali bin Abi Talib",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "5362",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:5362",
+    "situation_tags": [
+      "sleeping",
+      "تسبيح",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "b28e6a19-acda-4e29-83bd-503ab4bc1dbd",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "سليمان بن سرد",
+    "narrator_en": "Sulaiman bin Sarad",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6115",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6115",
+    "situation_tags": [
+      "evening",
+      "protection",
+      "sleeping",
+      "استعاذة",
+      "مساء",
+      "نوم"
+    ],
+    "situational_memberships": [
+      {
+        "category": "protection",
+        "order": 6
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "b342251d-2089-45d1-a0ce-52cc0e472c33",
+    "hisn_number": null,
+    "bless_en": "After the Fajr and Maghrib prayers.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "b72f3d1a-a67e-4dfe-8cee-4f287266c286",
+    "hisn_number": 77,
+    "bless_en": null,
+    "narrator_ar": "عبد الله بن مسعود",
+    "narrator_en": "Abdullah bin Mas'ud",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2723",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2723",
+    "situation_tags": [
+      "morning",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "bb8abd7d-58ed-4dc4-91b0-2ca1cca2ad4d",
+    "hisn_number": 93,
+    "bless_en": "There is a reward for him equal to emancipating ten slaves, a hundred virtues are recorded to his credit, a hundred vices are blotted out from his scroll, and it is a safeguard for him against the Satan.",
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "2691",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:2691",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "تهليل",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "c6cce83a-0051-435d-ab16-24d39d5f7e01",
+    "hisn_number": 121,
+    "bless_en": null,
+    "narrator_ar": "أنس بن مالك",
+    "narrator_en": "Anas bin Malik",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6369",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6369",
+    "situation_tags": [
+      "anxiety",
+      "evening",
+      "morning",
+      "حزن",
+      "صباح",
+      "مساء",
+      "هم"
+    ],
+    "situational_memberships": [
+      {
+        "category": "anxiety",
+        "order": 4
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "c71d5cec-7842-4c4b-b6c8-81fa957931cf",
+    "hisn_number": 67,
+    "bless_en": null,
+    "narrator_ar": "المغيرة بن شعبة",
+    "narrator_en": "Al-Mughira bin Shu'ba",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6330",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6330",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "c81c00c9-9896-4aaf-ace2-926bcceae65a",
+    "hisn_number": 72,
+    "bless_en": null,
+    "narrator_ar": "أبو ذر",
+    "narrator_en": "Abu Dharr",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3474",
+    "grade_ar": "حسن غريب صحيح",
+    "grade_en": "Hasan Gharib Sahih",
+    "source_url": "https://sunnah.com/tirmidhi:3474",
+    "situation_tags": [
+      "prayer",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "d2ac49ec-262a-4085-b494-a2e6aeebc2ea",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "أبو سعيد الخدري",
+    "narrator_en": "Abu Sa'eed",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3397",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/tirmidhi:3397",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "استغفار",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "d64bfa20-032c-45a6-924e-b2f716b08111",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "e07f45b5-00af-41f0-aaf0-e86af7f34e31",
+    "hisn_number": null,
+    "bless_en": "Whoever says it in the morning has given thanks for that day.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "شكر",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "e0f9c868-6faf-41f3-8b62-08efb402a48c",
+    "hisn_number": 90,
+    "bless_en": null,
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "morning",
+      "صباح"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "e67514b0-d7c0-4942-9c07-9a5debf38f08",
+    "hisn_number": 102,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Huraira",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6320",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6320",
+    "situation_tags": [
+      "sleeping",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "ecf848f8-4b1b-4f36-a01f-5ec01b01b062",
+    "hisn_number": 98,
+    "bless_en": "Whoever sends blessings upon him in the morning and in the evening will have my intercession on the Day of Resurrection.",
+    "narrator_ar": null,
+    "narrator_en": null,
+    "source_book_ar": null,
+    "source_book_en": null,
+    "hadith_number": null,
+    "grade_ar": null,
+    "grade_en": null,
+    "source_url": null,
+    "situation_tags": [
+      "evening",
+      "morning",
+      "صباح",
+      "صلاة على النبي",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "efdf8265-525e-4058-81cf-d15db6c78a5a",
+    "hisn_number": 66,
+    "bless_en": null,
+    "narrator_ar": "ثوبان",
+    "narrator_en": "Thauban",
+    "source_book_ar": "صحيح مسلم",
+    "source_book_en": "Sahih Muslim",
+    "hadith_number": "591",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/muslim:591",
+    "situation_tags": [
+      "prayer",
+      "استغفار",
+      "بعد الصلاة"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "f1b43359-1e20-4e79-9e46-46085e919dac",
+    "hisn_number": 111,
+    "bless_en": null,
+    "narrator_ar": "البراء بن عازب",
+    "narrator_en": "Al-Bara bin 'Azib",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6311",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6311",
+    "situation_tags": [
+      "sleeping",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "f29b1ac1-fffd-4ea1-b192-63f4073b5ce7",
+    "hisn_number": null,
+    "bless_en": null,
+    "narrator_ar": "شداد بن أوس",
+    "narrator_en": "Shaddad bin Aus",
+    "source_book_ar": "صحيح البخاري",
+    "source_book_en": "Sahih al-Bukhari",
+    "hadith_number": "6306",
+    "grade_ar": "صحيح",
+    "grade_en": "Sahih",
+    "source_url": "https://sunnah.com/bukhari:6306",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "استغفار",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "f445d992-6e25-4765-9b55-e1fc639954a8",
+    "hisn_number": 97,
+    "bless_en": null,
+    "narrator_ar": "أبو هريرة",
+    "narrator_en": "Abu Hurairah",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3604b",
+    "grade_ar": "حسن",
+    "grade_en": "Hasan",
+    "source_url": "https://sunnah.com/tirmidhi:3604b",
+    "situation_tags": [
+      "evening",
+      "morning",
+      "protection",
+      "استعاذة",
+      "حماية",
+      "صباح",
+      "مساء"
+    ],
+    "situational_memberships": [
+      {
+        "category": "protection",
+        "order": 5
+      }
+    ],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  },
+  {
+    "id": "fb7224dc-968f-4206-9798-5fd7e22297fa",
+    "hisn_number": 104,
+    "bless_en": null,
+    "narrator_ar": "حذيفة",
+    "narrator_en": "Hudhaifah",
+    "source_book_ar": "جامع الترمذي",
+    "source_book_en": "Jami` at-Tirmidhi",
+    "hadith_number": "3398",
+    "grade_ar": "حسن صحيح",
+    "grade_en": "Hasan Sahih",
+    "source_url": "https://sunnah.com/tirmidhi:3398",
+    "situation_tags": [
+      "sleeping",
+      "نوم"
+    ],
+    "situational_memberships": [],
+    "review": {
+      "checked_by": "zcode-glm-5.4",
+      "checked_on": "2026-12-20"
+    }
+  }
+]

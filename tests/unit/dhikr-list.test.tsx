@@ -2,7 +2,7 @@ import ErrorBoundary from "@/app/error";
 import DhikrList from "@/components/DhikrList";
 import { CITATION_LABELS } from "@/lib/citations";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import type { TDhikrV2 } from "@/definitions";
+import type { IDhikrV2 } from "@/definitions";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,7 +34,7 @@ vi.mock("@/components/Dhikr", () => ({
   ),
 }));
 
-const sampleRows: TDhikrV2[] = [
+const sampleRows: IDhikrV2[] = [
   {
     id: "11111111-1111-4111-8111-111111111111",
     dhikr: "أصبحنا وأصبح الملك لله",

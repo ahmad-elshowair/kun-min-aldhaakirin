@@ -10,7 +10,7 @@ export type TDhikr = {
   audio?: string;
 };
 
-export interface TDhikrV2 {
+export interface IDhikrV2 {
   id: string;
   dhikr: string;
   translation: string | null;
@@ -30,13 +30,13 @@ export interface TDhikrV2 {
   hisn_number: number | null;
 }
 
-export interface TSearchAdhkarResult extends TDhikrV2 {
+export interface ISearchAdhkarResult extends IDhikrV2 {
   categories_ar: string[];
   categories_en: string[];
   rrf_score: number;
   semantic_similarity: number | null;
 }
 
-export interface TSearchAdhkarOptions {
+export interface ISearchAdhkarOptions {
   limit?: number;
 }

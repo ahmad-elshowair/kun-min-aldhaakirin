@@ -1,0 +1,14 @@
+[
+  { "name": "morning", "title_ar": "أذكار الصباح", "title_en": "Morning Adhkar", "is_daily_routine": true },
+  { "name": "evening", "title_ar": "أذكار المساء", "title_en": "Evening Adhkar", "is_daily_routine": true },
+  { "name": "prayer", "title_ar": "أذكار الصلاة", "title_en": "Prayer Adhkar", "is_daily_routine": true },
+  { "name": "sleeping", "title_ar": "أذكار النوم", "title_en": "Sleeping Adhkar", "is_daily_routine": true },
+  { "name": "anxiety", "title_ar": "أذكار الهم والحزن", "title_en": "Anxiety & Distress", "is_daily_routine": false },
+  { "name": "travel", "title_ar": "أذكار السفر", "title_en": "Travel", "is_daily_routine": false },
+  { "name": "anger", "title_ar": "أذكار الغضب", "title_en": "Anger", "is_daily_routine": false },
+  { "name": "illness", "title_ar": "أذكار المرض والعيادة", "title_en": "Illness & Healing", "is_daily_routine": false },
+  { "name": "rain", "title_ar": "أذكار المطر", "title_en": "Rain & Weather", "is_daily_routine": false },
+  { "name": "mosque", "title_ar": "أذكار المسجد", "title_en": "Entering & Leaving Mosque", "is_daily_routine": false },
+  { "name": "waking_up", "title_ar": "أذكار الاستيقاظ", "title_en": "Waking Up", "is_daily_routine": false },
+  { "name": "protection", "title_ar": "أذكار الحماية والاستعاذة", "title_en": "Protection & Refuge", "is_daily_routine": false }
+]

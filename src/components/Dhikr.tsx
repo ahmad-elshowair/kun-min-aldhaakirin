@@ -4,11 +4,8 @@ import BlessModal from "@/components/BlessModal";
 import DhikrCounter from "@/components/DhikrCounter";
 import GradeBadge from "@/components/GradeBadge";
 import { Button } from "@/components/ui/button";
-import { TDhikrV2, type TDhikrCitationInput } from "@/definitions";
-import {
-  normalizeOptionalText,
-  resolveDhikrCitation,
-} from "@/lib/citations";
+import { IDhikrV2, type TDhikrCitationInput } from "@/definitions";
+import { normalizeOptionalText, resolveDhikrCitation } from "@/lib/citations";
 import { cairo } from "@/lib/fonts";
 import { cn, getOfflineAudioErrorMessage } from "@/lib/utils";
 import { useLanguageStore } from "@/store/useLanguageStore";
@@ -17,7 +14,7 @@ import { FaPause, FaPlay } from "react-icons/fa6";
 
 // ───── DHIKR CARD ──────────────────────────────
 
-type TDhikrProps = Pick<TDhikrV2, "id" | "dhikr" | "repeat"> & {
+type TDhikrProps = Pick<IDhikrV2, "id" | "dhikr" | "repeat"> & {
   translation?: string | null;
   transliteration?: string | null;
   audio?: string | null;
@@ -208,10 +205,7 @@ const Dhikr: FC<TDhikrProps> = ({
       )}
 
       {audioError && (
-        <p
-          role="alert"
-          className="text-xs text-[#991B1B] dark:text-[#FCA5A5]"
-        >
+        <p role="alert" className="text-xs text-[#991B1B] dark:text-[#FCA5A5]">
           {audioError}
         </p>
       )}

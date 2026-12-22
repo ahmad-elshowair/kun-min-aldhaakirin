@@ -44,6 +44,10 @@ _Avoid_: Reference URL, external link
 The number of a Dhikr's entry in the book Hisn al-Muslim. It is not the hadith number, which belongs to the Citation.
 _Avoid_: Entry id, reference number
 
+**Corpus**:
+The curated, source-verified collection of Hisn al-Muslim Adhkar, Virtues, Citations, Categories, and Situation tags loaded into the app.
+_Avoid_: Seed data, dataset, fixture
+
 ## Grouping
 
 **Category**:
@@ -62,6 +66,10 @@ _Avoid_: Topic, theme, situation page
 A short label on a single Dhikr naming a life situation it fits, used by Search. A Situation tag is not a Category.
 _Avoid_: Tag, keyword, topic
 
+**Category membership**:
+The link that places one Dhikr in one Category at a fixed position. A Dhikr that fits several Categories has one membership in each.
+_Avoid_: Link, pivot row, adhkar_types entry
+
 ## Finding
 
 **Search query**:
@@ -75,3 +83,13 @@ _Avoid_: Hit, match, item
 **Hybrid search**:
 Search that ranks Adhkar by both word matching and meaning matching. Until meaning data exists, it runs on word matching alone.
 _Avoid_: Semantic search, vector search, AI search
+
+**Meaning vector**:
+The numeric representation of a Dhikr's bilingual text, Categories, and Situation tags used by Hybrid search for meaning matching.
+_Avoid_: Vector, embedding vector, AI vector
+
+## Loading the Corpus
+
+**Pipeline run**:
+One operator-started execution of a Corpus workflow: validation, seeding, meaning-vector generation, or verification. It ends with a structured summary and never shows secrets.
+_Avoid_: Script run, job, batch
