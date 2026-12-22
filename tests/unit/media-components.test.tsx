@@ -128,7 +128,8 @@ describe("Offline media & fallback UI components", () => {
     const video = container.querySelector("video");
     expect(video).not.toBeNull();
     expect(video).toHaveAttribute("crossorigin", "anonymous");
-    expect(video).toHaveAttribute("preload", "none");
+    expect(video).toHaveAttribute("preload", "metadata");
+    expect(video).toHaveAttribute("poster", "/images/home-video-poster.png");
 
     fireEvent.error(video!);
 
