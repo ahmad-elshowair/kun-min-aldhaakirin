@@ -75,7 +75,8 @@ export default function HomeVideo() {
     <video
       controls
       controlsList="nodownload noremoteplayback"
-      preload="none"
+      preload="metadata"
+      poster="/images/home-video-poster.png"
       crossOrigin="anonymous"
       onError={() => setHasError(true)}
       className="w-full h-full max-h-screen object-contain"

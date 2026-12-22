@@ -53,7 +53,11 @@ test.describe("Offline PWA behavior", () => {
     await context.setOffline(true);
     await page.reload();
 
-    await expect(page.locator("video")).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: /Intro Video unavailable offline|الفيديو التعريفي غير متاح دون اتصال/,
+      }),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", {
         name: /You are offline|أنت غير متصل بالإنترنت/,
@@ -78,9 +82,7 @@ test.describe("Offline PWA behavior", () => {
     }
 
     await page.goto("/morning");
-    await page
-      .locator('button:visible:has-text("Toggle language")')
-      .click();
+    await page.locator('button:visible:has-text("Toggle language")').click();
     await page.getByRole("menuitem", { name: /English/i }).click();
 
     await expect(
@@ -167,17 +169,13 @@ test.describe("Offline PWA behavior", () => {
       page.getByRole("button", { name: "إعادة المحاولة" }),
     ).toBeVisible();
 
-    await page
-      .locator('button:visible:has-text("Toggle language")')
-      .click();
+    await page.locator('button:visible:has-text("Toggle language")').click();
     await page.getByRole("menuitem", { name: /English/i }).click();
 
     await expect(
       page.getByRole("heading", { name: /You are offline/ }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Try Again" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
   });
 
   test("caches played audio as 200 CORS, serves 206 range slices offline, and shows error UI for uncached audio offline", async ({
