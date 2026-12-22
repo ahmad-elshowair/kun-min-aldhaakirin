@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { parseReadOnlyEnv, runCli } from "./lib/env";
+import { CLI_AUTH_OPTIONS, readRows } from "./lib/supabase-reads";
 
 // ───── TYPES & SCHEMAS ──────────────────────────────
 
@@ -144,24 +145,14 @@ export function parseComparePath(args: readonly string[]): string | null {
 
 // ───── LIVE READ ──────────────────────────────
 
-// PostgREST caps responses at 1000 rows; refuse hitting the cap to avoid silent truncation.
-const MAX_ROWS = 1000;
-
 async function fetchSnapshot(client: SupabaseClient): Promise<IV1Snapshot> {
-  const { data, error } = await client
-    .from("adhkar")
-    .select(SELECT)
-    .order("id")
-    .limit(MAX_ROWS);
-
-  if (error) throw new Error(`Could not read public.adhkar: ${error.message}`);
-
-  const liveRows = z.array(liveRowSchema).parse(data);
-  if (liveRows.length >= MAX_ROWS) {
-    throw new Error(
-      `public.adhkar returned ${liveRows.length} rows; the snapshot may be truncated`,
-    );
-  }
+  const liveRows = await readRows(
+    client,
+    "adhkar",
+    SELECT,
+    z.array(liveRowSchema),
+    { order: "id" },
+  );
 
   return {
     exported_at: new Date().toISOString(),
@@ -190,9 +181,11 @@ async function main(args: readonly string[]): Promise<void> {
       : snapshotSchema.parse(JSON.parse(await readFile(comparePath, "utf8")));
 
   const env = parseReadOnlyEnv(process.env);
-  const client: SupabaseClient = createClient(env.supabaseUrl, env.supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const client: SupabaseClient = createClient(
+    env.supabaseUrl,
+    env.supabaseAnonKey,
+    CLI_AUTH_OPTIONS,
+  );
   const live = await fetchSnapshot(client);
 
   if (before === null) {
