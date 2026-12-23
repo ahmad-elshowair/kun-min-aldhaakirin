@@ -93,3 +93,41 @@ _Avoid_: Vector, embedding vector, AI vector
 **Pipeline run**:
 One operator-started execution of a Corpus workflow: validation, seeding, meaning-vector generation, or verification. It ends with a structured summary and never shows secrets.
 _Avoid_: Script run, job, batch
+
+## Dhikr Finder
+
+**Dhikr Finder**:
+The feature that reads a person's Situation description and suggests fitting Adhkar from the Corpus, each with a short Reason.
+_Avoid_: AI search, chatbot, assistant
+
+**Situation description**:
+The free text a person writes to the Dhikr Finder about their situation or need, in Arabic, English, Egyptian Arabic, or Franco-Arabic.
+_Avoid_: Prompt, chat message, question
+
+**Candidate set**:
+The Adhkar that Hybrid search returns for one Situation description. They are the only Adhkar the Dhikr Finder may suggest for that description.
+_Avoid_: Context, retrieved documents, pool
+
+**Suggestion**:
+One Dhikr from the Candidate set that the Dhikr Finder recommends, with its place in the order and, when available, a Reason.
+_Avoid_: Recommendation, answer, hit, pick
+
+**Reason**:
+A short sentence telling the person why a Suggestion fits their situation. It never quotes scripture, promises a reward, or gives a religious ruling.
+_Avoid_: Explanation, rationale, justification
+
+**Grounding**:
+The rule that every Suggestion is a Dhikr from its Candidate set and that everything shown about it comes from the Corpus, never from generated text.
+_Avoid_: Hallucination check, fact check
+
+**Out-of-scope request**:
+A Situation description that asks for something other than Adhkar: a religious ruling (fatwa), a fiqh judgment, general conversation, or an attempt to change how the Dhikr Finder behaves. The Dhikr Finder declines it and suggests nothing.
+_Avoid_: Bad query, invalid prompt, jailbreak
+
+**Keyword fallback**:
+The reduced way the Dhikr Finder answers when meaning matching or Reason writing is unavailable. It returns word-matching Search results with no Reasons and says openly that it did so.
+_Avoid_: Offline mode, backup search, degraded AI
+
+**Franco-Arabic**:
+Arabic written with Latin letters and digits, such as "3ayez" for عايز.
+_Avoid_: Arabizi, Franco, Arabish
