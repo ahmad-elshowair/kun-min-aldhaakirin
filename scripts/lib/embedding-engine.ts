@@ -1,13 +1,21 @@
 import { APICallError } from "ai";
 import { z } from "zod";
+import {
+  DOCUMENT_EMBEDDING_TASK_TYPE,
+  EMBEDDING_DIMENSIONS,
+  EMBEDDING_MODEL,
+  QUERY_EMBEDDING_TASK_TYPE,
+} from "../../src/lib/schemas/dhikr-finder";
 import { compareCategoryNames, type ISearchTextCategory } from "./corpus";
 
 // ───── CONSTANTS ──────────────────────────────
 
-export const EMBEDDING_MODEL = "gemini-embedding-001";
-export const EMBEDDING_DIMENSIONS = 768;
-export const EMBEDDING_TASK_TYPE = "RETRIEVAL_DOCUMENT";
-export const QUERY_EMBEDDING_TASK_TYPE = "RETRIEVAL_QUERY";
+export {
+  EMBEDDING_DIMENSIONS,
+  EMBEDDING_MODEL,
+  QUERY_EMBEDDING_TASK_TYPE,
+};
+export const EMBEDDING_TASK_TYPE = DOCUMENT_EMBEDDING_TASK_TYPE;
 export const MIN_BATCH_SIZE = 10;
 export const DEFAULT_BATCH_SIZE = 12;
 export const MAX_BATCH_SIZE = 15;
