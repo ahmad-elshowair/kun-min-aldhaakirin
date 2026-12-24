@@ -100,7 +100,7 @@ const BlessModal = ({
           className="flex-1 overflow-y-auto overflow-x-hidden px-6 pb-6 space-y-4 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
         >
           {resolved.virtue && (
-            <div className="rounded-xl border-s-[3px] border-dhikr-accent bg-dhikr-accent/10 px-4 py-3.5">
+            <div className="rounded-xl border-s-[3px] border-dhikr-accent bg-[#9A3412]/[0.06] dark:bg-[#FDBA74]/10 px-4 py-3.5">
               <p
                 lang={resolved.virtue.lang}
                 dir={resolved.virtue.dir}
