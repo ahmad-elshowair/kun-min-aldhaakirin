@@ -13,7 +13,7 @@ import {
   type IV1Enrichment,
   type TNullableCitation,
 } from "../../scripts/lib/corpus";
-import { EMBEDDING_DIMENSIONS } from "../../scripts/lib/embedding-engine";
+import { EMBEDDING_DIMENSIONS } from "../../src/schemas/dhikr-finder";
 import type {
   ILiveCategoryRow,
   ILiveMembershipRow,

@@ -1,21 +1,10 @@
 import { APICallError } from "ai";
 import { z } from "zod";
-import {
-  DOCUMENT_EMBEDDING_TASK_TYPE,
-  EMBEDDING_DIMENSIONS,
-  EMBEDDING_MODEL,
-  QUERY_EMBEDDING_TASK_TYPE,
-} from "../../src/schemas/dhikr-finder";
+import { EMBEDDING_DIMENSIONS } from "../../src/schemas/dhikr-finder";
 import { compareCategoryNames, type ISearchTextCategory } from "./corpus";
 
 // ───── CONSTANTS ──────────────────────────────
 
-export {
-  EMBEDDING_DIMENSIONS,
-  EMBEDDING_MODEL,
-  QUERY_EMBEDDING_TASK_TYPE,
-};
-export const EMBEDDING_TASK_TYPE = DOCUMENT_EMBEDDING_TASK_TYPE;
 export const MIN_BATCH_SIZE = 10;
 export const DEFAULT_BATCH_SIZE = 12;
 export const MAX_BATCH_SIZE = 15;

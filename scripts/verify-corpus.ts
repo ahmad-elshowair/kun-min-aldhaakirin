@@ -7,6 +7,11 @@ import type { IDhikrV2 } from "../src/definitions/adhkar";
 import { sanitizeSourceUrl } from "../src/lib/citations";
 import { dhikrV2RowSchema, searchAdhkarResultListSchema } from "../src/schemas/adhkar";
 import {
+  EMBEDDING_DIMENSIONS,
+  EMBEDDING_MODEL,
+  QUERY_EMBEDDING_TASK_TYPE,
+} from "../src/schemas/dhikr-finder";
+import {
   CORE_SITUATIONAL_CATEGORY_NAMES,
   DAILY_ROUTINE_CATEGORY_NAMES,
   MIN_UNIQUE_ADHKAR,
@@ -18,9 +23,6 @@ import {
   type TNullableCitation,
 } from "./lib/corpus";
 import {
-  EMBEDDING_DIMENSIONS,
-  EMBEDDING_MODEL,
-  QUERY_EMBEDDING_TASK_TYPE,
   callWithRetry,
   parsePgVector,
   validateEmbeddingBatch,

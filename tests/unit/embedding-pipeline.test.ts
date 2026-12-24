@@ -6,7 +6,6 @@ import {
   BACKOFF_CAP_MS,
   DEFAULT_BATCH_SIZE,
   DEFAULT_DELAY_MS,
-  EMBEDDING_DIMENSIONS,
   MAX_INPUT_CHARS,
   MAX_RETRIES,
   buildEmbeddingInput,
@@ -22,6 +21,7 @@ import {
   type IEmbeddingRunOptions,
   type IEmbeddingTargetRow,
 } from "../../scripts/lib/embedding-engine";
+import { EMBEDDING_DIMENSIONS } from "../../src/schemas/dhikr-finder";
 import { parseEmbedArgs } from "../../scripts/embed-adhkar";
 
 afterEach(() => {
