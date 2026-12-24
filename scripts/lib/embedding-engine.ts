@@ -5,7 +5,7 @@ import {
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
   QUERY_EMBEDDING_TASK_TYPE,
-} from "../../src/lib/schemas/dhikr-finder";
+} from "../../src/schemas/dhikr-finder";
 import { compareCategoryNames, type ISearchTextCategory } from "./corpus";
 
 // ───── CONSTANTS ──────────────────────────────

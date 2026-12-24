@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { dhikrV2RowSchema } from "../src/lib/schemas/adhkar";
+import { dhikrV2RowSchema } from "../src/schemas/adhkar";
 import {
   CORE_SITUATIONAL_CATEGORY_NAMES,
   citationOf,

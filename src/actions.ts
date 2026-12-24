@@ -9,7 +9,7 @@ import {
   categoryNameInputSchema,
   searchOptionsInputSchema,
   searchQueryInputSchema,
-} from "@/lib/schemas/adhkar";
+} from "@/schemas/adhkar";
 import {
   TDhikr,
   type TActionResult,

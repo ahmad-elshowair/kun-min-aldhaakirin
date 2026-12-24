@@ -3,7 +3,7 @@ import { createValidatedStaticSupabaseClient } from "@/lib/supabase/server";
 import {
   dhikrV2ListSchema,
   searchAdhkarResultListSchema,
-} from "@/lib/schemas/adhkar";
+} from "@/schemas/adhkar";
 import type {
   IActionError,
   IDhikrV2,

@@ -5,7 +5,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { IDhikrV2 } from "../src/definitions/adhkar";
 import { sanitizeSourceUrl } from "../src/lib/citations";
-import { dhikrV2RowSchema, searchAdhkarResultListSchema } from "../src/lib/schemas/adhkar";
+import { dhikrV2RowSchema, searchAdhkarResultListSchema } from "../src/schemas/adhkar";
 import {
   CORE_SITUATIONAL_CATEGORY_NAMES,
   DAILY_ROUTINE_CATEGORY_NAMES,

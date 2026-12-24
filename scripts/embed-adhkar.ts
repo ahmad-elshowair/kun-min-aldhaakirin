@@ -3,7 +3,7 @@ import { embedMany } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { dhikrV2RowSchema } from "../src/lib/schemas/adhkar";
+import { dhikrV2RowSchema } from "../src/schemas/adhkar";
 import {
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
