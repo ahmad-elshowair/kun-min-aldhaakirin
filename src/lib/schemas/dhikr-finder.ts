@@ -7,13 +7,13 @@ import type {
   ISuggestion,
   ISuggestionDhikr,
   TFallbackReason,
-  TFinderLanguage,
   TFinderMode,
   TFinderStatus,
   TNoticeCode,
   TOutOfScopeCategory,
   TReplyLanguage,
-} from "../../definitions/dhikr-finder";
+  TLanguage,
+} from "@/definitions";
 import { searchAdhkarResultRowSchema } from "./adhkar";
 
 // ───── MODEL & LIMIT CONSTANTS ──────────────────────────────
@@ -94,7 +94,7 @@ export function validateAndNormalizeEmbedding(raw: unknown): number[] | null {
 export const finderLanguageSchema = z.enum([
   "ar",
   "en",
-]) satisfies z.ZodType<TFinderLanguage>;
+]) satisfies z.ZodType<TLanguage>;
 
 export const replyLanguageSchema = z.enum([
   "ar",

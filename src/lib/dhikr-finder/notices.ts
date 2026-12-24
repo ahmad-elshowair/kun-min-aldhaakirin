@@ -1,12 +1,10 @@
-import type {
-  INotice,
-  TFinderLanguage,
-  TNoticeCode,
-} from "@/definitions/dhikr-finder";
+import type { TLanguage, INotice, TNoticeCode } from "@/definitions";
 
 // ───── SERVER-AUTHORED NOTICE COPY ──────────────────────────────
 
-const NOTICES: Readonly<Record<TNoticeCode, Readonly<Record<TFinderLanguage, string>>>> = {
+const NOTICES: Readonly<
+  Record<TNoticeCode, Readonly<Record<TLanguage, string>>>
+> = {
   no_match: {
     en: "No matching adhkar were found for your description. Try describing your situation with different words.",
     ar: "لم يتم العثور على أذكار مطابقة لوصفك. جرّب وصف حالتك بعبارات أخرى.",
@@ -29,7 +27,7 @@ const NOTICES: Readonly<Record<TNoticeCode, Readonly<Record<TFinderLanguage, str
   },
 };
 
-export function getNotice(code: TNoticeCode, language: TFinderLanguage): INotice {
+export function getNotice(code: TNoticeCode, language: TLanguage): INotice {
   return {
     code,
     text: NOTICES[code][language],

@@ -1,14 +1,12 @@
 import type { ISearchAdhkarResult } from "./adhkar";
-
+import type { TLanguage } from "./i18n";
 // ───── REQUEST & LANGUAGE TYPES ──────────────────────────────
 
-export type TFinderLanguage = "ar" | "en";
-
-export type TReplyLanguage = "ar" | "en" | "egyptian" | "franco";
+export type TReplyLanguage = TLanguage | "egyptian" | "franco";
 
 export interface IFinderRequest {
   query: string;
-  language: TFinderLanguage;
+  language: TLanguage;
 }
 
 // ───── RESPONSE & SUGGESTION TYPES ──────────────────────────────
