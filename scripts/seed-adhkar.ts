@@ -10,11 +10,7 @@ import {
   type ICategory,
   type ICorpusBundle,
 } from "./lib/corpus";
-import {
-  parseReadOnlyEnv,
-  parseSeedEnv,
-  runCli,
-} from "./lib/env";
+import { parseReadOnlyEnv, parseSeedEnv, runCli } from "./lib/env";
 import {
   CLI_AUTH_OPTIONS,
   DHIKR_V2_COLUMNS,
@@ -109,6 +105,7 @@ export function formatSeedRunSummary(summary: ISeedRunSummary): string {
 
 // Extend the RPC schema with the two table-only columns.
 const liveDhikrRowSchema = dhikrV2RowSchema.extend({
+  hisn_ref_number: z.number().int().nullable(),
   situation_tags: z.array(z.string()),
   search_text: z.string().nullable(),
 });
@@ -130,21 +127,37 @@ async function expectNoError(
 ): Promise<void> {
   const { error } = await pending;
   if (error) {
-    throw new Error(`${what} failed: ${error.message} (code ${error.code ?? "unknown"})`);
+    throw new Error(
+      `${what} failed: ${error.message} (code ${error.code ?? "unknown"})`,
+    );
   }
 }
 
 async function fetchSnapshot(client: SupabaseClient): Promise<ISeedSnapshot> {
   const embeddedRowSchema = z.object({ id: z.uuid() });
 
-  // Read only embedded row ids to avoid pulling full vectors into memory.
   const [categories, adhkar, embedded, memberships] = await Promise.all([
-    readRows(client, "types", "id, name, title_ar, title_en, is_daily_routine", z.array(liveCategoryRowSchema)),
-    readRows(client, "adhkar", `${DHIKR_V2_COLUMNS}, situation_tags, search_text`, z.array(liveDhikrRowSchema)),
+    readRows(
+      client,
+      "types",
+      "id, name, title_ar, title_en, is_daily_routine",
+      z.array(liveCategoryRowSchema),
+    ),
+    readRows(
+      client,
+      "adhkar",
+      `${DHIKR_V2_COLUMNS}, hisn_ref_number, situation_tags, search_text`,
+      z.array(liveDhikrRowSchema),
+    ),
     readRows(client, "adhkar", "id", z.array(embeddedRowSchema), {
       filter: (query) => query.not("embedding", "is", null),
     }),
-    readRows(client, "adhkar_types", "dhikr_id, type_id, order", z.array(liveMembershipRowSchema)),
+    readRows(
+      client,
+      "adhkar_types",
+      "dhikr_id, type_id, order",
+      z.array(liveMembershipRowSchema),
+    ),
   ]);
   const embeddedIds = new Set(embedded.map((row) => row.id));
 
@@ -160,6 +173,7 @@ async function fetchSnapshot(client: SupabaseClient): Promise<ISeedSnapshot> {
 
 const V1_WRITABLE_COLUMNS: ReadonlySet<string> = new Set([
   "hisn_number",
+  "hisn_ref_number",
   "bless_en",
   "narrator_ar",
   "narrator_en",
@@ -173,7 +187,9 @@ const V1_WRITABLE_COLUMNS: ReadonlySet<string> = new Set([
 ]);
 
 function v1PatchRow(patch: TV1EnrichmentPatch): TV1EnrichmentPatch {
-  const forbidden = Object.keys(patch).filter((column) => !V1_WRITABLE_COLUMNS.has(column));
+  const forbidden = Object.keys(patch).filter(
+    (column) => !V1_WRITABLE_COLUMNS.has(column),
+  );
   if (forbidden.length > 0) {
     throw new Error(
       `Refusing to write v1 row columns outside the v2 set: ${forbidden.join(", ")}`,
@@ -200,14 +216,19 @@ function supabaseSeedRepository(client: SupabaseClient): ISeedRepository {
         )
         .select("id, name, title_ar, title_en, is_daily_routine");
       if (error) {
-        throw new Error(`Upserting Situational Categories failed: ${error.message}`);
+        throw new Error(
+          `Upserting Situational Categories failed: ${error.message}`,
+        );
       }
       return z.array(liveCategoryRowSchema).parse(data);
     },
 
     async clearHisnNumbers(ids) {
       await expectNoError(
-        client.from("adhkar").update({ hisn_number: null }).in("id", [...ids]),
+        client
+          .from("adhkar")
+          .update({ hisn_number: null })
+          .in("id", [...ids]),
         "Clearing Hisn numbers",
       );
     },
@@ -244,14 +265,12 @@ function supabaseSeedRepository(client: SupabaseClient): ISeedRepository {
 
     async upsertMemberships(rows: readonly ILiveMembershipRow[]) {
       await expectNoError(
-        client
-          .from("adhkar_types")
-          .upsert(
-            // Client UUID avoids assuming a default; PostgREST overwrites sent columns on conflict
-            // (unlike `types`, `adhkar_types.id` is an unreferenced surrogate).
-            rows.map((row) => ({ id: randomUUID(), ...row })),
-            { onConflict: "dhikr_id,type_id" },
-          ),
+        client.from("adhkar_types").upsert(
+          // Client UUID avoids assuming a default; PostgREST overwrites sent columns on conflict
+          // (unlike `types`, `adhkar_types.id` is an unreferenced surrogate).
+          rows.map((row) => ({ id: randomUUID(), ...row })),
+          { onConflict: "dhikr_id,type_id" },
+        ),
         "Upserting Situational memberships",
       );
     },
@@ -291,7 +310,10 @@ function createCliClient(supabaseUrl: string, apiKey: string): SupabaseClient {
 }
 
 // Dry runs use the anon key, which DB grants keep read-only.
-function clientCredentials(mode: TSeedMode, secrets: string[]): { supabaseUrl: string; apiKey: string } {
+function clientCredentials(
+  mode: TSeedMode,
+  secrets: string[],
+): { supabaseUrl: string; apiKey: string } {
   if (mode === "dry-run") {
     const env = parseReadOnlyEnv(process.env);
     return { supabaseUrl: env.supabaseUrl, apiKey: env.supabaseAnonKey };
@@ -315,14 +337,24 @@ async function main(args: readonly string[], secrets: string[]): Promise<void> {
   const credentials = clientCredentials(mode, secrets);
   const client = createCliClient(credentials.supabaseUrl, credentials.apiKey);
 
-  const summary = await runSeedPipeline(bundle, supabaseSeedRepository(client), {
-    dryRun: mode === "dry-run",
-  });
+  const summary = await runSeedPipeline(
+    bundle,
+    supabaseSeedRepository(client),
+    {
+      dryRun: mode === "dry-run",
+    },
+  );
   process.stdout.write(`${formatSeedRunSummary(summary)}\n`);
 }
 
 // Guard CLI entry so tests can import pure helpers.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   const secrets: string[] = [];
-  void runCli(() => main(process.argv.slice(2), secrets), () => secrets);
+  void runCli(
+    () => main(process.argv.slice(2), secrets),
+    () => secrets,
+  );
 }

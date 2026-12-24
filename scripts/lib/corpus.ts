@@ -215,6 +215,7 @@ export interface IMembership {
 export interface IV1Enrichment extends TNullableCitation {
   id: string;
   hisn_number: number | null;
+  hisn_ref_number: number | null;
   bless_en: string | null;
   situation_tags: string[];
   situational_memberships: IMembership[];
@@ -555,10 +556,13 @@ export const v1EnrichmentSchema = z
   .object({
     id: z.uuid(),
     hisn_number: hisnNumberSchema.nullable(),
+    hisn_ref_number: hisnNumberSchema
+      .nullable()
+      .optional()
+      .transform((value) => value ?? null),
     bless_en: virtueSchema,
     ...emptyableCitationShape,
     situation_tags: situationTagsSchema,
-    // Fresh array per row so callers cannot mutate shared state.
     situational_memberships: z
       .array(membershipSchema)
       .optional()
@@ -566,7 +570,16 @@ export const v1EnrichmentSchema = z
     review: reviewSchema,
   })
   .strict()
-  .superRefine((row, ctx) => addIssues(ctx, v1CitationIssues(row)))
+  .superRefine((row, ctx) => {
+    addIssues(ctx, v1CitationIssues(row));
+    if (row.hisn_number !== null && row.hisn_ref_number !== null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["hisn_ref_number"],
+        message: "Use hisn_ref_number only when hisn_number is null",
+      });
+    }
+  })
   .transform((row) =>
     withCanonicalGrade(row, "allow_v1_qualified"),
   ) satisfies z.ZodType<IV1Enrichment>;

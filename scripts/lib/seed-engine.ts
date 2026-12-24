@@ -44,24 +44,40 @@ export interface ISeedSnapshot {
 /** Additive v2 columns only; v1 core fields are excluded by type. */
 export type TV1EnrichmentPatch = Pick<
   IV1Enrichment,
-  "hisn_number" | "bless_en" | "situation_tags"
+  "hisn_number" | "hisn_ref_number" | "bless_en" | "situation_tags"
 > &
   TNullableCitation;
 
-export type TSituationalDhikrWrite = Omit<ISituationalDhikr, "memberships" | "review">;
+export type TSituationalDhikrWrite = Omit<
+  ISituationalDhikr,
+  "memberships" | "review"
+>;
 
 export interface ISeedRepository {
   fetchSnapshot(): Promise<ISeedSnapshot>;
   /** Daily-routine Categories are never passed here. */
-  upsertSituationalCategories(rows: readonly ICategory[]): Promise<ILiveCategoryRow[]>;
+  upsertSituationalCategories(
+    rows: readonly ICategory[],
+  ): Promise<ILiveCategoryRow[]>;
   clearHisnNumbers(ids: readonly string[]): Promise<void>;
   updateV1Dhikr(id: string, patch: TV1EnrichmentPatch): Promise<void>;
-  updateSituationalDhikr(id: string, patch: TSituationalDhikrWrite): Promise<void>;
-  insertSituationalDhikr(row: TSituationalDhikrWrite): Promise<{ id: string; hisn_number: number }>;
+  updateSituationalDhikr(
+    id: string,
+    patch: TSituationalDhikrWrite,
+  ): Promise<void>;
+  insertSituationalDhikr(
+    row: TSituationalDhikrWrite,
+  ): Promise<{ id: string; hisn_number: number }>;
   upsertMemberships(rows: readonly ILiveMembershipRow[]): Promise<void>;
-  deleteMemberships(rows: ReadonlyArray<{ dhikr_id: string; type_id: string }>): Promise<void>;
+  deleteMemberships(
+    rows: ReadonlyArray<{ dhikr_id: string; type_id: string }>,
+  ): Promise<void>;
   /** Writes `search_text` and clears `embedding` when `invalidateEmbedding` is true. */
-  updateSearchText(id: string, searchText: string, invalidateEmbedding: boolean): Promise<void>;
+  updateSearchText(
+    id: string,
+    searchText: string,
+    invalidateEmbedding: boolean,
+  ): Promise<void>;
 }
 
 export interface ISeedRunSummary {
@@ -99,6 +115,7 @@ function hasChanges(live: object, next: object): boolean {
 const v1PatchOf = (enrichment: IV1Enrichment): TV1EnrichmentPatch => {
   const patch: TV1EnrichmentPatch = {
     hisn_number: enrichment.hisn_number,
+    hisn_ref_number: enrichment.hisn_ref_number,
     bless_en: enrichment.bless_en,
     narrator_ar: enrichment.narrator_ar,
     narrator_en: enrichment.narrator_en,
@@ -113,7 +130,9 @@ const v1PatchOf = (enrichment: IV1Enrichment): TV1EnrichmentPatch => {
   return patch;
 };
 
-const situationalWriteOf = (item: ISituationalDhikr): TSituationalDhikrWrite => ({
+const situationalWriteOf = (
+  item: ISituationalDhikr,
+): TSituationalDhikrWrite => ({
   hisn_number: item.hisn_number,
   dhikr: item.dhikr,
   translation: item.translation,
@@ -136,10 +155,9 @@ const situationalWriteOf = (item: ISituationalDhikr): TSituationalDhikrWrite => 
 // ───── ORPHANS ──────────────────────────────
 
 /** Live rows neither pinned by id nor matched by a Situational `hisn_number`. */
-export function findOrphanRows<Row extends { id: string; hisn_number: number | null }>(
-  bundle: ICorpusBundle,
-  adhkar: readonly Row[],
-): Row[] {
+export function findOrphanRows<
+  Row extends { id: string; hisn_number: number | null },
+>(bundle: ICorpusBundle, adhkar: readonly Row[]): Row[] {
   const pinnedIds = new Set(bundle.v1Enrichments.map((row) => row.id));
   const situationalHisnNumbers = new Set(
     bundle.situationalAdhkar.map((row) => row.hisn_number),
@@ -147,7 +165,8 @@ export function findOrphanRows<Row extends { id: string; hisn_number: number | n
   return adhkar.filter(
     (row) =>
       !pinnedIds.has(row.id) &&
-      (row.hisn_number === null || !situationalHisnNumbers.has(row.hisn_number)),
+      (row.hisn_number === null ||
+        !situationalHisnNumbers.has(row.hisn_number)),
   );
 }
 
@@ -159,7 +178,8 @@ const DAILY_ROUTINE_GUARDED_COLUMNS = [
   "is_daily_routine",
 ] as const;
 
-const list = (values: readonly (string | number)[]): string => values.join(", ");
+const list = (values: readonly (string | number)[]): string =>
+  values.join(", ");
 
 // Collect all preflight faults before the first write so nothing ends up half-seeded.
 function preflightProblems(
@@ -175,7 +195,9 @@ function preflightProblems(
 
   const missing = bundle.v1Enrichments.filter((row) => !liveById.has(row.id));
   if (missing.length > 0) {
-    problems.push(`pinned v1 row ${list(missing.map((row) => row.id))} is missing live`);
+    problems.push(
+      `pinned v1 row ${list(missing.map((row) => row.id))} is missing live`,
+    );
   }
 
   const orphans = findOrphanRows(bundle, snapshot.adhkar);
@@ -200,7 +222,9 @@ function preflightProblems(
 
   for (const name of DAILY_ROUTINE_CATEGORY_NAMES) {
     const live = snapshot.categories.find((category) => category.name === name);
-    const expected = bundle.categories.find((category) => category.name === name);
+    const expected = bundle.categories.find(
+      (category) => category.name === name,
+    );
     if (!live || !expected) {
       problems.push(`Daily-routine Category "${name}" is missing live`);
       continue;
@@ -210,7 +234,10 @@ function preflightProblems(
     );
     if (drifted.length > 0) {
       const detail = drifted
-        .map((column) => `${column}: ${JSON.stringify(live[column])} live, ${JSON.stringify(expected[column])} in the Corpus`)
+        .map(
+          (column) =>
+            `${column}: ${JSON.stringify(live[column])} live, ${JSON.stringify(expected[column])} in the Corpus`,
+        )
         .join("; ");
       problems.push(
         `Daily-routine Category "${name}" must keep the Corpus's values, but differs live in ${detail}`,
@@ -231,7 +258,8 @@ interface IDesiredMembership {
 
 const hisnKeyOf = (hisnNumber: number): string => `hisn:${hisnNumber}`;
 
-const membershipKey = (dhikrId: string, category: string): string => `${dhikrId}|${category}`;
+const membershipKey = (dhikrId: string, category: string): string =>
+  `${dhikrId}|${category}`;
 
 function mustHave<T>(value: T | undefined, what: string): T {
   if (value === undefined) throw new Error(`${what} is missing from the plan`);
@@ -316,7 +344,9 @@ export async function runSeedPipeline(
   });
   summary.categoriesUpserted = categoriesToWrite.length;
   if (!dryRun && categoriesToWrite.length > 0) {
-    for (const row of await repo.upsertSituationalCategories(categoriesToWrite)) {
+    for (const row of await repo.upsertSituationalCategories(
+      categoriesToWrite,
+    )) {
       categoryById.set(row.id, row);
       liveCategoryByName.set(row.name, row);
     }
@@ -378,7 +408,10 @@ export async function runSeedPipeline(
 
   // ── Situational memberships ──
   const desiredMemberships = new Map<string, IDesiredMembership>();
-  const desireMembership = (dhikrId: string, membership: { category: string; order: number }): void => {
+  const desireMembership = (
+    dhikrId: string,
+    membership: { category: string; order: number },
+  ): void => {
     desiredMemberships.set(membershipKey(dhikrId, membership.category), {
       dhikr_id: dhikrId,
       category: membership.category,
@@ -424,13 +457,17 @@ export async function runSeedPipeline(
     }
   }
   for (const wanted of desiredMemberships.values()) {
-    if (!liveSituationalKeys.has(membershipKey(wanted.dhikr_id, wanted.category))) {
+    if (
+      !liveSituationalKeys.has(membershipKey(wanted.dhikr_id, wanted.category))
+    ) {
       linksToUpsert.push(toMembershipRow(wanted));
     }
   }
 
-  if (!dryRun && linksToUpsert.length > 0) await repo.upsertMemberships(linksToUpsert);
-  if (!dryRun && linksToDelete.length > 0) await repo.deleteMemberships(linksToDelete);
+  if (!dryRun && linksToUpsert.length > 0)
+    await repo.upsertMemberships(linksToUpsert);
+  if (!dryRun && linksToDelete.length > 0)
+    await repo.deleteMemberships(linksToDelete);
   summary.membershipsUpserted = linksToUpsert.length;
   summary.situationalMembershipsPruned = linksToDelete.length;
 
@@ -452,12 +489,18 @@ export async function runSeedPipeline(
     ]);
   }
 
-  const corpusCategoryByName = new Map(bundle.categories.map((category) => [category.name, category]));
+  const corpusCategoryByName = new Map(
+    bundle.categories.map((category) => [category.name, category]),
+  );
   const searchTextCategoryOf = (name: string): ISearchTextCategory => {
     const declared = corpusCategoryByName.get(name);
     if (declared) return declared;
     const live = liveCategoryByName.get(name);
-    return { name, title_ar: live?.title_ar ?? "", title_en: live?.title_en ?? "" };
+    return {
+      name,
+      title_ar: live?.title_ar ?? "",
+      title_en: live?.title_en ?? "",
+    };
   };
 
   const finalCategoryNames = (dhikrId: string): string[] => [
@@ -470,7 +513,10 @@ export async function runSeedPipeline(
     categoryNames: readonly string[],
   ): Promise<void> => {
     const live = liveById.get(id);
-    const next = buildSearchText(content, categoryNames.map(searchTextCategoryOf));
+    const next = buildSearchText(
+      content,
+      categoryNames.map(searchTextCategoryOf),
+    );
     // Leave unchanged search_text untouched to preserve the row's vector.
     if (live?.search_text === next) return;
 
@@ -481,7 +527,10 @@ export async function runSeedPipeline(
   };
 
   for (const enrichment of bundle.v1Enrichments) {
-    const live = mustHave(liveById.get(enrichment.id), `Live v1 row ${enrichment.id}`);
+    const live = mustHave(
+      liveById.get(enrichment.id),
+      `Live v1 row ${enrichment.id}`,
+    );
     await refreshSearchText(
       enrichment.id,
       {
