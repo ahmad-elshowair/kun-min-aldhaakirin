@@ -9,6 +9,7 @@ import { normalizeOptionalText, resolveDhikrCitation } from "@/lib/citations";
 import { cairo } from "@/lib/fonts";
 import { cn, getOfflineAudioErrorMessage } from "@/lib/utils";
 import { useLanguageStore } from "@/store/useLanguageStore";
+import { BookOpen } from "lucide-react";
 import { FC, useRef, useState } from "react";
 import { FaPause, FaPlay } from "react-icons/fa6";
 
@@ -166,10 +167,12 @@ const Dhikr: FC<TDhikrProps> = ({
               aria-label={citation.cardTriggerAriaLabel ?? undefined}
               className={cn(
                 cairo.className,
-                "whitespace-normal text-start max-w-full break-words min-h-[44px] min-w-[44px] inline-flex items-center text-xs text-muted-foreground hover:text-dhikr-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
+                isRtl ? "mr-auto" : "ml-auto",
+                "whitespace-normal text-start max-w-full break-words min-h-[44px] min-w-[44px] inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-dhikr-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
               )}
             >
-              {citation.cardTriggerLabel}
+              <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{citation.cardTriggerLabel}</span>
             </button>
           )}
         </div>

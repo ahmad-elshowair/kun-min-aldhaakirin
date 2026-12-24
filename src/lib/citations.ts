@@ -143,7 +143,7 @@ export function resolveDhikrCitation(
     typeof input.hisn_number === "number" && Number.isFinite(input.hisn_number)
       ? String(input.hisn_number)
       : null;
-  const sourceUrl = sanitizeSourceUrl(input.source_url);
+  const explicitSourceUrl = sanitizeSourceUrl(input.source_url);
 
   const gradeVariant = classifyGrade(input.grade_ar, input.grade_en);
   const gradeField = resolveLocalizedField(
@@ -156,9 +156,20 @@ export function resolveDhikrCitation(
       ? { variant: gradeVariant, ...gradeField }
       : null;
 
-  const hasCitationSection = Boolean(
-    narrator || sourceBook || hadithNumber || grade || hisnNumber || sourceUrl,
+  const hasHadithMetadata = Boolean(
+    narrator || sourceBook || hadithNumber || grade || explicitSourceUrl,
   );
+  const isValidHisnId =
+    typeof input.hisn_number === "number" &&
+    Number.isInteger(input.hisn_number) &&
+    input.hisn_number > 0;
+  const sourceUrl =
+    explicitSourceUrl ??
+    (!hasHadithMetadata && isValidHisnId
+      ? `https://sunnah.com/hisn:${hisnNumber}`
+      : null);
+
+  const hasCitationSection = Boolean(hasHadithMetadata || hisnNumber);
 
   let dialogMode: TDialogMode | null = null;
   if (virtue && hasCitationSection) {
