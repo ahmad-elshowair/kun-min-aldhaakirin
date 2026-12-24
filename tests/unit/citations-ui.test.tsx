@@ -229,7 +229,7 @@ describe("BlessModal", () => {
       name: CITATION_LABELS.ar.close,
     });
     expect(arClose).toHaveLength(1);
-    expect(arClose[0]).toHaveClass("left-3");
+    expect(arClose[0]).toHaveClass("left-4");
 
     useLanguageStore.setState({ language: "en", _hasHydrated: true });
     rerender(
@@ -240,7 +240,7 @@ describe("BlessModal", () => {
       name: CITATION_LABELS.en.close,
     });
     expect(enClose).toHaveLength(1);
-    expect(enClose[0]).toHaveClass("right-3");
+    expect(enClose[0]).toHaveClass("right-4");
   });
 
   it("renders adaptive titles, accessible description, scrollable region, <dl> rows, and safe link", () => {
@@ -269,7 +269,7 @@ describe("BlessModal", () => {
     const dl = dialog.querySelector("dl");
     expect(dl).not.toBeNull();
     const rowDivs = dl!.querySelectorAll(":scope > div");
-    expect(rowDivs).toHaveLength(5);
+    expect(rowDivs).toHaveLength(4);
 
     const link = within(dialog).getByRole("link", {
       name: /View source\s*\(opens in new tab\)/,
