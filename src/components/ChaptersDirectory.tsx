@@ -91,7 +91,10 @@ function CategoryCard({ category, language, tagLabel }: ICategoryCardProps) {
         </span>
       </div>
       <div className="mt-auto text-sm font-medium text-translation-accent">
-        <bdi dir="ltr" className="font-mono tabular-nums">
+        <bdi
+          dir={language === "ar" ? "rtl" : "ltr"}
+          className="font-mono tabular-nums"
+        >
           {formatAdhkarCount(category.dhikr_count, language)}
         </bdi>
       </div>

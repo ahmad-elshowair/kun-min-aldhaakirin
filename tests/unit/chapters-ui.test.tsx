@@ -243,8 +243,19 @@ describe("ChaptersDirectory, ChapterHeader, not-found, and CHAPTERS_LOAD_FAILED"
     expect(
       screen.getByRole("link", { name: /Back to Chapters/ }),
     ).toHaveAttribute("href", "/chapters");
-    expect(screen.getByText(/5 adhkar/)).toBeInTheDocument();
+    expect(screen.getByText(/5 adhkar/)).toHaveAttribute("dir", "ltr");
     expect(screen.getByText("Situational")).toBeInTheDocument();
+  });
+
+  it("sets dir=rtl on Arabic adhkar count labels so the number precedes the word", () => {
+    useLanguageStore.setState({ language: "ar", _hasHydrated: true });
+    render(<ChaptersDirectory categories={[sampleCategories[0]]} />);
+    expect(screen.getByText("29 ذكراً")).toHaveAttribute("dir", "rtl");
+
+    render(<ChapterHeader category={sampleCategories[0]} />);
+    for (const el of screen.getAllByText("29 ذكراً")) {
+      expect(el).toHaveAttribute("dir", "rtl");
+    }
   });
 
   it("renders bilingual not-found recovery card with >= 44px links and focus ring", () => {

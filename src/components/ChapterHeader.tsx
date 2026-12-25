@@ -65,7 +65,10 @@ export default function ChapterHeader({ category }: IChapterHeaderProps) {
           <span>{tagLabel}</span>
         </span>
         <span className="inline-flex items-center rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground">
-          <bdi dir="ltr" className="font-mono tabular-nums">
+          <bdi
+            dir={isArabic ? "rtl" : "ltr"}
+            className="font-mono tabular-nums"
+          >
             {formatAdhkarCount(category.dhikr_count, language)}
           </bdi>
         </span>
