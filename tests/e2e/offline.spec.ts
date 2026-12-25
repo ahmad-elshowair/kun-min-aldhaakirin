@@ -270,4 +270,69 @@ test.describe("Offline PWA behavior", () => {
       page.getByRole("heading", { name: /أذكار المساء|Evening Adhkar/ }),
     ).toBeVisible();
   });
+
+  test("bypasses service worker cache for /api/dhikr-finder online and rejects offline", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    const onlineCheck = await page.evaluate(async () => {
+      const postRes = await fetch("/api/dhikr-finder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: "x", language: "en" }),
+      });
+      const getRes = await fetch("/api/dhikr-finder", { method: "GET" });
+
+      const cachedApiUrls: string[] = [];
+      for (const name of await caches.keys()) {
+        const cache = await caches.open(name);
+        for (const req of await cache.keys()) {
+          if (new URL(req.url).pathname === "/api/dhikr-finder") {
+            cachedApiUrls.push(req.url);
+          }
+        }
+      }
+
+      return {
+        postStatus: postRes.status,
+        postCacheControl: postRes.headers.get("cache-control"),
+        getStatus: getRes.status,
+        getCacheControl: getRes.headers.get("cache-control"),
+        cachedApiUrls,
+      };
+    });
+
+    expect(onlineCheck.postStatus).toBe(400);
+    expect(onlineCheck.postCacheControl).toBe("no-store");
+    expect(onlineCheck.getStatus).toBe(405);
+    expect(onlineCheck.getCacheControl).toBe("no-store");
+    expect(onlineCheck.cachedApiUrls).toEqual([]);
+
+    await context.setOffline(true);
+
+    const offlineCheck = await page.evaluate(async () => {
+      const attempt = async (init: RequestInit) => {
+        try {
+          const res = await fetch("/api/dhikr-finder", init);
+          return { failed: false, status: res.status };
+        } catch {
+          return { failed: true, status: null };
+        }
+      };
+
+      const post = await attempt({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: "travel anxiety", language: "en" }),
+      });
+      const get = await attempt({ method: "GET" });
+      return { post, get };
+    });
+
+    expect(offlineCheck.post.failed).toBe(true);
+    expect(offlineCheck.get.failed).toBe(true);
+  });
 });
