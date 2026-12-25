@@ -99,9 +99,10 @@ describe("Offline PWA helpers", () => {
   });
 
   describe("STATIC_PRECACHE_ROUTES", () => {
-    it("contains 15 unique precached routes including /chapters and 8 situational chapters", () => {
-      expect(STATIC_PRECACHE_ROUTES).toHaveLength(15);
-      expect(new Set(STATIC_PRECACHE_ROUTES).size).toBe(15);
+    it("contains 16 unique precached routes including /finder, /chapters, and 8 situational chapters", () => {
+      expect(STATIC_PRECACHE_ROUTES).toHaveLength(16);
+      expect(new Set(STATIC_PRECACHE_ROUTES).size).toBe(16);
+      expect(STATIC_PRECACHE_ROUTES).toContain("/finder");
       expect(STATIC_PRECACHE_ROUTES).toContain("/chapters");
       expect(STATIC_PRECACHE_ROUTES).toContain("/chapters/anxiety");
       expect(STATIC_PRECACHE_ROUTES).toContain("/chapters/protection");
