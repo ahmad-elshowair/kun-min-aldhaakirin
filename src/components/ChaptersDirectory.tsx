@@ -71,22 +71,22 @@ function CategoryCard({ category, language, tagLabel }: ICategoryCardProps) {
       href={getCategoryHref(category.name)}
       className="neumorphic rounded-[24px] p-5 flex flex-col gap-3 min-h-[112px] transition-transform motion-reduce:transition-none hover:scale-[1.01] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
     >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg font-bold text-foreground leading-snug min-w-0">
-          {title}
-        </h3>
+      <h3 className="text-lg font-bold text-foreground leading-snug min-w-0">
+        {title}
+      </h3>
+      <div className="mt-auto flex items-center justify-between gap-3">
+        <span className="text-sm font-medium text-translation-accent">
+          <bdi
+            dir={language === "ar" ? "rtl" : "ltr"}
+            className="font-mono tabular-nums"
+          >
+            {formatAdhkarCount(category.dhikr_count, language)}
+          </bdi>
+        </span>
         <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground">
           <TagIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{tagLabel}</span>
         </span>
-      </div>
-      <div className="mt-auto text-sm font-medium text-translation-accent">
-        <bdi
-          dir={language === "ar" ? "rtl" : "ltr"}
-          className="font-mono tabular-nums"
-        >
-          {formatAdhkarCount(category.dhikr_count, language)}
-        </bdi>
       </div>
     </Link>
   );
