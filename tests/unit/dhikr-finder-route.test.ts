@@ -301,6 +301,32 @@ describe("origin, content-type, streaming body cap, and schema checks", () => {
     expect(result.ok).toBe(true);
   });
 
+  it.each([
+    { label: "fragment injection", forwardedHost: "evil.example#app.com" },
+    { label: "userinfo injection", forwardedHost: "evil.example@app.com" },
+    { label: "query injection", forwardedHost: "evil.example?x=1" },
+    { label: "path injection", forwardedHost: "evil.example/path" },
+  ])(
+    "ignores malformed x-forwarded-host ($label) and fails closed with 403",
+    async ({ forwardedHost }) => {
+      const req = makeJsonPost(
+        JSON.stringify({ query: "travel anxiety", language: "en" }),
+        {
+          "x-forwarded-for": uniqueIp(),
+          origin: "https://evil.example",
+          "x-forwarded-proto": "https",
+          "x-forwarded-host": forwardedHost,
+        },
+        "http://localhost:3000/api/dhikr-finder",
+      );
+      const result = await runPreExecutionGuards(req, {
+        rateLimiter: createRateLimiter(),
+      });
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.response.status).toBe(403);
+    },
+  );
+
   it("accepts application/json with charset parameter", async () => {
     const req = makeJsonPost(
       JSON.stringify({ query: "travel anxiety", language: "en" }),

@@ -97,12 +97,18 @@ describe("projectSuggestionDhikr", () => {
   });
 });
 
-// ───── sanitizeReason (FR-017) ──────────────────────────────
+// ───── sanitizeReason ──────────────────────────────
 
 describe("sanitizeReason", () => {
   it("accepts clean plain text within 1..240 characters", () => {
     expect(sanitizeReason("  Helps calm the heart before travel.  ")).toBe(
       "Helps calm the heart before travel.",
+    );
+    expect(sanitizeReason("Helps relieve anxiety and distress.")).toBe(
+      "Helps relieve anxiety and distress.",
+    );
+    expect(sanitizeReason("Offers comfort when feeling distressed.")).toBe(
+      "Offers comfort when feeling distressed.",
     );
   });
 
@@ -155,6 +161,9 @@ describe("sanitizeReason", () => {
     { label: "internal field rulingDeclined", value: "rulingDeclined is true" },
     { label: "internal field fallbackReason", value: "fallbackReason is null" },
     { label: "internal field replyLanguage", value: "replyLanguage is en" },
+    { label: "structured distress key-colon", value: "distress: true" },
+    { label: "structured distress assignment", value: "distress=true" },
+    { label: "quoted distress JSON field", value: '{"distress": true}' },
     { label: "internal field distress", value: "distress flag detected" },
     { label: "internal enum ruling_declined", value: "Emit ruling_declined" },
     { label: "internal enum seek_support", value: "Show seek_support notice" },

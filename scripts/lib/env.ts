@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GOOGLE_API_KEY_REGEX } from "../../src/schemas/dhikr-finder";
+import { GOOGLE_API_KEY_REGEX } from "../../src/constants/dhikr-finder";
 
 export type TEnvSource = Readonly<Record<string, string | undefined>>;
 

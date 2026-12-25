@@ -173,6 +173,10 @@ export function getClientKey(request: Request): string {
   return "local";
 }
 
+const VALID_FORWARDED_HOST_REGEX =
+  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*|\[[0-9a-f:]+\])(?::\d{1,5})?$/i;
+
+// Vercel Edge overwrites forwarded headers in production; reject malformed host values and fall back to request.url.
 export function resolveExpectedOrigin(request: Request): string {
   const proto = firstHeaderHop(
     request.headers.get("x-forwarded-proto"),
@@ -181,11 +185,19 @@ export function resolveExpectedOrigin(request: Request): string {
 
   if (
     (proto === "http" || proto === "https") &&
-    host.length > 0 &&
-    !/[\s/\\]/.test(host)
+    VALID_FORWARDED_HOST_REGEX.test(host)
   ) {
     try {
-      return new URL(`${proto}://${host}`).origin;
+      const parsed = new URL(`${proto}://${host}`);
+      if (
+        parsed.username === "" &&
+        parsed.password === "" &&
+        parsed.search === "" &&
+        parsed.hash === "" &&
+        parsed.pathname === "/"
+      ) {
+        return parsed.origin;
+      }
     } catch {
       // Fall through to request.url origin below.
     }

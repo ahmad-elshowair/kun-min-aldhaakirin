@@ -10,7 +10,7 @@ import {
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
   QUERY_EMBEDDING_TASK_TYPE,
-} from "../src/schemas/dhikr-finder";
+} from "../src/constants/dhikr-finder";
 import {
   CORE_SITUATIONAL_CATEGORY_NAMES,
   DAILY_ROUTINE_CATEGORY_NAMES,

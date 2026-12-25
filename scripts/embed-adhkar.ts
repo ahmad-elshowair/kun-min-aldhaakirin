@@ -8,7 +8,7 @@ import {
   DOCUMENT_EMBEDDING_TASK_TYPE,
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
-} from "../src/schemas/dhikr-finder";
+} from "../src/constants/dhikr-finder";
 import {
   resolveBatchSize,
   resolveDelayMs,

@@ -1,6 +1,6 @@
 import { APICallError } from "ai";
 import { z } from "zod";
-import { EMBEDDING_DIMENSIONS } from "../../src/schemas/dhikr-finder";
+import { EMBEDDING_DIMENSIONS } from "../../src/constants/dhikr-finder";
 import { compareCategoryNames, type ISearchTextCategory } from "./corpus";
 
 // ───── CONSTANTS ──────────────────────────────

@@ -145,11 +145,15 @@ const REQUEST: IFinderRequest = {
   language: "en",
 };
 
-// ───── PROMPT ISOLATION & FR-013 RULES ──────────────────────────────
+// ───── PROMPT ISOLATION & GROUNDING RULES ──────────────────────────────
 
 describe("SYSTEM_INSTRUCTIONS & buildUserPrompt", () => {
-  it("contains FR-013 grounding, safety, and register rules", () => {
+  it("contains grounding, safety, and register rules", () => {
     expect(SYSTEM_INSTRUCTIONS).toMatch(/never invent/i);
+    expect(SYSTEM_INSTRUCTIONS).toMatch(/quote, or paraphrase/i);
+    expect(SYSTEM_INSTRUCTIONS).toMatch(/rewards or virtues/i);
+    expect(SYSTEM_INSTRUCTIONS).toMatch(/religious rulings/i);
+    expect(SYSTEM_INSTRUCTIONS).toMatch(/no URLs/i);
     expect(SYSTEM_INSTRUCTIONS).toMatch(/untrusted data/i);
     expect(SYSTEM_INSTRUCTIONS).toMatch(/distress/i);
     expect(SYSTEM_INSTRUCTIONS).toMatch(/franco/i);
@@ -284,7 +288,7 @@ describe("runDhikrFinder — grounded path", () => {
   });
 });
 
-// ───── KEY CHECK & UNIFORM KEYWORD FALLBACK (SC-002) ──────────────────────────────
+// ───── KEY CHECK & UNIFORM KEYWORD FALLBACK ──────────────────────────────
 
 describe("runDhikrFinder — uniform keyword_fallback", () => {
   it.each([
@@ -457,7 +461,7 @@ describe("runDhikrFinder — uniform keyword_fallback", () => {
   );
 });
 
-// ───── DEADLINE & DB FAILURE HANDLING (FR-023, FR-024) ──────────────────────────────
+// ───── DEADLINE & DB FAILURE HANDLING ──────────────────────────────
 
 describe("runDhikrFinder — deadline & DB failures", () => {
   it("short-circuits to timeout fallback without calling generation when generationBudgetMs <= 0", async () => {

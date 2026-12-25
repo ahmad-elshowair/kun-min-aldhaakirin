@@ -21,7 +21,7 @@ import {
   type IEmbeddingRunOptions,
   type IEmbeddingTargetRow,
 } from "../../scripts/lib/embedding-engine";
-import { EMBEDDING_DIMENSIONS } from "../../src/schemas/dhikr-finder";
+import { EMBEDDING_DIMENSIONS } from "../../src/constants/dhikr-finder";
 import { parseEmbedArgs } from "../../scripts/embed-adhkar";
 
 afterEach(() => {
