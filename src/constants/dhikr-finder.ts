@@ -5,7 +5,7 @@ export const EMBEDDING_DIMENSIONS = 768;
 export const DOCUMENT_EMBEDDING_TASK_TYPE = "RETRIEVAL_DOCUMENT";
 export const QUERY_EMBEDDING_TASK_TYPE = "RETRIEVAL_QUERY";
 
-export const GENERATION_MODEL = "gemini-3.8-flash";
+export const GENERATION_MODEL = "gemini-3.1-flash-lite";
 export const GENERATION_THINKING_LEVEL = "low" as const;
 
 export const MAX_BODY_BYTES = 4096;
