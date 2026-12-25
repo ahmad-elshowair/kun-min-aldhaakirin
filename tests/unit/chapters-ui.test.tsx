@@ -251,11 +251,18 @@ describe("ChaptersDirectory, ChapterHeader, not-found, and CHAPTERS_LOAD_FAILED"
     useLanguageStore.setState({ language: "ar", _hasHydrated: true });
     render(<ChaptersDirectory categories={[sampleCategories[0]]} />);
     expect(screen.getByText("29 ذكراً")).toHaveAttribute("dir", "rtl");
+    expect(screen.queryByText("Morning Adhkar")).not.toBeInTheDocument();
 
     render(<ChapterHeader category={sampleCategories[0]} />);
     for (const el of screen.getAllByText("29 ذكراً")) {
       expect(el).toHaveAttribute("dir", "rtl");
     }
+  });
+
+  it("shows only the active language title on chapter cards", () => {
+    render(<ChaptersDirectory categories={[sampleCategories[0]]} />);
+    expect(screen.getByText("Morning Adhkar")).toBeInTheDocument();
+    expect(screen.queryByText("أذكار الصباح")).not.toBeInTheDocument();
   });
 
   it("renders bilingual not-found recovery card with >= 44px links and focus ring", () => {
