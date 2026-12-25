@@ -1,3 +1,4 @@
+import { DAILY_CATEGORY_SLUGS } from "./src/constants/chapters";
 import { getAdditionalPrecacheEntries } from "@/lib/pwa-precache";
 import withSerwistInit from "@serwist/next";
 import type { NextConfig } from "next";
@@ -21,6 +22,13 @@ const nextConfig: NextConfig = {
         hostname: "tbjhrsvkudeopmkhsiqh.supabase.co",
       },
     ],
+  },
+  async redirects() {
+    return DAILY_CATEGORY_SLUGS.map((slug) => ({
+      source: `/chapters/${slug}`,
+      destination: `/${slug}`,
+      permanent: true,
+    }));
   },
 };
 

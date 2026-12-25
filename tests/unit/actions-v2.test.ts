@@ -1,9 +1,14 @@
 import {
   fetchAdhkarByTypeV2,
   fetchAzkarByType,
+  fetchCategories,
   searchAdhkarHybrid,
 } from "@/actions";
-import type { IDhikrV2, ISearchAdhkarResult } from "@/definitions";
+import type {
+  ICategorySummary,
+  IDhikrV2,
+  ISearchAdhkarResult,
+} from "@/definitions";
 import type { Mock } from "vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,13 +19,20 @@ type TFakeRpc = (
   fn: string,
   args: Record<string, unknown>,
 ) => Promise<TRpcResponse>;
-type TFakeClient = { rpc: Mock<TFakeRpc> };
+type TFakeSelectResult = Promise<TRpcResponse> & {
+  abortSignal: (signal: AbortSignal) => Promise<TRpcResponse>;
+};
+type TFakeSelect = (columns: string) => TFakeSelectResult;
+type TFakeFrom = (table: string) => { select: Mock<TFakeSelect> };
+type TFakeClient = { rpc: Mock<TFakeRpc>; from: Mock<TFakeFrom> };
 type TCreateServerClient = (...args: unknown[]) => TFakeClient;
 
 const mocks = vi.hoisted(() => {
   const rpc = vi.fn<TFakeRpc>();
+  const select = vi.fn<TFakeSelect>();
+  const from = vi.fn<TFakeFrom>();
   const createServerClient = vi.fn<TCreateServerClient>();
-  return { rpc, createServerClient };
+  return { rpc, select, from, createServerClient };
 });
 
 vi.mock("@supabase/ssr", () => ({
@@ -108,10 +120,23 @@ function withoutField(row: object, field: string): Record<string, unknown> {
   );
 }
 
+function makeSelectResult(response: TRpcResponse): TFakeSelectResult {
+  const promise = Promise.resolve(response);
+  return Object.assign(promise, {
+    abortSignal: vi.fn(() => promise),
+  });
+}
+
 beforeEach(() => {
   mocks.rpc.mockReset();
+  mocks.select.mockReset();
+  mocks.from.mockReset();
+  mocks.from.mockImplementation(() => ({ select: mocks.select }));
   mocks.createServerClient.mockReset();
-  mocks.createServerClient.mockImplementation(() => ({ rpc: mocks.rpc }));
+  mocks.createServerClient.mockImplementation(() => ({
+    rpc: mocks.rpc,
+    from: mocks.from,
+  }));
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", SUPABASE_URL);
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", SUPABASE_ANON_KEY);
 });
@@ -644,5 +669,211 @@ describe("privacy and v1 regression", () => {
       type_name: "morning",
     });
     expect(v1Result).toStrictEqual([v1Row]);
+  });
+});
+
+// ───── fetchCategories ──────────────────────────────
+
+describe("fetchCategories", () => {
+  const RAW_CATEGORIES = [
+    {
+      name: "travel",
+      title_ar: "أذكار السفر",
+      title_en: "Travel",
+      is_daily_routine: false,
+      adhkar_types: [{ count: 5 }],
+    },
+    {
+      name: "sleeping",
+      title_ar: "أذكار النوم",
+      title_en: "Sleeping Adhkar",
+      is_daily_routine: true,
+      adhkar_types: [{ count: 11 }],
+    },
+    {
+      name: "morning",
+      title_ar: "أذكار الصباح",
+      title_en: "Morning Adhkar",
+      is_daily_routine: true,
+      adhkar_types: [{ count: 29 }],
+    },
+    {
+      name: "custom_extra",
+      title_ar: "إضافي",
+      title_en: "Extra",
+      is_daily_routine: false,
+    },
+    {
+      name: "anxiety",
+      title_ar: "أذكار الهم والحزن",
+      title_en: "Anxiety & Distress",
+      is_daily_routine: false,
+      adhkar_types: [{ count: 4 }],
+    },
+    {
+      name: "evening",
+      title_ar: "أذكار المساء",
+      title_en: "Evening Adhkar",
+      is_daily_routine: true,
+      adhkar_types: [{ count: 28 }],
+    },
+    {
+      name: "prayer",
+      title_ar: "أذكار الصلاة",
+      title_en: "Prayer Adhkar",
+      is_daily_routine: true,
+      adhkar_types: [{ count: 12 }],
+    },
+  ];
+
+  it("flattens embedded adhkar_types counts and sorts Daily then Situational canonically", async () => {
+    mocks.select.mockReturnValue(
+      makeSelectResult({ data: RAW_CATEGORIES, error: null }),
+    );
+
+    const result = await fetchCategories();
+
+    expect(mocks.from).toHaveBeenCalledWith("types");
+    expect(mocks.select).toHaveBeenCalledWith(
+      "name, title_ar, title_en, is_daily_routine, adhkar_types(count)",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+
+    const expected: ICategorySummary[] = [
+      {
+        name: "morning",
+        title_ar: "أذكار الصباح",
+        title_en: "Morning Adhkar",
+        is_daily_routine: true,
+        dhikr_count: 29,
+      },
+      {
+        name: "evening",
+        title_ar: "أذكار المساء",
+        title_en: "Evening Adhkar",
+        is_daily_routine: true,
+        dhikr_count: 28,
+      },
+      {
+        name: "prayer",
+        title_ar: "أذكار الصلاة",
+        title_en: "Prayer Adhkar",
+        is_daily_routine: true,
+        dhikr_count: 12,
+      },
+      {
+        name: "sleeping",
+        title_ar: "أذكار النوم",
+        title_en: "Sleeping Adhkar",
+        is_daily_routine: true,
+        dhikr_count: 11,
+      },
+      {
+        name: "anxiety",
+        title_ar: "أذكار الهم والحزن",
+        title_en: "Anxiety & Distress",
+        is_daily_routine: false,
+        dhikr_count: 4,
+      },
+      {
+        name: "travel",
+        title_ar: "أذكار السفر",
+        title_en: "Travel",
+        is_daily_routine: false,
+        dhikr_count: 5,
+      },
+      {
+        name: "custom_extra",
+        title_ar: "إضافي",
+        title_en: "Extra",
+        is_daily_routine: false,
+        dhikr_count: 0,
+      },
+    ];
+    expect(result.data).toStrictEqual(expected);
+  });
+
+  it("returns ok with empty array when Supabase returns []", async () => {
+    mocks.select.mockReturnValue(makeSelectResult({ data: [], error: null }));
+
+    const result = await fetchCategories();
+
+    expect(result).toStrictEqual({ ok: true, data: [] });
+  });
+
+  it("returns missing_configuration before creating a client", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", undefined);
+
+    const result = await fetchCategories();
+
+    expect(result).toStrictEqual({
+      ok: false,
+      error: {
+        kind: "missing_configuration",
+        operation: "fetchCategories",
+        message: "Supabase URL or anon key is missing or malformed",
+      },
+    });
+    expect(mocks.createServerClient).not.toHaveBeenCalled();
+  });
+
+  it("returns invalid_response when rows fail schema validation", async () => {
+    mocks.select.mockReturnValue(
+      makeSelectResult({
+        data: [{ name: "morning", title_ar: "الصباح" }],
+        error: null,
+      }),
+    );
+
+    const result = await fetchCategories();
+
+    expect(result).toStrictEqual({
+      ok: false,
+      error: {
+        kind: "invalid_response",
+        operation: "fetchCategories",
+        message: "Unexpected response shape from types table",
+      },
+    });
+  });
+
+  it("returns data_source_failure when Supabase returns an error", async () => {
+    mocks.select.mockReturnValue(
+      makeSelectResult({
+        data: null,
+        error: { message: "permission denied" },
+      }),
+    );
+
+    const result = await fetchCategories();
+
+    expect(result).toStrictEqual({
+      ok: false,
+      error: {
+        kind: "data_source_failure",
+        operation: "fetchCategories",
+        message: "permission denied",
+      },
+    });
+  });
+
+  it("returns data_source_failure when query throws", async () => {
+    mocks.select.mockImplementation(() => {
+      throw new Error("socket closed");
+    });
+
+    const result = await fetchCategories();
+
+    expect(result).toStrictEqual({
+      ok: false,
+      error: {
+        kind: "data_source_failure",
+        operation: "fetchCategories",
+        message: "socket closed",
+      },
+    });
   });
 });

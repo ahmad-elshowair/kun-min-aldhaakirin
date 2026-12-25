@@ -6,7 +6,7 @@ export type TActionErrorKind =
 
 export interface IActionError {
   kind: TActionErrorKind;
-  operation: "fetchAdhkarByTypeV2" | "searchAdhkarHybrid";
+  operation: "fetchAdhkarByTypeV2" | "searchAdhkarHybrid" | "fetchCategories";
   message: string;
 }
 

@@ -3,6 +3,7 @@
 import { createStaticSupabaseClient } from "@/lib/supabase/server";
 import {
   runFetchAdhkarByTypeV2,
+  runFetchCategories,
   runHybridAdhkarSearch,
 } from "@/lib/supabase/adhkar-rpc";
 import {
@@ -12,6 +13,7 @@ import {
 } from "@/schemas/adhkar";
 import {
   TDhikr,
+  type ICategorySummary,
   type TActionResult,
   type IDhikrV2,
   type ISearchAdhkarOptions,
@@ -101,4 +103,16 @@ export const searchAdhkarHybrid = async (
     embedding: null,
     limit,
   });
+};
+
+/**
+ * Fetches all Category summaries with embedded Adhkar counts.
+ *
+ * Uses the cookie-free static client so App Router routes stay statically
+ * cacheable. Never throws and never logs.
+ */
+export const fetchCategories = async (): Promise<
+  TActionResult<ICategorySummary[]>
+> => {
+  return runFetchCategories();
 };

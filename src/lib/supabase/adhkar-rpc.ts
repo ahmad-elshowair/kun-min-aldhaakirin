@@ -1,11 +1,17 @@
 import type { z } from "zod";
+import {
+  DAILY_CATEGORY_SLUGS,
+  SITUATIONAL_CATEGORY_SLUGS,
+} from "@/constants/chapters";
 import { createValidatedStaticSupabaseClient } from "@/lib/supabase/server";
 import {
+  categorySummaryListSchema,
   dhikrV2ListSchema,
   searchAdhkarResultListSchema,
 } from "@/schemas/adhkar";
 import type {
   IActionError,
+  ICategorySummary,
   IDhikrV2,
   ISearchAdhkarResult,
   TActionResult,
@@ -126,4 +132,91 @@ export function runHybridAdhkarSearch(
     fallbackFailureMessage: "Failed to search adhkar",
     abortSignal: params.abortSignal,
   });
+}
+
+// ───── CATEGORY READ HELPER ──────────────────────────────
+
+const DAILY_ORDER: ReadonlyMap<string, number> = new Map(
+  DAILY_CATEGORY_SLUGS.map((slug, index) => [slug, index]),
+);
+
+const SITUATIONAL_ORDER: ReadonlyMap<string, number> = new Map(
+  SITUATIONAL_CATEGORY_SLUGS.map((slug, index) => [slug, index]),
+);
+
+function compareCategories(a: ICategorySummary, b: ICategorySummary): number {
+  if (a.is_daily_routine !== b.is_daily_routine) {
+    return a.is_daily_routine ? -1 : 1;
+  }
+
+  const orderMap = a.is_daily_routine ? DAILY_ORDER : SITUATIONAL_ORDER;
+  const orderA = orderMap.get(a.name) ?? Number.MAX_SAFE_INTEGER;
+  const orderB = orderMap.get(b.name) ?? Number.MAX_SAFE_INTEGER;
+  if (orderA !== orderB) {
+    return orderA - orderB;
+  }
+
+  return a.name.localeCompare(b.name);
+}
+
+export async function runFetchCategories(
+  abortSignal?: AbortSignal,
+): Promise<TActionResult<ICategorySummary[]>> {
+  const clientResult = createValidatedStaticSupabaseClient();
+  if (!clientResult.ok) {
+    return {
+      ok: false,
+      error: {
+        kind: "missing_configuration",
+        operation: "fetchCategories",
+        message: clientResult.message,
+      },
+    };
+  }
+
+  let data: unknown;
+  try {
+    const queryBuilder = clientResult.client
+      .from("types")
+      .select("name, title_ar, title_en, is_daily_routine, adhkar_types(count)");
+    const response =
+      abortSignal !== undefined
+        ? await queryBuilder.abortSignal(abortSignal)
+        : await queryBuilder;
+    if (response.error) {
+      return {
+        ok: false,
+        error: {
+          kind: "data_source_failure",
+          operation: "fetchCategories",
+          message: response.error.message,
+        },
+      };
+    }
+    data = response.data;
+  } catch (err: unknown) {
+    return {
+      ok: false,
+      error: {
+        kind: "data_source_failure",
+        operation: "fetchCategories",
+        message:
+          err instanceof Error ? err.message : "Failed to fetch categories",
+      },
+    };
+  }
+
+  const parsedRows = categorySummaryListSchema.safeParse(data);
+  if (!parsedRows.success) {
+    return {
+      ok: false,
+      error: {
+        kind: "invalid_response",
+        operation: "fetchCategories",
+        message: "Unexpected response shape from types table",
+      },
+    };
+  }
+
+  return { ok: true, data: [...parsedRows.data].sort(compareCategories) };
 }
