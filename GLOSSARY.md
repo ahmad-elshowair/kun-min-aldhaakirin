@@ -70,6 +70,10 @@ _Avoid_: Tag, keyword, topic
 The link that places one Dhikr in one Category at a fixed position. A Dhikr that fits several Categories has one membership in each.
 _Avoid_: Link, pivot row, adhkar_types entry
 
+**Chapters directory**:
+The browseable index of all Categories in the Corpus, separated into Daily-routine categories and Situational categories, where each entry links to its Adhkar list.
+_Avoid_: Category list, menu, index page
+
 ## Finding
 
 **Search query**:
@@ -131,3 +135,7 @@ _Avoid_: Offline mode, backup search, degraded AI
 **Franco-Arabic**:
 Arabic written with Latin letters and digits, such as "3ayez" for عايز.
 _Avoid_: Arabizi, Franco, Arabish
+
+**Quick-situation chip**:
+A one-tap preset Situation description on the Dhikr Finder for a common life moment (such as anxiety, travel, anger, sleep, or illness) that runs a search without typing.
+_Avoid_: Filter pill, preset tag, suggestion button
