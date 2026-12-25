@@ -73,22 +73,32 @@ const NavLinks = () => {
         return (
           <li
             key={link.href}
-            className={link.desktopOnly ? "hidden lg:block" : "block"}
+            className={`relative group ${
+              link.desktopOnly ? "hidden lg:block" : "block"
+            }`}
           >
             <Link
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`flex flex-col lg:flex-row gap-1 lg:gap-1.5 items-center justify-center min-h-[44px] min-w-[44px] px-1.5 py-1 lg:w-auto lg:min-w-[44px] lg:px-2 lg:whitespace-nowrap rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
-                active
-                  ? "text-translation-accent font-bold border-b-2 border-translation-accent"
-                  : "text-foreground hover:text-translation-accent font-medium border-b-2 border-transparent"
-              }`}
+              className={`flex flex-col gap-1 items-center justify-center h-12 w-12 sm:h-14 sm:w-14 lg:w-auto lg:min-w-[56px] lg:whitespace-nowrap transition-all motion-reduce:transition-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-lg ${
+                active ? "text-green-500" : "text-yellow-500"
+              } ${language === "ar" ? "text-right sm:gap-4" : "text-left sm:gap-3"}`}
             >
               <Icon
-                className="h-5 w-5 lg:h-4 lg:w-4 shrink-0"
                 aria-hidden="true"
+                className={`text-base sm:text-lg w-full h-full lg:h-7 lg:w-7 shrink-0 transition-transform motion-reduce:transition-none duration-500 relative rounded-full p-1 ${
+                  active
+                    ? "-translate-y-[35px] bg-background border-4 border-background lg:border-0 lg:translate-y-2 lg:bg-transparent lg:p-0 lg:opacity-100"
+                    : "lg:-translate-y-10 lg:opacity-0 group-hover:-translate-y-[35px] group-hover:bg-background group-hover:lg:translate-y-2 group-hover:lg:bg-transparent group-hover:lg:p-0 group-hover:lg:opacity-100"
+                }`}
               />
-              <span className="text-[11px] sm:text-xs lg:text-sm leading-tight whitespace-nowrap">
+              <span
+                className={`text-xs sm:text-sm font-semibold mt-1 lg:mt-0 absolute lg:static bottom-1 whitespace-nowrap transition-all motion-reduce:transition-none duration-300 ${
+                  active
+                    ? "opacity-100 translate-y-0 lg:-translate-y-2 lg:scale-110"
+                    : "opacity-0 translate-y-1 lg:opacity-100 lg:-translate-y-5 group-hover:translate-y-2 group-hover:lg:-translate-y-2 group-hover:lg:scale-110 group-hover:opacity-100"
+                }`}
+              >
                 {link.label[language]}
               </span>
             </Link>

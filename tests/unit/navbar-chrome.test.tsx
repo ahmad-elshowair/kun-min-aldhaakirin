@@ -58,8 +58,8 @@ describe("Navbar chrome & navigation links", () => {
     useLanguageStore.setState({ language: "en", _hasHydrated: true });
   });
 
-  it("renders 7 desktop links with lg:w-auto flex sizing and consistent visible labels", () => {
-    const { container } = render(<Navbar />);
+  it("renders 7 desktop links with original green/yellow stacked animation styling", () => {
+    render(<Navbar />);
     const primaryNav = screen.getByRole("navigation", { name: "Primary" });
     const navList = within(primaryNav).getByRole("list");
     const links = within(navList).getAllByRole("link");
@@ -76,15 +76,11 @@ describe("Navbar chrome & navigation links", () => {
 
     for (const link of links) {
       expect(link.className).toContain("lg:w-auto");
-      expect(link.className).toContain("lg:min-w-[44px]");
       expect(link.className).toContain("lg:whitespace-nowrap");
     }
 
-    expect(container.innerHTML).not.toContain("opacity-0");
-    expect(container.innerHTML).not.toContain("lg:opacity-0");
-    expect(container.innerHTML).not.toContain("text-green-500");
-    expect(container.innerHTML).not.toContain("text-yellow-500");
-    expect(container.innerHTML).not.toContain("text-orange-500");
+    expect(links[0].className).toContain("text-green-500");
+    expect(links[1].className).toContain("text-yellow-500");
   });
 
   it("renders 2 compact mobile top quick links and bg-background/95 backing", () => {
@@ -143,7 +139,7 @@ describe("Navbar chrome & navigation links", () => {
 
     const chaptersLink = screen.getByRole("link", { name: "Chapters" });
     expect(chaptersLink).toHaveAttribute("aria-current", "page");
-    expect(chaptersLink.className).toContain("text-translation-accent");
+    expect(chaptersLink.className).toContain("text-green-500");
 
     mockPathname = "/chapters";
     rerender(
