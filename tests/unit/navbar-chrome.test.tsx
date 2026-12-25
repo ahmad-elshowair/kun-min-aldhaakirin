@@ -58,7 +58,7 @@ describe("Navbar chrome & navigation links", () => {
     useLanguageStore.setState({ language: "en", _hasHydrated: true });
   });
 
-  it("renders 7 desktop links with original green/yellow stacked animation styling", () => {
+  it("renders 6 primary nav links including Chapters with original green/yellow styling", () => {
     render(<Navbar />);
     const primaryNav = screen.getByRole("navigation", { name: "Primary" });
     const navList = within(primaryNav).getByRole("list");
@@ -71,7 +71,6 @@ describe("Navbar chrome & navigation links", () => {
       "/prayer",
       "/sleeping",
       "/chapters",
-      "/finder",
     ]);
 
     for (const link of links) {
@@ -83,29 +82,24 @@ describe("Navbar chrome & navigation links", () => {
     expect(links[1].className).toContain("text-yellow-500");
   });
 
-  it("renders 2 compact mobile top quick links and bg-background/95 backing", () => {
-    render(<Navbar />);
-    const mobileNav = screen.getByRole("navigation", { name: "Quick links" });
-    const quickLinks = within(mobileNav)
-      .getAllByRole("link")
-      .filter((link) => link.getAttribute("href") !== "/");
+  it("renders Finder as a floating action button positioned by reading direction and hides it on /finder", () => {
+    const { rerender } = render(<Navbar />);
+    const fabEn = screen.getByRole("link", { name: "Dhikr Finder" });
+    expect(fabEn).toHaveAttribute("href", "/finder");
+    expect(fabEn.className).toContain("fixed");
+    expect(fabEn.className).toContain("bottom-24");
+    expect(fabEn.className).toContain("right-5");
 
-    expect(quickLinks.map((link) => link.getAttribute("href"))).toEqual([
-      "/chapters",
-      "/finder",
-    ]);
-    for (const link of quickLinks) {
-      expect(link.className).toContain("min-h-[44px]");
-      expect(link.className).toContain("min-w-[44px]");
-      expect(link.className).toContain("whitespace-nowrap");
-    }
+    useLanguageStore.setState({ language: "ar", _hasHydrated: true });
+    rerender(<Navbar />);
+    const fabAr = screen.getByRole("link", { name: "الباحث عن الأذكار" });
+    expect(fabAr.className).toContain("left-5");
 
-    expect(mobileNav.className).toContain("bg-background/95");
-    expect(mobileNav.className).toContain("bg-navbar");
-
-    const primaryNav = screen.getByRole("navigation", { name: "Primary" });
-    expect(primaryNav.className).toContain("bg-background/95");
-    expect(primaryNav.className).toContain("lg:bg-transparent");
+    mockPathname = "/finder";
+    rerender(<Navbar />);
+    expect(
+      screen.queryByRole("link", { name: "الباحث عن الأذكار" }),
+    ).not.toBeInTheDocument();
   });
 
   it("localizes logo link accessible names and nav landmarks", () => {
@@ -120,9 +114,6 @@ describe("Navbar chrome & navigation links", () => {
 
     expect(
       screen.getByRole("navigation", { name: "التنقل الرئيسي" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("navigation", { name: "روابط سريعة" }),
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: "كن من الذاكرين — الرئيسية" }).length,

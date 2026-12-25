@@ -2,7 +2,7 @@
 
 import { isNavLinkActive } from "@/lib/chapters";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { BookOpen, Sparkles } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BsFillSunriseFill, BsFillSunsetFill } from "react-icons/bs";
@@ -17,43 +17,31 @@ const NAV_LINKS = [
     href: "/",
     label: { en: "Home", ar: "الرئيسية" },
     icon: IoMdHome,
-    desktopOnly: false,
   },
   {
     href: "/morning",
     label: { en: "Morning", ar: "الصباح" },
     icon: BsFillSunriseFill,
-    desktopOnly: false,
   },
   {
     href: "/evening",
     label: { en: "Evening", ar: "المساء" },
     icon: BsFillSunsetFill,
-    desktopOnly: false,
   },
   {
     href: "/prayer",
     label: { en: "Prayer", ar: "الصلاة" },
     icon: FaPersonPraying,
-    desktopOnly: false,
   },
   {
     href: "/sleeping",
     label: { en: "Sleeping", ar: "النوم" },
     icon: GiNightSleep,
-    desktopOnly: false,
   },
   {
     href: "/chapters",
     label: { en: "Chapters", ar: "الأبواب" },
     icon: BookOpen,
-    desktopOnly: true,
-  },
-  {
-    href: "/finder",
-    label: { en: "Finder", ar: "الباحث" },
-    icon: Sparkles,
-    desktopOnly: true,
   },
 ] as const;
 
@@ -71,12 +59,7 @@ const NavLinks = () => {
         const active = isNavLinkActive(pathname, link.href);
         const Icon = link.icon;
         return (
-          <li
-            key={link.href}
-            className={`relative group ${
-              link.desktopOnly ? "hidden lg:block" : "block"
-            }`}
-          >
+          <li key={link.href} className="relative group">
             <Link
               href={link.href}
               aria-current={active ? "page" : undefined}
