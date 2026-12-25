@@ -56,13 +56,23 @@ const BlessModal = ({
         }}
         className="w-[calc(100vw-2rem)] max-w-md max-h-[85vh] flex flex-col gap-0 overflow-hidden rounded-2xl sm:rounded-2xl bg-card text-card-foreground p-0"
       >
-        <div className="shrink-0 relative px-6 pt-6 pb-3 pe-16">
-          <DialogHeader className="text-start">
+        <div className="shrink-0 relative px-6 pt-6 pb-4 pe-16">
+          <DialogHeader className="text-start space-y-2">
             <DialogTitle
-              className={cn(reemKufi.className, "text-dhikr-accent")}
+              className={cn(reemKufi.className, "text-lg text-dhikr-accent")}
             >
               {resolved.dialogTitle}
             </DialogTitle>
+            {resolved.grade && (
+              <div>
+                <GradeBadge
+                  variant={resolved.grade.variant}
+                  text={resolved.grade.text}
+                  lang={resolved.grade.lang}
+                  dir={resolved.grade.dir}
+                />
+              </div>
+            )}
             <DialogDescription className="sr-only">
               {resolved.dialogDescription}
             </DialogDescription>
@@ -74,8 +84,8 @@ const BlessModal = ({
               size="icon"
               aria-label={labels.close}
               className={cn(
-                "absolute top-3 h-11 w-11 rounded-md hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:ring-0",
-                isRtl ? "left-3" : "right-3",
+                "absolute top-4 h-11 w-11 rounded-xl bg-muted/60 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:ring-0",
+                isRtl ? "left-4" : "right-4",
               )}
             >
               <X className="h-5 w-5 text-dhikr-accent" aria-hidden="true" />
@@ -90,32 +100,51 @@ const BlessModal = ({
           className="flex-1 overflow-y-auto overflow-x-hidden px-6 pb-6 space-y-4 break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring"
         >
           {resolved.virtue && (
-            <p
-              lang={resolved.virtue.lang}
-              dir={resolved.virtue.dir}
-              className={cn(cairo.className, "text-sm sm:text-base leading-relaxed")}
-            >
-              {resolved.virtue.text}
-            </p>
+            <div className="rounded-xl border-s-[3px] border-dhikr-accent bg-[#9A3412]/[0.06] dark:bg-[#FDBA74]/10 px-4 py-3.5">
+              <p
+                lang={resolved.virtue.lang}
+                dir={resolved.virtue.dir}
+                className={cn(
+                  cairo.className,
+                  "text-sm sm:text-[15px] font-medium leading-relaxed",
+                )}
+              >
+                {resolved.virtue.text}
+              </p>
+            </div>
           )}
 
           {resolved.hasCitationSection && (
-            <dl className="space-y-2.5 text-[13px] font-medium">
+            <dl className="grid grid-cols-2 gap-3 text-xs">
               {resolved.narrator && (
-                <div className="flex flex-col gap-0.5">
-                  <dt className="text-muted-foreground">{labels.row.narrator}</dt>
-                  <dd lang={resolved.narrator.lang} dir={resolved.narrator.dir}>
+                <div className="col-span-2 rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5">
+                  <dt className="mb-0.5 text-muted-foreground">
+                    {labels.row.narrator}
+                  </dt>
+                  <dd
+                    lang={resolved.narrator.lang}
+                    dir={resolved.narrator.dir}
+                    className="text-sm font-semibold"
+                  >
                     {resolved.narrator.text}
                   </dd>
                 </div>
               )}
 
               {resolved.sourceBook && (
-                <div className="flex flex-col gap-0.5">
-                  <dt className="text-muted-foreground">{labels.row.book}</dt>
+                <div
+                  className={cn(
+                    "rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5",
+                    !resolved.hadithNumber && "col-span-2",
+                  )}
+                >
+                  <dt className="mb-0.5 text-muted-foreground">
+                    {labels.row.book}
+                  </dt>
                   <dd
                     lang={resolved.sourceBook.lang}
                     dir={resolved.sourceBook.dir}
+                    className="text-sm font-semibold"
                   >
                     {resolved.sourceBook.text}
                   </dd>
@@ -123,11 +152,16 @@ const BlessModal = ({
               )}
 
               {resolved.hadithNumber && (
-                <div className="flex flex-col gap-0.5">
-                  <dt className="text-muted-foreground">
+                <div
+                  className={cn(
+                    "rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5",
+                    !resolved.sourceBook && "col-span-2",
+                  )}
+                >
+                  <dt className="mb-0.5 text-muted-foreground">
                     {labels.row.hadithNumber}
                   </dt>
-                  <dd>
+                  <dd className="text-sm font-semibold">
                     <bdi dir="ltr" className="font-mono tabular-nums">
                       {resolved.hadithNumber}
                     </bdi>
@@ -135,26 +169,12 @@ const BlessModal = ({
                 </div>
               )}
 
-              {resolved.grade && (
-                <div className="flex flex-col gap-1">
-                  <dt className="text-muted-foreground">{labels.row.grade}</dt>
-                  <dd>
-                    <GradeBadge
-                      variant={resolved.grade.variant}
-                      text={resolved.grade.text}
-                      lang={resolved.grade.lang}
-                      dir={resolved.grade.dir}
-                    />
-                  </dd>
-                </div>
-              )}
-
               {resolved.hisnNumber && (
-                <div className="flex flex-col gap-0.5">
+                <div className="col-span-2 flex items-center justify-between rounded-xl border border-border bg-secondary/40 px-3.5 py-2">
                   <dt className="text-muted-foreground">
                     {labels.row.hisnNumber}
                   </dt>
-                  <dd>
+                  <dd className="text-sm font-semibold">
                     <bdi dir="ltr" className="font-mono tabular-nums">
                       {resolved.hisnNumber}
                     </bdi>
@@ -165,12 +185,12 @@ const BlessModal = ({
           )}
 
           {resolved.sourceUrl && (
-            <div>
+            <div className="pt-1">
               <a
                 href={resolved.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 text-sm font-medium text-translation-accent underline underline-offset-4 break-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-sm font-semibold text-translation-accent transition-opacity hover:opacity-90 dark:border-emerald-800 dark:bg-emerald-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 <span>{labels.link.viewSource}</span>
                 <ExternalLink

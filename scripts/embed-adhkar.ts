@@ -3,11 +3,13 @@ import { embedMany } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { dhikrV2RowSchema } from "../src/lib/schemas/adhkar";
+import { dhikrV2RowSchema } from "../src/schemas/adhkar";
 import {
+  DOCUMENT_EMBEDDING_TASK_TYPE,
   EMBEDDING_DIMENSIONS,
   EMBEDDING_MODEL,
-  EMBEDDING_TASK_TYPE,
+} from "../src/constants/dhikr-finder";
+import {
   resolveBatchSize,
   resolveDelayMs,
   runEmbeddingPipeline,
@@ -192,7 +194,7 @@ function googleEmbedBatch(
       providerOptions: {
         google: {
           outputDimensionality: EMBEDDING_DIMENSIONS,
-          taskType: EMBEDDING_TASK_TYPE,
+          taskType: DOCUMENT_EMBEDDING_TASK_TYPE,
         },
       },
     });

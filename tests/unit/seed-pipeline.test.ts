@@ -48,6 +48,7 @@ const v1Enrichment = (
 ): IV1Enrichment => ({
   id: uuid(n),
   hisn_number: 100 + n,
+  hisn_ref_number: null,
   bless_en: null,
   narrator_ar: "راوٍ",
   narrator_en: "Narrator",
@@ -150,31 +151,30 @@ function liveBaseline(bundle: ICorpusBundle): ILiveState {
     ...category,
   }));
 
-  const adhkar: ILiveDhikrRow[] = bundle.v1Enrichments.map((enrichment, index) => ({
-    id: enrichment.id,
-    dhikr:
-      index === DUPLICATE_TEXT - 1
-        ? "ذِكْرٌ 1"
-        : `ذِكْرٌ ${index + 1}`,
-    translation: `Translation ${index + 1}`,
-    transliteration: `Transliteration ${index + 1}`,
-    bless: index % 4 === 0 ? "ثَوَابٌ" : null,
-    bless_en: null,
-    repeat: index + 1,
-    audio: index % 2 === 0 ? `https://example.test/${index + 1}.mp3` : null,
-    narrator_ar: null,
-    narrator_en: null,
-    source_book_ar: null,
-    source_book_en: null,
-    hadith_number: null,
-    grade_ar: null,
-    grade_en: null,
-    source_url: null,
-    hisn_number: null,
-    situation_tags: [],
-    search_text: `stale search text ${index + 1}`,
-    has_embedding: index % 3 === 0,
-  }));
+  const adhkar: ILiveDhikrRow[] = bundle.v1Enrichments.map(
+    (enrichment, index) => ({
+      id: enrichment.id,
+      dhikr: index === DUPLICATE_TEXT - 1 ? "ذِكْرٌ 1" : `ذِكْرٌ ${index + 1}`,
+      translation: `Translation ${index + 1}`,
+      transliteration: `Transliteration ${index + 1}`,
+      bless: index % 4 === 0 ? "ثَوَابٌ" : null,
+      bless_en: null,
+      repeat: index + 1,
+      audio: index % 2 === 0 ? `https://example.test/${index + 1}.mp3` : null,
+      narrator_ar: null,
+      narrator_en: null,
+      source_book_ar: null,
+      source_book_en: null,
+      hadith_number: null,
+      grade_ar: null,
+      grade_en: null,
+      source_url: null,
+      hisn_number: null,
+      situation_tags: [],
+      search_text: `stale search text ${index + 1}`,
+      has_embedding: index % 3 === 0,
+    }),
+  );
 
   // 56 rows are linked across the four Daily-routine Categories; the last row is linked to none.
   const linked = adhkar.filter((row) => row.id !== uuid(UNCATEGORIZED));
@@ -239,7 +239,9 @@ function fakeSeedRepository(state: ILiveState) {
     },
 
     async upsertSituationalCategories(rows) {
-      calls.push(`upsertSituationalCategories:${rows.map((row) => row.name).join(",")}`);
+      calls.push(
+        `upsertSituationalCategories:${rows.map((row) => row.name).join(",")}`,
+      );
       for (const row of rows) {
         if (row.is_daily_routine) {
           throw new Error("a Daily-routine Category must never be upserted");
@@ -251,7 +253,8 @@ function fakeSeedRepository(state: ILiveState) {
         else state.categories.push({ id: typeId(row.name), ...row });
       }
       return rows.map(
-        (row) => state.categories.find((category) => category.name === row.name)!,
+        (row) =>
+          state.categories.find((category) => category.name === row.name)!,
       );
     },
 
@@ -380,12 +383,16 @@ describe("runSeedPipeline dry run", () => {
     const before = structuredClone(state);
     const fake = fakeSeedRepository(state);
 
-    const summary = await runSeedPipeline(bundle, fake.repo, { dryRun: true, now: () => 0 });
+    const summary = await runSeedPipeline(bundle, fake.repo, {
+      dryRun: true,
+      now: () => 0,
+    });
 
     expect(summary).toEqual({
       ...FIRST_RUN,
       mode: "dry-run",
-      embeddingsInvalidated: before.adhkar.filter((row) => row.has_embedding).length,
+      embeddingsInvalidated: before.adhkar.filter((row) => row.has_embedding)
+        .length,
       elapsedMs: 0,
     });
     expect(fake.calls).toEqual(["fetchSnapshot"]);
@@ -455,7 +462,9 @@ describe("runSeedPipeline first live run", () => {
     expect(firstMembershipWrite).toBeGreaterThan(firstInsert);
     expect(firstSearchText).toBeGreaterThan(firstMembershipWrite);
     expect(fake.calls).not.toContain(`clearHisnNumbers:${uuid(1)}`);
-    expect(fake.calls.filter((call) => call.startsWith("clearHisnNumbers:"))).toEqual([]);
+    expect(
+      fake.calls.filter((call) => call.startsWith("clearHisnNumbers:")),
+    ).toEqual([]);
   });
 
   it("keeps every v1 core field, audio link, and Hisn number as it was or as the Corpus says", async () => {
@@ -473,7 +482,9 @@ describe("runSeedPipeline first live run", () => {
       }
     }
     const duplicate = bundle.v1Enrichments[DUPLICATE_TEXT - 1]!;
-    expect(rowOf(state, duplicate.id).dhikr).toBe(rowOf(state, uuid(SHARED)).dhikr);
+    expect(rowOf(state, duplicate.id).dhikr).toBe(
+      rowOf(state, uuid(SHARED)).dhikr,
+    );
     expect(rowOf(state, duplicate.id).hisn_number).toBeNull();
     expect(rowOf(state, uuid(SHARED)).hisn_number).toBe(101);
     expect(state.adhkar).toHaveLength(59);
@@ -521,7 +532,9 @@ describe("runSeedPipeline first live run", () => {
     await runSeedPipeline(bundle, fake.repo, options);
 
     for (const item of bundle.situationalAdhkar) {
-      const rows = state.adhkar.filter((row) => row.hisn_number === item.hisn_number);
+      const rows = state.adhkar.filter(
+        (row) => row.hisn_number === item.hisn_number,
+      );
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({
         dhikr: item.dhikr,
@@ -539,21 +552,34 @@ describe("runSeedPipeline first live run", () => {
 
     // No second row was created for a v1 Dhikr that also belongs to a Situational Category.
     const shared = rowOf(state, uuid(SHARED));
-    expect(state.adhkar.filter((row) => row.dhikr === shared.dhikr)).toHaveLength(2);
-    expect(state.adhkar.filter((row) => row.id === uuid(SHARED))).toHaveLength(1);
+    expect(
+      state.adhkar.filter((row) => row.dhikr === shared.dhikr),
+    ).toHaveLength(2);
+    expect(state.adhkar.filter((row) => row.id === uuid(SHARED))).toHaveLength(
+      1,
+    );
     expect(
       state.memberships.some(
-        (link) => link.dhikr_id === uuid(SHARED) && link.type_id === typeId("protection") && link.order === 1,
+        (link) =>
+          link.dhikr_id === uuid(SHARED) &&
+          link.type_id === typeId("protection") &&
+          link.order === 1,
       ),
     ).toBe(true);
     // The uncategorized v1 row gains its Situational link and still no Daily-routine one.
     expect(
       state.memberships.filter((link) => link.dhikr_id === uuid(UNCATEGORIZED)),
     ).toEqual([
-      { dhikr_id: uuid(UNCATEGORIZED), type_id: typeId("protection"), order: 2 },
+      {
+        dhikr_id: uuid(UNCATEGORIZED),
+        type_id: typeId("protection"),
+        order: 2,
+      },
     ]);
     expect(before.memberships).toEqual(
-      before.memberships.filter((link) => link.dhikr_id !== uuid(UNCATEGORIZED)),
+      before.memberships.filter(
+        (link) => link.dhikr_id !== uuid(UNCATEGORIZED),
+      ),
     );
   });
 
@@ -579,7 +605,11 @@ describe("runSeedPipeline first live run", () => {
     const linkedCategories = (dhikrId: string): string[] =>
       state.memberships
         .filter((link) => link.dhikr_id === dhikrId)
-        .map((link) => state.categories.find((category) => category.id === link.type_id)!.name);
+        .map(
+          (link) =>
+            state.categories.find((category) => category.id === link.type_id)!
+              .name,
+        );
 
     for (const enrichment of bundle.v1Enrichments) {
       const row = rowOf(state, enrichment.id);
@@ -599,7 +629,9 @@ describe("runSeedPipeline first live run", () => {
     }
 
     for (const item of bundle.situationalAdhkar) {
-      const row = state.adhkar.find((candidate) => candidate.hisn_number === item.hisn_number)!;
+      const row = state.adhkar.find(
+        (candidate) => candidate.hisn_number === item.hisn_number,
+      )!;
       expect(row.search_text).toBe(
         expectedSearchText(item, linkedCategories(row.id), bundle),
       );
@@ -613,8 +645,12 @@ describe("runSeedPipeline first live run", () => {
 
     const summary = await runSeedPipeline(bundle, fake.repo, options);
 
-    const invalidated = fake.calls.filter((call) => call.endsWith(":true")).length;
-    const kept = fake.calls.filter((call) => call.startsWith("updateSearchText:") && call.endsWith(":false"));
+    const invalidated = fake.calls.filter((call) =>
+      call.endsWith(":true"),
+    ).length;
+    const kept = fake.calls.filter(
+      (call) => call.startsWith("updateSearchText:") && call.endsWith(":false"),
+    );
     expect(invalidated).toBe(summary.embeddingsInvalidated);
     expect(invalidated + kept.length).toBe(59);
     expect(state.adhkar.filter((row) => row.has_embedding)).toHaveLength(0);
@@ -659,8 +695,13 @@ describe("runSeedPipeline second run", () => {
     const fake = fakeSeedRepository(state);
     await runSeedPipeline(bundle, fake.repo, options);
     const corrected = bundle.situationalAdhkar[0]!;
-    bundle.situationalAdhkar[0] = { ...corrected, translation: "A corrected translation" };
-    const insertedId = state.adhkar.find((row) => row.hisn_number === corrected.hisn_number)!.id;
+    bundle.situationalAdhkar[0] = {
+      ...corrected,
+      translation: "A corrected translation",
+    };
+    const insertedId = state.adhkar.find(
+      (row) => row.hisn_number === corrected.hisn_number,
+    )!.id;
     fake.calls.length = 0;
 
     const summary = await runSeedPipeline(bundle, fake.repo, options);
@@ -672,10 +713,16 @@ describe("runSeedPipeline second run", () => {
       searchTextRefreshed: 1,
     });
     expect(fake.calls).toContain(`updateSituationalDhikr:${insertedId}`);
-    expect(fake.calls.filter((call) => call.startsWith("insertSituationalDhikr:"))).toEqual([]);
+    expect(
+      fake.calls.filter((call) => call.startsWith("insertSituationalDhikr:")),
+    ).toEqual([]);
     expect(state.adhkar).toHaveLength(59);
-    expect(rowOf(state, insertedId).translation).toBe("A corrected translation");
-    expect(rowOf(state, insertedId).search_text).toContain("a corrected translation");
+    expect(rowOf(state, insertedId).translation).toBe(
+      "A corrected translation",
+    );
+    expect(rowOf(state, insertedId).search_text).toContain(
+      "a corrected translation",
+    );
   });
 });
 
@@ -683,9 +730,11 @@ describe("runSeedPipeline second run", () => {
 
 describe("runSeedPipeline hisn_number changes", () => {
   /** Seeds once, then swaps or moves Hisn numbers between two v1 rows and runs again. */
-  async function reseedingWith(
-    change: (b: ICorpusBundle) => void,
-  ): Promise<{ summary: Awaited<ReturnType<typeof runSeedPipeline>>; fake: ReturnType<typeof fakeSeedRepository>; state: ILiveState }> {
+  async function reseedingWith(change: (b: ICorpusBundle) => void): Promise<{
+    summary: Awaited<ReturnType<typeof runSeedPipeline>>;
+    fake: ReturnType<typeof fakeSeedRepository>;
+    state: ILiveState;
+  }> {
     const bundle = corpus();
     const state = liveBaseline(bundle);
     const fake = fakeSeedRepository(state);
@@ -704,34 +753,50 @@ describe("runSeedPipeline hisn_number changes", () => {
       bundle.v1Enrichments[3] = { ...second, hisn_number: first.hisn_number };
     });
 
-    expect(summary).toMatchObject({ v1Updated: 2, v1Unchanged: 55, searchTextRefreshed: 0 });
-    const clearAt = fake.calls.indexOf(`clearHisnNumbers:${uuid(3)},${uuid(4)}`);
+    expect(summary).toMatchObject({
+      v1Updated: 2,
+      v1Unchanged: 55,
+      searchTextRefreshed: 0,
+    });
+    const clearAt = fake.calls.indexOf(
+      `clearHisnNumbers:${uuid(3)},${uuid(4)}`,
+    );
     expect(clearAt).toBeGreaterThan(0);
-    expect(fake.calls.indexOf(`updateV1Dhikr:${uuid(3)}`)).toBeGreaterThan(clearAt);
-    expect(fake.calls.indexOf(`updateV1Dhikr:${uuid(4)}`)).toBeGreaterThan(clearAt);
+    expect(fake.calls.indexOf(`updateV1Dhikr:${uuid(3)}`)).toBeGreaterThan(
+      clearAt,
+    );
+    expect(fake.calls.indexOf(`updateV1Dhikr:${uuid(4)}`)).toBeGreaterThan(
+      clearAt,
+    );
     expect(rowOf(state, uuid(3)).hisn_number).toBe(104);
     expect(rowOf(state, uuid(4)).hisn_number).toBe(103);
   });
 
   it("clears the old number only on rows whose number changes", async () => {
     const { fake, state } = await reseedingWith((bundle) => {
-      bundle.v1Enrichments[5] = { ...bundle.v1Enrichments[5]!, hisn_number: 999 };
+      bundle.v1Enrichments[5] = {
+        ...bundle.v1Enrichments[5]!,
+        hisn_number: 999,
+      };
     });
 
-    expect(fake.calls.filter((call) => call.startsWith("clearHisnNumbers:"))).toEqual([
-      `clearHisnNumbers:${uuid(6)}`,
-    ]);
+    expect(
+      fake.calls.filter((call) => call.startsWith("clearHisnNumbers:")),
+    ).toEqual([`clearHisnNumbers:${uuid(6)}`]);
     expect(rowOf(state, uuid(6)).hisn_number).toBe(999);
   });
 
   it("clears a Hisn number that drops to null", async () => {
     const { fake, state } = await reseedingWith((bundle) => {
-      bundle.v1Enrichments[7] = { ...bundle.v1Enrichments[7]!, hisn_number: null };
+      bundle.v1Enrichments[7] = {
+        ...bundle.v1Enrichments[7]!,
+        hisn_number: null,
+      };
     });
 
-    expect(fake.calls.filter((call) => call.startsWith("clearHisnNumbers:"))).toEqual([
-      `clearHisnNumbers:${uuid(8)}`,
-    ]);
+    expect(
+      fake.calls.filter((call) => call.startsWith("clearHisnNumbers:")),
+    ).toEqual([`clearHisnNumbers:${uuid(8)}`]);
     expect(rowOf(state, uuid(8)).hisn_number).toBeNull();
   });
 
@@ -749,7 +814,9 @@ describe("runSeedPipeline hisn_number changes", () => {
     expect(summary).toMatchObject({ v1Updated: 2, v1Unchanged: 55 });
     const clearAt = fake.calls.indexOf(`clearHisnNumbers:${uuid(8)}`);
     expect(clearAt).toBeGreaterThanOrEqual(0);
-    expect(fake.calls.indexOf(`updateV1Dhikr:${uuid(DUPLICATE_TEXT)}`)).toBeGreaterThan(clearAt);
+    expect(
+      fake.calls.indexOf(`updateV1Dhikr:${uuid(DUPLICATE_TEXT)}`),
+    ).toBeGreaterThan(clearAt);
     expect(rowOf(state, uuid(DUPLICATE_TEXT)).hisn_number).toBe(108);
     expect(rowOf(state, uuid(8)).hisn_number).toBeNull();
   });
@@ -762,7 +829,10 @@ describe("runSeedPipeline content edits", () => {
   async function reseedingWith(
     change: (b: ICorpusBundle) => void,
     prepare: (state: ILiveState) => () => undefined = () => () => undefined,
-  ): Promise<{ summary: Awaited<ReturnType<typeof runSeedPipeline>>; fake: ReturnType<typeof fakeSeedRepository> }> {
+  ): Promise<{
+    summary: Awaited<ReturnType<typeof runSeedPipeline>>;
+    fake: ReturnType<typeof fakeSeedRepository>;
+  }> {
     const bundle = corpus();
     const state = liveBaseline(bundle);
     const fake = fakeSeedRepository(state);
@@ -787,8 +857,14 @@ describe("runSeedPipeline content edits", () => {
       };
     });
 
-    expect(summary).toMatchObject({ v1Updated: 1, searchTextRefreshed: 1, embeddingsInvalidated: 1 });
-    expect(searchTextCalls(fake.calls)).toEqual([`updateSearchText:${edited}:true`]);
+    expect(summary).toMatchObject({
+      v1Updated: 1,
+      searchTextRefreshed: 1,
+      embeddingsInvalidated: 1,
+    });
+    expect(searchTextCalls(fake.calls)).toEqual([
+      `updateSearchText:${edited}:true`,
+    ]);
     expect(fake.searchTexts.get(edited)).toContain("تسبيح حمد");
   });
 
@@ -806,14 +882,21 @@ describe("runSeedPipeline content edits", () => {
       },
     );
 
-    expect(summary).toMatchObject({ searchTextRefreshed: 1, embeddingsInvalidated: 0 });
-    expect(searchTextCalls(fake.calls)).toEqual([`updateSearchText:${edited}:false`]);
+    expect(summary).toMatchObject({
+      searchTextRefreshed: 1,
+      embeddingsInvalidated: 0,
+    });
+    expect(searchTextCalls(fake.calls)).toEqual([
+      `updateSearchText:${edited}:false`,
+    ]);
   });
 
   it("refreshes every member of a Category whose title changed", async () => {
     const { summary, fake } = await reseedingWith((bundle) => {
       bundle.categories = bundle.categories.map((category) =>
-        category.name === "anxiety" ? { ...category, title_en: "Worry & Grief" } : category,
+        category.name === "anxiety"
+          ? { ...category, title_en: "Worry & Grief" }
+          : category,
       );
     });
 
@@ -834,21 +917,30 @@ describe("runSeedPipeline content edits", () => {
   it("counts an English Virtue as searchable text", async () => {
     const edited = uuid(12);
     const { summary, fake } = await reseedingWith((bundle) => {
-      bundle.v1Enrichments[11] = { ...bundle.v1Enrichments[11]!, bless_en: "Whoever says it is rewarded" };
+      bundle.v1Enrichments[11] = {
+        ...bundle.v1Enrichments[11]!,
+        bless_en: "Whoever says it is rewarded",
+      };
     });
 
     expect(summary).toMatchObject({ v1Updated: 1, searchTextRefreshed: 1 });
-    expect(searchTextCalls(fake.calls)).toEqual([`updateSearchText:${edited}:true`]);
-    expect(fake.searchTexts.get(edited)).toContain("whoever says it is rewarded");
+    expect(searchTextCalls(fake.calls)).toEqual([
+      `updateSearchText:${edited}:true`,
+    ]);
+    expect(fake.searchTexts.get(edited)).toContain(
+      "whoever says it is rewarded",
+    );
   });
 });
 
 // ───── MEMBERSHIP SYNC ──────────────────────────────
 
 describe("runSeedPipeline membership sync", () => {
-  async function reseedingWith(
-    change: (b: ICorpusBundle) => void,
-  ): Promise<{ summary: Awaited<ReturnType<typeof runSeedPipeline>>; fake: ReturnType<typeof fakeSeedRepository>; state: ILiveState }> {
+  async function reseedingWith(change: (b: ICorpusBundle) => void): Promise<{
+    summary: Awaited<ReturnType<typeof runSeedPipeline>>;
+    fake: ReturnType<typeof fakeSeedRepository>;
+    state: ILiveState;
+  }> {
     const bundle = corpus();
     const state = liveBaseline(bundle);
     const fake = fakeSeedRepository(state);
@@ -867,11 +959,20 @@ describe("runSeedPipeline membership sync", () => {
       };
     });
 
-    expect(summary).toMatchObject({ situationalMembershipsPruned: 1, searchTextRefreshed: 1 });
-    expect(fake.calls).toContain(`deleteMemberships:${uuid(SHARED)}@${typeId("protection")}`);
+    expect(summary).toMatchObject({
+      situationalMembershipsPruned: 1,
+      searchTextRefreshed: 1,
+    });
+    expect(fake.calls).toContain(
+      `deleteMemberships:${uuid(SHARED)}@${typeId("protection")}`,
+    );
     // Its two Daily-routine links (it sits in two Categories) are all that is left.
-    expect(state.memberships.filter((link) => link.dhikr_id === uuid(SHARED))).toHaveLength(2);
-    expect(fake.searchTexts.get(uuid(SHARED))).not.toContain("title protection");
+    expect(
+      state.memberships.filter((link) => link.dhikr_id === uuid(SHARED)),
+    ).toHaveLength(2);
+    expect(fake.searchTexts.get(uuid(SHARED))).not.toContain(
+      "title protection",
+    );
   });
 
   it("moves a Situational link's order without touching its row's search text", async () => {
@@ -882,8 +983,14 @@ describe("runSeedPipeline membership sync", () => {
       };
     });
 
-    expect(summary).toMatchObject({ membershipsUpserted: 1, searchTextRefreshed: 0 });
-    expect(state.memberships.find((link) => link.dhikr_id === uuid(UNCATEGORIZED))!.order).toBe(5);
+    expect(summary).toMatchObject({
+      membershipsUpserted: 1,
+      searchTextRefreshed: 0,
+    });
+    expect(
+      state.memberships.find((link) => link.dhikr_id === uuid(UNCATEGORIZED))!
+        .order,
+    ).toBe(5);
   });
 
   it("links a new Category for a row that had none there", async () => {
@@ -894,7 +1001,10 @@ describe("runSeedPipeline membership sync", () => {
       };
     });
 
-    expect(summary).toMatchObject({ membershipsUpserted: 1, searchTextRefreshed: 1 });
+    expect(summary).toMatchObject({
+      membershipsUpserted: 1,
+      searchTextRefreshed: 1,
+    });
     expect(fake.calls).toContain(
       `upsertMemberships:${uuid(21)}@${typeId("travel")}`,
     );
@@ -914,7 +1024,9 @@ describe("runSeedPipeline preflight", () => {
     const before = structuredClone(state);
     const fake = fakeSeedRepository(state);
 
-    await expect(runSeedPipeline(bundle, fake.repo, options)).rejects.toThrow(expected);
+    await expect(runSeedPipeline(bundle, fake.repo, options)).rejects.toThrow(
+      expected,
+    );
 
     expect(fake.calls).toEqual(["fetchSnapshot"]);
     expect(state).toEqual(before);
@@ -932,44 +1044,44 @@ describe("runSeedPipeline preflight", () => {
   it.each([
     { label: "without a Hisn number", hisnNumber: null },
     { label: "with a Hisn number the Corpus no longer holds", hisnNumber: 777 },
-  ])("refuses a live row $label that is neither pinned nor matched", async ({ hisnNumber }) => {
-    await expectRefused(
-      (state) => {
-        state.adhkar.push({
-          ...structuredClone(state.adhkar[0]!),
-          id: uuid(500),
-          hisn_number: hisnNumber,
-        });
-      },
-      new RegExp(`${uuid(500)}[\\s\\S]*neither a pinned v1 row`),
-    );
-  });
+  ])(
+    "refuses a live row $label that is neither pinned nor matched",
+    async ({ hisnNumber }) => {
+      await expectRefused(
+        (state) => {
+          state.adhkar.push({
+            ...structuredClone(state.adhkar[0]!),
+            id: uuid(500),
+            hisn_number: hisnNumber,
+          });
+        },
+        new RegExp(`${uuid(500)}[\\s\\S]*neither a pinned v1 row`),
+      );
+    },
+  );
 
   it("refuses a Daily-routine Category whose title drifted, naming both titles", async () => {
-    await expectRefused(
-      (state) => {
-        state.categories.find((category) => category.name === "morning")!.title_en = "Morning";
-      },
-      /Daily-routine Category "morning"[\s\S]*title_en[\s\S]*"Morning"[\s\S]*"Title morning"/,
-    );
+    await expectRefused((state) => {
+      state.categories.find(
+        (category) => category.name === "morning",
+      )!.title_en = "Morning";
+    }, /Daily-routine Category "morning"[\s\S]*title_en[\s\S]*"Morning"[\s\S]*"Title morning"/);
   });
 
   it("refuses a Daily-routine Category no longer flagged as daily", async () => {
-    await expectRefused(
-      (state) => {
-        state.categories.find((category) => category.name === "sleeping")!.is_daily_routine = false;
-      },
-      /Daily-routine Category "sleeping"[\s\S]*is_daily_routine/,
-    );
+    await expectRefused((state) => {
+      state.categories.find(
+        (category) => category.name === "sleeping",
+      )!.is_daily_routine = false;
+    }, /Daily-routine Category "sleeping"[\s\S]*is_daily_routine/);
   });
 
   it("refuses a Daily-routine Category that is missing live", async () => {
-    await expectRefused(
-      (state) => {
-        state.categories = state.categories.filter((category) => category.name !== "prayer");
-      },
-      /Daily-routine Category "prayer"[\s\S]*missing/,
-    );
+    await expectRefused((state) => {
+      state.categories = state.categories.filter(
+        (category) => category.name !== "prayer",
+      );
+    }, /Daily-routine Category "prayer"[\s\S]*missing/);
   });
 
   it("refuses a Hisn number the Corpus gives a new Dhikr while a pinned v1 row holds it live", async () => {
@@ -997,8 +1109,13 @@ describe("runSeedPipeline preflight", () => {
     await expectRefused(
       (state) => {
         state.adhkar = state.adhkar.filter((row) => row.id !== uuid(30));
-        state.categories.find((category) => category.name === "morning")!.title_en = "Morning";
-        state.adhkar.push({ ...structuredClone(state.adhkar[0]!), id: uuid(501) });
+        state.categories.find(
+          (category) => category.name === "morning",
+        )!.title_en = "Morning";
+        state.adhkar.push({
+          ...structuredClone(state.adhkar[0]!),
+          id: uuid(501),
+        });
       },
       new RegExp(
         `${uuid(30)}[\\s\\S]*${uuid(501)}[\\s\\S]*Daily-routine Category "morning"`,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GOOGLE_API_KEY_REGEX } from "../../src/constants/dhikr-finder";
 
 export type TEnvSource = Readonly<Record<string, string | undefined>>;
 
@@ -42,8 +43,6 @@ const httpsOrLocalhostUrl = nonEmptyEnvString.refine((value) => {
 // ───── KEY SHAPES ──────────────────────────────
 
 // Local shape checks catch truncated or wrong keys before any network call.
-const GOOGLE_API_KEY_REGEX =
-  /^(?:AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{50})$/;
 const SUPABASE_SECRET_KEY_REGEX = /^sb_secret_[0-9A-Za-z_-]+$/;
 
 const serviceRolePayloadSchema = z.object({ role: z.literal("service_role") });

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { dhikrV2RowSchema } from "../../src/lib/schemas/adhkar";
+import { dhikrV2RowSchema } from "../../src/schemas/adhkar";
 
 // ───── SHARED SELECTS ──────────────────────────────
 

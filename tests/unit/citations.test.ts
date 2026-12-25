@@ -209,6 +209,46 @@ describe("resolveDhikrCitation", () => {
     ).toBeNull();
   });
 
+  it("derives sunnah.com/hisn URL only when hisn_number is the sole source", () => {
+    const hisnOnly = resolveDhikrCitation(
+      { ...emptyCitation, hisn_number: 89 },
+      "en",
+    );
+    expect(hisnOnly.sourceUrl).toBe("https://sunnah.com/hisn:89");
+    expect(hisnOnly.hasCitationSection).toBe(true);
+    expect(hisnOnly.dialogMode).toBe("source");
+
+    expect(
+      resolveDhikrCitation(
+        {
+          ...emptyCitation,
+          hisn_number: 89,
+          source_url: "https://sunnah.com/bukhari:6306",
+        },
+        "en",
+      ).sourceUrl,
+    ).toBe("https://sunnah.com/bukhari:6306");
+
+    expect(
+      resolveDhikrCitation(
+        { ...emptyCitation, hisn_number: 89, narrator_en: "Abu Hurairah" },
+        "en",
+      ).sourceUrl,
+    ).toBeNull();
+
+    expect(
+      resolveDhikrCitation({ ...emptyCitation, hisn_number: 0 }, "en")
+        .sourceUrl,
+    ).toBeNull();
+
+    expect(
+      resolveDhikrCitation({ ...emptyCitation, hisn_number: 1.5 }, "en")
+        .sourceUrl,
+    ).toBeNull();
+
+    expect(resolveDhikrCitation(emptyCitation, "en").sourceUrl).toBeNull();
+  });
+
   it("uses dialog-only cross-language fallback without mixing other-language Virtue or Source onto the card", () => {
     const resolved = resolveDhikrCitation(
       {
