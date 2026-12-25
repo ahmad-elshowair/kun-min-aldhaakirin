@@ -75,6 +75,15 @@
 	body {
 		@apply bg-background text-foreground;
 	}
+	:where(a, button, input, textarea, select, [tabindex]):focus {
+		scroll-margin-top: 6rem;
+		scroll-margin-bottom: 7rem;
+	}
+	@media (min-width: 1024px) {
+		:where(a, button, input, textarea, select, [tabindex]):focus {
+			scroll-margin-bottom: 2rem;
+		}
+	}
 
 	@keyframes wave {
 		0% {

@@ -15,6 +15,7 @@ const fallbackCopy: Record<
     evening: string;
     prayer: string;
     sleeping: string;
+    chapters: string;
   }
 > = {
   ar: {
@@ -25,6 +26,7 @@ const fallbackCopy: Record<
     evening: "أذكار المساء",
     prayer: "أذكار الصلاة",
     sleeping: "أذكار النوم",
+    chapters: "الأبواب",
   },
   en: {
     heading: "Intro video unavailable offline",
@@ -34,8 +36,12 @@ const fallbackCopy: Record<
     evening: "Evening",
     prayer: "Prayer",
     sleeping: "Sleeping",
+    chapters: "Chapters",
   },
 };
+
+const fallbackLinkClass =
+  "inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 text-dhikr-accent underline underline-offset-4 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 
 export default function HomeVideo() {
   const { language, _hasHydrated } = useLanguageStore();
@@ -54,17 +60,20 @@ export default function HomeVideo() {
         <h1 className="text-xl font-bold">{copy.heading}</h1>
         <p className="text-sm text-muted-foreground">{copy.description}</p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Link href="/morning" className="text-orange-500 underline">
+          <Link href="/morning" className={fallbackLinkClass}>
             {copy.morning}
           </Link>
-          <Link href="/evening" className="text-orange-500 underline">
+          <Link href="/evening" className={fallbackLinkClass}>
             {copy.evening}
           </Link>
-          <Link href="/prayer" className="text-orange-500 underline">
+          <Link href="/prayer" className={fallbackLinkClass}>
             {copy.prayer}
           </Link>
-          <Link href="/sleeping" className="text-orange-500 underline">
+          <Link href="/sleeping" className={fallbackLinkClass}>
             {copy.sleeping}
+          </Link>
+          <Link href="/chapters" className={fallbackLinkClass}>
+            {copy.chapters}
           </Link>
         </div>
       </div>

@@ -10,6 +10,7 @@ import { startTransition } from "react";
 // ───── ERROR BOUNDARY ──────────────────────────────
 
 export default function Error({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -18,7 +19,10 @@ export default function Error({
   const { language, _hasHydrated } = useLanguageStore();
   const router = useRouter();
   const currentLanguage: TLanguage = _hasHydrated ? language : "ar";
-  const labels = CITATION_LABELS[currentLanguage].error;
+  const labels =
+    error.message === "CHAPTERS_LOAD_FAILED"
+      ? CITATION_LABELS[currentLanguage].chaptersError
+      : CITATION_LABELS[currentLanguage].error;
 
   const handleRetry = () => {
     startTransition(() => {
