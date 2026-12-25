@@ -67,14 +67,18 @@ const NavLinks = () => {
                 active ? "text-green-500" : "text-yellow-500"
               } ${language === "ar" ? "text-right sm:gap-4" : "text-left sm:gap-3"}`}
             >
-              <Icon
-                aria-hidden="true"
-                className={`text-base sm:text-lg w-full h-full lg:h-7 lg:w-7 shrink-0 transition-transform motion-reduce:transition-none duration-500 relative rounded-full p-1 ${
+              <span
+                className={`flex items-center justify-center w-full h-full lg:h-7 lg:w-7 shrink-0 transition-transform motion-reduce:transition-none duration-500 relative rounded-full p-1 ${
                   active
                     ? "-translate-y-[35px] bg-background border-4 border-background lg:border-0 lg:translate-y-2 lg:bg-transparent lg:p-0 lg:opacity-100"
                     : "lg:-translate-y-10 lg:opacity-0 group-hover:-translate-y-[35px] group-hover:bg-background group-hover:lg:translate-y-2 group-hover:lg:bg-transparent group-hover:lg:p-0 group-hover:lg:opacity-100"
                 }`}
-              />
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="h-6 w-6 sm:h-7 sm:w-7 shrink-0"
+                />
+              </span>
               <span
                 className={`text-xs sm:text-sm font-semibold mt-1 lg:mt-0 absolute lg:static bottom-1 whitespace-nowrap transition-all motion-reduce:transition-none duration-300 ${
                   active
