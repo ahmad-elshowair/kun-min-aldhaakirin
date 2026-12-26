@@ -88,17 +88,19 @@ describe("Navbar chrome & navigation links", () => {
     expect(fabEn).toHaveAttribute("href", "/finder");
     expect(fabEn.className).toContain("fixed");
     expect(fabEn.className).toContain("bottom-24");
+    expect(fabEn.className).toContain("lg:bottom-20");
+    expect(fabEn.className).toContain("lg:w-auto");
     expect(fabEn.className).toContain("right-5");
 
     useLanguageStore.setState({ language: "ar", _hasHydrated: true });
     rerender(<Navbar />);
-    const fabAr = screen.getByRole("link", { name: "الباحث عن الأذكار" });
+    const fabAr = screen.getByRole("link", { name: "باحث الأذكار" });
     expect(fabAr.className).toContain("left-5");
 
     mockPathname = "/finder";
     rerender(<Navbar />);
     expect(
-      screen.queryByRole("link", { name: "الباحث عن الأذكار" }),
+      screen.queryByRole("link", { name: "باحث الأذكار" }),
     ).not.toBeInTheDocument();
   });
 
