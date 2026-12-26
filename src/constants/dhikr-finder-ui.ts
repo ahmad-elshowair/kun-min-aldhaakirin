@@ -118,6 +118,7 @@ export interface IFinderUiLabels {
   validationEmptyOrShort: string;
   validationTooLong: string;
   validationNoLetter: string;
+  groundingDisclaimer: string;
   characterCountLabel: (count: number, max: number) => string;
 }
 
@@ -140,17 +141,20 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
     browseChapters: "Browse Chapters",
     rephraseLabel: "Try another description",
     idleHint:
-      "Describe a feeling or life moment above, tap a quick situation, or browse verified chapters.",
+      "Describe a feeling or life moment, tap a quick situation, or browse verified chapters.",
     retryLabel: "Try again",
     validationEmptyOrShort: "Please enter at least 2 characters.",
-    validationTooLong: "Please keep your description to 300 characters or fewer.",
-    validationNoLetter: "Please include at least one letter in your description.",
+    validationTooLong:
+      "Please keep your description to 300 characters or fewer.",
+    validationNoLetter:
+      "Please include at least one letter in your description.",
+    groundingDisclaimer:
+      "Suggests verified adhkar only — does not issue rulings.",
     characterCountLabel: (count, max) => `${count} / ${max}`,
   },
   ar: {
     pageTitle: "باحث الأذكار",
-    pageSubtitle:
-      "أخبرنا بما تمرّ به لنقترح لك أذكاراً وأدعية موثّقة تناسبك.",
+    pageSubtitle: "أخبرنا بما تمرّ به لنقترح لك أذكاراً وأدعية موثّقة تناسبك.",
     searchLabel: "ما الذي تمرّ به؟",
     searchPlaceholder: "مثال: أشعر بالقلق قبل الامتحان...",
     clearLabel: "مسح النص",
@@ -165,11 +169,12 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
     browseChapters: "تصفّح الأبواب",
     rephraseLabel: "جرّب وصفاً آخر",
     idleHint:
-      "اكتب ما تمرّ به أعلاه، أو اختر موقفاً سريعاً، أو تصفّح الأبواب الموثّقة.",
+      "اكتب ما تمرّ به، أو اختر موقفاً سريعاً، أو تصفّح الأبواب الموثّقة.",
     retryLabel: "إعادة المحاولة",
     validationEmptyOrShort: "يُرجى إدخال حرفين على الأقل.",
     validationTooLong: "يُرجى اختصار الوصف إلى 300 حرف أو أقل.",
     validationNoLetter: "يُرجى تضمين حرف واحد على الأقل في الوصف.",
+    groundingDisclaimer: "المساعد يقترح أذكاراً موثّقة فقط ولا يُصدر فتاوى.",
     characterCountLabel: (count, max) => `${count} / ${max}`,
   },
 };

@@ -670,4 +670,34 @@ describe("DhikrFinder UI", () => {
       ).not.toBeNull();
     }
   });
+
+  it("renders bottom-anchored composer with grounding disclaimer and displays submitted prompt bubble", async () => {
+    fetchSpy.mockResolvedValueOnce(mockJsonResponse(groundedResponse));
+    const { container } = render(<DhikrFinder />);
+
+    const searchLandmark = container.querySelector("search");
+    expect(searchLandmark).not.toBeNull();
+    const composerDock = searchLandmark!.closest("div.fixed");
+    expect(composerDock).not.toBeNull();
+    expect(composerDock).toHaveClass("bottom-20", "lg:bottom-4");
+    expect(
+      screen.getByText(FINDER_UI_LABELS.en.groundingDisclaimer),
+    ).toBeInTheDocument();
+
+    const input = screen.getByRole("searchbox");
+    fireEvent.change(input, { target: { value: "I feel anxious today" } });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("dhikr-card")).toBeInTheDocument();
+    });
+    expect(screen.getByText("I feel anxious today")).toBeInTheDocument();
+
+    act(() => {
+      useLanguageStore.setState({ language: "ar" });
+    });
+    expect(
+      screen.getByText(FINDER_UI_LABELS.ar.groundingDisclaimer),
+    ).toBeInTheDocument();
+  });
 });

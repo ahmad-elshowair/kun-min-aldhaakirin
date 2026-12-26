@@ -33,7 +33,7 @@ import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { normalizeFinderQuery } from "@/schemas/dhikr-finder";
 import { cn } from "@/lib/utils";
 import { useLanguageStore } from "@/store/useLanguageStore";
-import { BookOpen, RotateCcw, Search, Sparkles, X } from "lucide-react";
+import { BookOpen, RotateCcw, Send, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -98,16 +98,20 @@ function getErrorVariant(bucket: TFinderErrorBucket): TFinderNoticeVariant {
 
 export function FinderShellFallback() {
   return (
-    <section className="w-full max-w-3xl px-5 flex flex-col gap-6 mt-24 mb-24 lg:mb-12">
+    <section className="w-full max-w-2xl mx-auto px-5 min-h-[calc(100dvh-10rem)] flex flex-col justify-center items-center gap-6 mt-20 pb-44 lg:pb-32">
       <div className="flex flex-col items-center gap-3">
-        <Skeleton className="h-9 w-48" />
+        <Skeleton className="h-10 w-52" />
         <Skeleton className="h-5 w-72 max-w-full" />
       </div>
-      <Skeleton className="h-12 w-full rounded-xl" />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-2">
         {[...Array(6)].map((_, index) => (
           <Skeleton key={index} className="h-11 w-28 rounded-full" />
         ))}
+      </div>
+      <div className="fixed inset-x-0 bottom-20 lg:bottom-4 px-4 sm:px-5 pointer-events-none">
+        <div className="max-w-2xl mx-auto w-full">
+          <Skeleton className="h-14 w-full rounded-[28px]" />
+        </div>
       </div>
     </section>
   );
@@ -121,6 +125,7 @@ export default function DhikrFinder() {
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [viewState, setViewState] =
     useState<IFinderViewState>(INITIAL_VIEW_STATE);
@@ -186,6 +191,7 @@ export default function DhikrFinder() {
       }
 
       setValidationError(null);
+      setSubmittedQuery(validation.normalized);
 
       if (!isOnline) {
         setViewState((prev) => ({
@@ -271,6 +277,11 @@ export default function DhikrFinder() {
     ? buildFinderAnnouncement(announcementState, language)
     : "";
   const isOverLimit = codePointCount > MAX_QUERY_CODE_POINTS;
+  const hasThreadContent =
+    viewState.isLoading ||
+    viewState.errorBucket !== null ||
+    result !== null ||
+    showOfflineBanner;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -300,59 +311,274 @@ export default function DhikrFinder() {
       dir={isRtl ? "rtl" : "ltr"}
       className={cn(
         cairo.className,
-        "w-full max-w-3xl px-5 flex flex-col gap-6 mt-24 mb-24 lg:mb-12",
+        "w-full max-w-2xl mx-auto px-5 min-h-[calc(100dvh-10rem)] flex flex-col mt-20 pb-44 lg:pb-32",
+        hasThreadContent ? "justify-start gap-5 pt-4" : "justify-center gap-6",
       )}
     >
-      <header className="flex flex-col gap-2 text-center">
-        <h1
-          className={cn(
-            reemKufi.className,
-            "text-3xl font-bold text-translation-accent tracking-tight",
-          )}
-        >
-          {labels.pageTitle}
-        </h1>
-        <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-          {labels.pageSubtitle}
-        </p>
-      </header>
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
 
-      <search aria-label={labels.pageTitle}>
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="dhikr-finder-input"
-              className="text-sm font-semibold text-foreground"
-            >
-              {labels.searchLabel}
-            </label>
-            <span
+      {!hasThreadContent ? (
+        <header className="flex flex-col items-center gap-5 text-center py-6">
+          <div className="flex flex-col gap-2">
+            <h1
               className={cn(
-                "text-xs font-mono tabular-nums",
-                isOverLimit
-                  ? "text-[#991B1B] dark:text-[#FCA5A5] font-semibold"
-                  : "text-muted-foreground",
+                reemKufi.className,
+                "text-3xl sm:text-4xl font-bold text-translation-accent tracking-tight",
               )}
-              aria-live="off"
             >
-              <bdi dir="ltr">
-                {labels.characterCountLabel(
-                  codePointCount,
-                  MAX_QUERY_CODE_POINTS,
-                )}
-              </bdi>
-            </span>
+              {labels.pageTitle}
+            </h1>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-md mx-auto">
+              {labels.pageSubtitle}
+            </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1 flex items-center">
-              <Search
-                className={cn(
-                  "pointer-events-none absolute h-5 w-5 text-muted-foreground",
-                  isRtl ? "right-3.5" : "left-3.5",
-                )}
-                aria-hidden="true"
-              />
+          <div
+            aria-label={labels.chipsHeading}
+            className="flex flex-wrap items-center justify-center gap-2 pt-1"
+          >
+            {QUICK_SITUATION_CHIPS.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => handleChipClick(chip)}
+                disabled={!isOnline || viewState.isLoading}
+                className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-secondary text-sm font-medium text-foreground hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                {chip.label[language]}
+              </button>
+            ))}
+          </div>
+
+          <p className="text-xs text-muted-foreground max-w-md mx-auto">
+            {labels.idleHint}
+          </p>
+
+          <Link
+            href="/chapters"
+            className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+          >
+            <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{labels.browseChapters}</span>
+          </Link>
+        </header>
+      ) : (
+        <div
+          aria-busy={viewState.isLoading ? "true" : undefined}
+          className="flex flex-col gap-5"
+        >
+          <h1 className="sr-only">{labels.pageTitle}</h1>
+
+          {showOfflineBanner ? (
+            <FinderNoticeBanner
+              variant="warning"
+              icon="offline"
+              text={labels.offlineNotice}
+            >
+              <Link
+                href="/chapters"
+                className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-[#FCD34D] bg-background text-sm font-semibold text-foreground hover:bg-muted dark:border-[#92400E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{labels.browseChapters}</span>
+              </Link>
+              {FINDER_DAILY_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-[#FCD34D] bg-background text-sm font-semibold text-foreground hover:bg-muted dark:border-[#92400E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                >
+                  {link.label[language]}
+                </Link>
+              ))}
+            </FinderNoticeBanner>
+          ) : null}
+
+          {submittedQuery && (viewState.isLoading || result !== null) ? (
+            <div className="flex justify-start">
+              <p className="rounded-2xl border border-[#15803D]/25 bg-[#15803D]/10 px-4 py-2.5 text-sm font-medium text-foreground max-w-[85%] dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/12">
+                {submittedQuery}
+              </p>
+            </div>
+          ) : null}
+
+          {viewState.isLoading ? (
+            <div className="flex flex-col gap-4">
+              <p className="text-sm font-medium text-muted-foreground">
+                {labels.loadingLabel}
+              </p>
+              {[...Array(2)].map((_, index) => (
+                <div
+                  key={index}
+                  className="neumorphic rounded-[33px] p-5 flex flex-col gap-4"
+                >
+                  <Skeleton className="h-6 w-3/4" />
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-5/6" />
+                  <Skeleton className="h-11 w-32 rounded-full" />
+                </div>
+              ))}
+            </div>
+          ) : viewState.errorBucket ? (
+            <FinderNoticeBanner
+              variant={getErrorVariant(viewState.errorBucket)}
+              icon="warning"
+              text={FINDER_ERROR_MESSAGES[viewState.errorBucket][language]}
+            >
+              <button
+                type="button"
+                onClick={handleRetry}
+                disabled={!isOnline}
+                className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 text-white text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{labels.retryLabel}</span>
+              </button>
+              <Link
+                href="/chapters"
+                className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{labels.browseChapters}</span>
+              </Link>
+            </FinderNoticeBanner>
+          ) : result ? (
+            <div className="flex flex-col gap-5">
+              {displayNotices.map((notice) => {
+                const visual = NOTICE_VISUALS[notice.code];
+                const needsNextActions =
+                  notice.code === "out_of_scope" || notice.code === "no_match";
+                return (
+                  <FinderNoticeBanner
+                    key={notice.code}
+                    variant={visual.variant}
+                    icon={visual.icon}
+                    text={notice.text}
+                  >
+                    {needsNextActions ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleClear}
+                          className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          <RotateCcw
+                            className="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{labels.rephraseLabel}</span>
+                        </button>
+                        <Link
+                          href="/chapters"
+                          className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                        >
+                          <BookOpen
+                            className="h-4 w-4 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>{labels.browseChapters}</span>
+                        </Link>
+                      </>
+                    ) : null}
+                  </FinderNoticeBanner>
+                );
+              })}
+
+              {result.mode === "grounded" &&
+              result.status === "ok" &&
+              result.suggestions.length > 0 ? (
+                <p className="inline-flex items-center gap-2 text-sm font-semibold text-translation-accent">
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{labels.groundingHeader}</span>
+                </p>
+              ) : null}
+
+              {result.suggestions.length > 0 ? (
+                <ol className="flex flex-col gap-6">
+                  {result.suggestions.map((suggestion) => {
+                    const reasonDir = getReasonDirection(result.replyLanguage);
+                    const showReason =
+                      result.mode === "grounded" && suggestion.reason !== null;
+
+                    return (
+                      <li
+                        key={`${suggestion.rank}-${suggestion.dhikr.id}`}
+                        className="flex flex-col gap-2.5"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex h-6 min-w-[1.75rem] items-center justify-center rounded-full bg-muted px-2 text-xs font-mono font-semibold tabular-nums text-foreground">
+                            <bdi dir="ltr">#{suggestion.rank}</bdi>
+                          </span>
+                        </div>
+                        {showReason && suggestion.reason ? (
+                          <div className="rounded-2xl border border-border bg-secondary px-4 py-3 flex flex-col gap-1">
+                            <span className="text-xs font-semibold text-muted-foreground">
+                              {labels.reasonLabel}
+                            </span>
+                            <p
+                              lang={reasonDir.lang}
+                              dir={reasonDir.dir}
+                              className="text-sm sm:text-base font-normal text-foreground leading-relaxed"
+                            >
+                              {suggestion.reason}
+                            </p>
+                          </div>
+                        ) : null}
+                        <Dhikr {...suggestion.dhikr} />
+                      </li>
+                    );
+                  })}
+                </ol>
+              ) : null}
+
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                {QUICK_SITUATION_CHIPS.map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => handleChipClick(chip)}
+                    disabled={!isOnline || viewState.isLoading}
+                    className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-full border border-border bg-secondary text-xs font-medium text-foreground hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  >
+                    {chip.label[language]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      )}
+
+      {/* Fixed bottom floating pill composer (Concept A — Centered Sanctuary) */}
+      <div className="fixed inset-x-0 bottom-20 lg:bottom-4 z-30 pointer-events-none px-4 sm:px-5">
+        <div className="pointer-events-auto max-w-2xl mx-auto w-full flex flex-col gap-2">
+          {validationError ? (
+            <p
+              id="dhikr-finder-validation"
+              role="alert"
+              className="mx-auto rounded-full border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-1.5 text-xs sm:text-sm font-medium text-[#991B1B] dark:border-[#991B1B] dark:bg-[#450A0A] dark:text-[#FCA5A5]"
+            >
+              {validationError}
+            </p>
+          ) : null}
+
+          <search aria-label={labels.pageTitle}>
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="neumorphic rounded-[28px] p-1.5 sm:p-2 flex items-center gap-2"
+            >
+              <label htmlFor="dhikr-finder-input" className="sr-only">
+                {labels.searchLabel}
+              </label>
+
               <input
                 ref={inputRef}
                 id="dhikr-finder-input"
@@ -368,245 +594,61 @@ export default function DhikrFinder() {
                   validationError ? "dhikr-finder-validation" : undefined
                 }
                 className={cn(
-                  "w-full min-h-[48px] rounded-xl border border-border bg-background text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                  isRtl ? "pr-11 pl-12" : "pl-11 pr-12",
+                  "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full",
                 )}
               />
+
               {query !== "" ? (
                 <button
                   type="button"
                   onClick={handleClear}
                   aria-label={labels.clearLabel}
-                  className={cn(
-                    "absolute flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring",
-                    isRtl ? "left-0.5" : "right-0.5",
-                  )}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : null}
-            </div>
 
-            <button
-              type="submit"
-              disabled={!isOnline || viewState.isLoading}
-              aria-busy={viewState.isLoading ? "true" : undefined}
-              className="min-h-[48px] min-w-[44px] px-6 rounded-xl bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring shrink-0"
-            >
-              {viewState.isLoading ? labels.submittingLabel : labels.submitLabel}
-            </button>
-          </div>
+              <span
+                className={cn(
+                  "hidden sm:inline shrink-0 px-1 text-[11px] font-mono tabular-nums",
+                  isOverLimit
+                    ? "text-[#991B1B] dark:text-[#FCA5A5] font-semibold"
+                    : "text-muted-foreground",
+                )}
+                aria-live="off"
+              >
+                <bdi dir="ltr">
+                  {labels.characterCountLabel(
+                    codePointCount,
+                    MAX_QUERY_CODE_POINTS,
+                  )}
+                </bdi>
+              </span>
 
-          {validationError ? (
-            <p
-              id="dhikr-finder-validation"
-              role="alert"
-              className="text-sm font-medium text-[#991B1B] dark:text-[#FCA5A5]"
-            >
-              {validationError}
-            </p>
-          ) : null}
-        </form>
-      </search>
+              <button
+                type="submit"
+                disabled={!isOnline || viewState.isLoading}
+                aria-busy={viewState.isLoading ? "true" : undefined}
+                aria-label={
+                  viewState.isLoading
+                    ? labels.submittingLabel
+                    : labels.submitLabel
+                }
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <Send
+                  className="h-4 w-4 rtl:-scale-x-100"
+                  aria-hidden="true"
+                />
+              </button>
+            </form>
+          </search>
 
-      <div className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold text-muted-foreground">
-          {labels.chipsHeading}
-        </h2>
-        <div className="flex flex-wrap gap-2">
-          {QUICK_SITUATION_CHIPS.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => handleChipClick(chip)}
-              disabled={!isOnline || viewState.isLoading}
-              className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-secondary text-sm font-medium text-foreground hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              {chip.label[language]}
-            </button>
-          ))}
+          <p className="text-[11px] text-muted-foreground text-center">
+            {labels.groundingDisclaimer}
+          </p>
         </div>
-      </div>
-
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="sr-only"
-      >
-        {announcement}
-      </div>
-
-      <div
-        aria-busy={viewState.isLoading ? "true" : undefined}
-        className="flex flex-col gap-5"
-      >
-        {showOfflineBanner ? (
-          <FinderNoticeBanner
-            variant="warning"
-            icon="offline"
-            text={labels.offlineNotice}
-          >
-            <Link
-              href="/chapters"
-              className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-[#FCD34D] bg-background text-sm font-semibold text-foreground hover:bg-muted dark:border-[#92400E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{labels.browseChapters}</span>
-            </Link>
-            {FINDER_DAILY_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-[#FCD34D] bg-background text-sm font-semibold text-foreground hover:bg-muted dark:border-[#92400E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-              >
-                {link.label[language]}
-              </Link>
-            ))}
-          </FinderNoticeBanner>
-        ) : null}
-
-        {viewState.isLoading ? (
-          <div className="flex flex-col gap-4">
-            <p className="text-sm font-medium text-muted-foreground">
-              {labels.loadingLabel}
-            </p>
-            {[...Array(2)].map((_, index) => (
-              <div
-                key={index}
-                className="neumorphic rounded-[33px] p-5 flex flex-col gap-4"
-              >
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-5 w-full" />
-                <Skeleton className="h-5 w-5/6" />
-                <Skeleton className="h-11 w-32 rounded-full" />
-              </div>
-            ))}
-          </div>
-        ) : viewState.errorBucket ? (
-          <FinderNoticeBanner
-            variant={getErrorVariant(viewState.errorBucket)}
-            icon="warning"
-            text={FINDER_ERROR_MESSAGES[viewState.errorBucket][language]}
-          >
-            <button
-              type="button"
-              onClick={handleRetry}
-              disabled={!isOnline}
-              className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 text-white text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{labels.retryLabel}</span>
-            </button>
-            <Link
-              href="/chapters"
-              className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{labels.browseChapters}</span>
-            </Link>
-          </FinderNoticeBanner>
-        ) : result ? (
-          <div className="flex flex-col gap-5">
-            {displayNotices.map((notice) => {
-              const visual = NOTICE_VISUALS[notice.code];
-              const needsNextActions =
-                notice.code === "out_of_scope" || notice.code === "no_match";
-              return (
-                <FinderNoticeBanner
-                  key={notice.code}
-                  variant={visual.variant}
-                  icon={visual.icon}
-                  text={notice.text}
-                >
-                  {needsNextActions ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handleClear}
-                        className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                      >
-                        <RotateCcw
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{labels.rephraseLabel}</span>
-                      </button>
-                      <Link
-                        href="/chapters"
-                        className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                      >
-                        <BookOpen
-                          className="h-4 w-4 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{labels.browseChapters}</span>
-                      </Link>
-                    </>
-                  ) : null}
-                </FinderNoticeBanner>
-              );
-            })}
-
-            {result.mode === "grounded" &&
-            result.status === "ok" &&
-            result.suggestions.length > 0 ? (
-              <p className="inline-flex items-center gap-2 text-sm font-semibold text-translation-accent">
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{labels.groundingHeader}</span>
-              </p>
-            ) : null}
-
-            {result.suggestions.length > 0 ? (
-              <ol className="flex flex-col gap-6">
-                {result.suggestions.map((suggestion) => {
-                  const reasonDir = getReasonDirection(result.replyLanguage);
-                  const showReason =
-                    result.mode === "grounded" && suggestion.reason !== null;
-
-                  return (
-                    <li
-                      key={`${suggestion.rank}-${suggestion.dhikr.id}`}
-                      className="flex flex-col gap-2.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="inline-flex h-6 min-w-[1.75rem] items-center justify-center rounded-full bg-muted px-2 text-xs font-mono font-semibold tabular-nums text-foreground">
-                          <bdi dir="ltr">#{suggestion.rank}</bdi>
-                        </span>
-                      </div>
-                      {showReason && suggestion.reason ? (
-                        <div className="rounded-xl border border-border bg-secondary px-4 py-3 flex flex-col gap-1">
-                          <span className="text-xs font-semibold text-muted-foreground">
-                            {labels.reasonLabel}
-                          </span>
-                          <p
-                            lang={reasonDir.lang}
-                            dir={reasonDir.dir}
-                            className="text-sm sm:text-base font-normal text-foreground leading-relaxed"
-                          >
-                            {suggestion.reason}
-                          </p>
-                        </div>
-                      ) : null}
-                      <Dhikr {...suggestion.dhikr} />
-                    </li>
-                  );
-                })}
-              </ol>
-            ) : null}
-          </div>
-        ) : !showOfflineBanner ? (
-          <div className="neumorphic rounded-[24px] p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-start">
-            <p className="text-sm text-muted-foreground">{labels.idleHint}</p>
-            <Link
-              href="/chapters"
-              className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-            >
-              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{labels.browseChapters}</span>
-            </Link>
-          </div>
-        ) : null}
       </div>
     </section>
   );
