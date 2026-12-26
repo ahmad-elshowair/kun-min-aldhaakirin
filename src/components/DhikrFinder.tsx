@@ -98,7 +98,7 @@ function getErrorVariant(bucket: TFinderErrorBucket): TFinderNoticeVariant {
 
 export function FinderShellFallback() {
   return (
-    <section className="w-full max-w-2xl mx-auto px-5 min-h-[calc(100dvh-10rem)] flex flex-col justify-center items-center gap-6 mt-20 pb-44 lg:pb-32">
+    <section className="w-full max-w-2xl mx-auto px-5 min-h-[calc(100dvh-10rem)] flex flex-col justify-center items-center gap-6 mt-20 pb-56 lg:pb-36">
       <div className="flex flex-col items-center gap-3">
         <Skeleton className="h-10 w-52" />
         <Skeleton className="h-5 w-72 max-w-full" />
@@ -108,7 +108,7 @@ export function FinderShellFallback() {
           <Skeleton key={index} className="h-11 w-28 rounded-full" />
         ))}
       </div>
-      <div className="fixed inset-x-0 bottom-20 lg:bottom-4 px-4 sm:px-5 pointer-events-none">
+      <div className="fixed inset-x-0 bottom-[68px] lg:bottom-0 px-4 sm:px-5 pb-3 lg:pb-4 pointer-events-none">
         <div className="max-w-2xl mx-auto w-full">
           <Skeleton className="h-14 w-full rounded-[28px]" />
         </div>
@@ -311,7 +311,7 @@ export default function DhikrFinder() {
       dir={isRtl ? "rtl" : "ltr"}
       className={cn(
         cairo.className,
-        "w-full max-w-2xl mx-auto px-5 min-h-[calc(100dvh-10rem)] flex flex-col mt-20 pb-44 lg:pb-32",
+        "w-full max-w-2xl mx-auto px-5 min-h-[calc(100dvh-10rem)] flex flex-col mt-20 pb-56 lg:pb-36",
         hasThreadContent ? "justify-start gap-5 pt-4" : "justify-center gap-6",
       )}
     >
@@ -557,97 +557,99 @@ export default function DhikrFinder() {
       )}
 
       {/* Fixed bottom floating pill composer (Concept A — Centered Sanctuary) */}
-      <div className="fixed inset-x-0 bottom-20 lg:bottom-4 z-30 pointer-events-none px-4 sm:px-5">
-        <div className="pointer-events-auto max-w-2xl mx-auto w-full flex flex-col gap-2">
-          {validationError ? (
-            <p
-              id="dhikr-finder-validation"
-              role="alert"
-              className="mx-auto rounded-full border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-1.5 text-xs sm:text-sm font-medium text-[#991B1B] dark:border-[#991B1B] dark:bg-[#450A0A] dark:text-[#FCA5A5]"
-            >
-              {validationError}
-            </p>
-          ) : null}
-
-          <search aria-label={labels.pageTitle}>
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="neumorphic rounded-[28px] p-1.5 sm:p-2 flex items-center gap-2"
-            >
-              <label htmlFor="dhikr-finder-input" className="sr-only">
-                {labels.searchLabel}
-              </label>
-
-              <input
-                ref={inputRef}
-                id="dhikr-finder-input"
-                type="search"
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  if (validationError) setValidationError(null);
-                }}
-                placeholder={labels.searchPlaceholder}
-                aria-invalid={validationError ? "true" : undefined}
-                aria-describedby={
-                  validationError ? "dhikr-finder-validation" : undefined
-                }
-                className={cn(
-                  "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full",
-                )}
-              />
-
-              {query !== "" ? (
-                <button
-                  type="button"
-                  onClick={handleClear}
-                  aria-label={labels.clearLabel}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              ) : null}
-
-              <span
-                className={cn(
-                  "hidden sm:inline shrink-0 px-1 text-[11px] font-mono tabular-nums",
-                  isOverLimit
-                    ? "text-[#991B1B] dark:text-[#FCA5A5] font-semibold"
-                    : "text-muted-foreground",
-                )}
-                aria-live="off"
+      <div className="fixed inset-x-0 bottom-[68px] lg:bottom-0 z-30 pointer-events-none">
+        <div className="bg-gradient-to-t from-background via-background/95 to-transparent px-4 sm:px-5 pt-8 pb-3 lg:pb-4">
+          <div className="pointer-events-auto max-w-2xl mx-auto w-full flex flex-col gap-1.5">
+            {validationError ? (
+              <p
+                id="dhikr-finder-validation"
+                role="alert"
+                className="mx-auto rounded-full border border-[#FCA5A5] bg-[#FEE2E2] px-4 py-1.5 text-xs sm:text-sm font-medium text-[#991B1B] dark:border-[#991B1B] dark:bg-[#450A0A] dark:text-[#FCA5A5]"
               >
-                <bdi dir="ltr">
-                  {labels.characterCountLabel(
-                    codePointCount,
-                    MAX_QUERY_CODE_POINTS,
+                {validationError}
+              </p>
+            ) : null}
+
+            <search aria-label={labels.pageTitle}>
+              <form
+                onSubmit={handleSubmit}
+                noValidate
+                className="neumorphic rounded-[28px] p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2"
+              >
+                <label htmlFor="dhikr-finder-input" className="sr-only">
+                  {labels.searchLabel}
+                </label>
+
+                <input
+                  ref={inputRef}
+                  id="dhikr-finder-input"
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    if (validationError) setValidationError(null);
+                  }}
+                  placeholder={labels.searchPlaceholder}
+                  aria-invalid={validationError ? "true" : undefined}
+                  aria-describedby={
+                    validationError ? "dhikr-finder-validation" : undefined
+                  }
+                  className={cn(
+                    "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full",
                   )}
-                </bdi>
-              </span>
-
-              <button
-                type="submit"
-                disabled={!isOnline || viewState.isLoading}
-                aria-busy={viewState.isLoading ? "true" : undefined}
-                aria-label={
-                  viewState.isLoading
-                    ? labels.submittingLabel
-                    : labels.submitLabel
-                }
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-              >
-                <Send
-                  className="h-4 w-4 rtl:-scale-x-100"
-                  aria-hidden="true"
                 />
-              </button>
-            </form>
-          </search>
 
-          <p className="text-[11px] text-muted-foreground text-center">
-            {labels.groundingDisclaimer}
-          </p>
+                {query !== "" ? (
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    aria-label={labels.clearLabel}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ) : null}
+
+                <span
+                  className={cn(
+                    "hidden sm:inline shrink-0 px-1 text-[11px] font-mono tabular-nums",
+                    isOverLimit
+                      ? "text-[#991B1B] dark:text-[#FCA5A5] font-semibold"
+                      : "text-muted-foreground",
+                  )}
+                  aria-live="off"
+                >
+                  <bdi dir="ltr">
+                    {labels.characterCountLabel(
+                      codePointCount,
+                      MAX_QUERY_CODE_POINTS,
+                    )}
+                  </bdi>
+                </span>
+
+                <button
+                  type="submit"
+                  disabled={!isOnline || viewState.isLoading}
+                  aria-busy={viewState.isLoading ? "true" : undefined}
+                  aria-label={
+                    viewState.isLoading
+                      ? labels.submittingLabel
+                      : labels.submitLabel
+                  }
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                >
+                  <Send
+                    className="h-4 w-4 rtl:-scale-x-100"
+                    aria-hidden="true"
+                  />
+                </button>
+              </form>
+            </search>
+
+            <p className="text-[11px] leading-tight text-muted-foreground text-center">
+              {labels.groundingDisclaimer}
+            </p>
+          </div>
         </div>
       </div>
     </section>

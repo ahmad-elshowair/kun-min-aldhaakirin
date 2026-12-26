@@ -679,7 +679,7 @@ describe("DhikrFinder UI", () => {
     expect(searchLandmark).not.toBeNull();
     const composerDock = searchLandmark!.closest("div.fixed");
     expect(composerDock).not.toBeNull();
-    expect(composerDock).toHaveClass("bottom-20", "lg:bottom-4");
+    expect(composerDock).toHaveClass("bottom-[68px]", "lg:bottom-0");
     expect(
       screen.getByText(FINDER_UI_LABELS.en.groundingDisclaimer),
     ).toBeInTheDocument();
