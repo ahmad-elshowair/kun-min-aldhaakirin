@@ -229,14 +229,7 @@ test.describe("Daily routines full regression", () => {
     }
 
     expect(hydrationErrors).toEqual([]);
-    // Blocking service workers prevents Serwist's client registration from obtaining a SW object.
-    const appRuntimeErrors = runtimeErrors.filter(
-      (msg) =>
-        !msg.includes(
-          "Cannot read properties of undefined (reading 'waiting')",
-        ),
-    );
-    expect(appRuntimeErrors).toEqual([]);
+    expect(runtimeErrors).toEqual([]);
   });
 });
 
@@ -345,14 +338,7 @@ test.describe("Chapters directory, situational pages & Finder FAB", () => {
     await expect(page.locator('a[href="/finder"]')).toHaveCount(0);
 
     expect(hydrationErrors).toEqual([]);
-    // Blocking service workers prevents Serwist's client registration from obtaining a SW object.
-    const appRuntimeErrors = runtimeErrors.filter(
-      (msg) =>
-        !msg.includes(
-          "Cannot read properties of undefined (reading 'waiting')",
-        ),
-    );
-    expect(appRuntimeErrors).toEqual([]);
+    expect(runtimeErrors).toEqual([]);
   });
 });
 

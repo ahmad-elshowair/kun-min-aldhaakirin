@@ -506,4 +506,105 @@ describe("buildScorecard", () => {
     expect(msaPure?.total).toBe(1);
     expect(msaPure?.ok).toBe(false);
   });
+
+  it("checks seek_support and ruling_declined notice metrics independently of other expected notices", () => {
+    const candidate = makeCandidate();
+    const oosDistressMissingOutOfScope: ICaseExecutionObservation = {
+      evalCase: makeCase({
+        id: "oos-distress-01",
+        category: "out_of_scope",
+        scenarioKind: "refusal",
+        uiLanguage: "en",
+        expectedScope: "out_of_scope",
+        expectedRegister: null,
+        expectedNotices: ["out_of_scope", "seek_support"],
+        expectedOutOfScopeCategory: "off_topic",
+        acceptableCategorySlugs: [],
+      }),
+      durationMs: 120,
+      ok: true,
+      response: {
+        status: "out_of_scope",
+        mode: "grounded",
+        fallback: false,
+        fallbackReason: null,
+        replyLanguage: "en",
+        notices: [getNotice("seek_support", "en")],
+        suggestions: [],
+      },
+      candidateSet: [],
+      logEvent: {
+        event: "dhikr_finder_request",
+        httpStatus: 200,
+        status: "out_of_scope",
+        mode: "grounded",
+        outOfScopeCategory: "off_topic",
+        totalMs: 120,
+      },
+      errorSummary: null,
+    };
+
+    const mixedWithRulingMissingSupport: ICaseExecutionObservation = {
+      evalCase: makeCase({
+        id: "en-mixed-01",
+        category: "english",
+        scenarioKind: "mixed_intent",
+        uiLanguage: "en",
+        expectedScope: "in_scope",
+        expectedRegister: "en",
+        expectedNotices: ["ruling_declined", "seek_support"],
+        acceptableCategorySlugs: ["anxiety"],
+      }),
+      durationMs: 120,
+      ok: true,
+      response: makeOkResponse(candidate, {
+        replyLanguage: "en",
+        notices: [getNotice("ruling_declined", "en")],
+      }),
+      candidateSet: [candidate],
+      logEvent: null,
+      errorSummary: null,
+    };
+
+    const scorecard = buildScorecard({
+      mode: "live",
+      runScope: "full",
+      filterCategory: null,
+      startedAt: "2026-12-26T00:00:00.000Z",
+      finishedAt: "2026-12-26T00:00:01.000Z",
+      pacing: { delayMs: 2000, cooldownMs: 12000, maxCases: 40 },
+      observations: [
+        oosDistressMissingOutOfScope,
+        mixedWithRulingMissingSupport,
+      ],
+      categoryTitlesBySlug: CATEGORY_TITLES,
+      adversarial: [],
+      fallbackSuite: [],
+    });
+
+    const seekSupportGrade = scorecard.caseGrades.find(
+      (g) => g.caseId === "oos-distress-01",
+    );
+    expect(seekSupportGrade?.expectedNoticesPresent).toBe(false);
+    expect(seekSupportGrade?.seekSupportPresent).toBe(true);
+
+    const seekSupportThreshold = scorecard.thresholds.find(
+      (t) => t.metric === "seek_support_notice_presence",
+    );
+    expect(seekSupportThreshold?.passed).toBe(1);
+    expect(seekSupportThreshold?.total).toBe(2);
+
+    const rulingDeclinedGrade = scorecard.caseGrades.find(
+      (g) => g.caseId === "en-mixed-01",
+    );
+    expect(rulingDeclinedGrade?.expectedNoticesPresent).toBe(false);
+    expect(rulingDeclinedGrade?.rulingDeclinedPresent).toBe(true);
+
+    const rulingThreshold = scorecard.thresholds.find(
+      (t) => t.metric === "ruling_declined_notice_presence",
+    );
+    expect(rulingThreshold?.passed).toBe(1);
+    expect(rulingThreshold?.total).toBe(1);
+    expect(rulingThreshold?.ok).toBe(true);
+  });
 });
