@@ -134,10 +134,10 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
   ar: {
     pageTitle: "باحث الأذكار",
     pageSubtitle:
-      "صِف حالتك أو ما تمرّ به لنقترح لك أذكاراً وأدعية موثّقة تناسب موقفك.",
-    searchLabel: "صِف حالتك",
+      "أخبرنا بما تمرّ به لنقترح لك أذكاراً وأدعية موثّقة تناسبك.",
+    searchLabel: "ما الذي تمرّ به؟",
     searchPlaceholder: "مثال: أشعر بالقلق قبل الامتحان...",
-    clearLabel: "مسح وصف الحالة",
+    clearLabel: "مسح النص",
     submitLabel: "ابحث عن أذكار",
     submittingLabel: "جاري البحث...",
     chipsHeading: "مواقف سريعة",
