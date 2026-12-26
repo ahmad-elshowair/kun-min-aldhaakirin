@@ -410,6 +410,28 @@ export default function DhikrFinder() {
             </FinderNoticeBanner>
           ) : null}
 
+          {showOfflineBanner &&
+          result === null &&
+          !viewState.isLoading &&
+          !viewState.errorBucket ? (
+            <div
+              aria-label={labels.chipsHeading}
+              className="flex flex-wrap items-center justify-center gap-2 pt-1"
+            >
+              {QUICK_SITUATION_CHIPS.map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => handleChipClick(chip)}
+                  disabled={!isOnline || viewState.isLoading}
+                  className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-secondary text-sm font-medium text-foreground hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                >
+                  {chip.label[language]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
           {submittedQuery && (viewState.isLoading || result !== null) ? (
             <div className="flex justify-start">
               <p className="rounded-2xl border border-[#15803D]/25 bg-[#15803D]/10 px-4 py-2.5 text-sm font-medium text-foreground max-w-[85%] dark:border-[#4ADE80]/30 dark:bg-[#4ADE80]/12">
