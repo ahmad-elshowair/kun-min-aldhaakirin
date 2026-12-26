@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type {
+  ICategorySummary,
   IDhikrV2,
   ISearchAdhkarOptions,
   ISearchAdhkarResult,
@@ -52,3 +53,27 @@ export const searchAdhkarResultRowSchema = dhikrV2RowSchema.extend({
 export const searchAdhkarResultListSchema = z.array(
   searchAdhkarResultRowSchema,
 );
+
+// ───── CATEGORY SUMMARY SCHEMAS ──────────────────────────────
+
+export const categoryRowWithCountSchema = z
+  .object({
+    name: z.string().min(1),
+    title_ar: z.string().trim().min(1),
+    title_en: z.string().trim().min(1),
+    is_daily_routine: z.boolean(),
+    adhkar_types: z
+      .array(z.object({ count: z.number().int().nonnegative() }))
+      .optional(),
+  })
+  .transform(
+    (row): ICategorySummary => ({
+      name: row.name,
+      title_ar: row.title_ar,
+      title_en: row.title_en,
+      is_daily_routine: row.is_daily_routine,
+      dhikr_count: row.adhkar_types?.[0]?.count ?? 0,
+    }),
+  );
+
+export const categorySummaryListSchema = z.array(categoryRowWithCountSchema);

@@ -152,18 +152,53 @@ describe("Offline media & fallback UI components", () => {
       "href",
       "/sleeping",
     );
+    expect(screen.getByRole("link", { name: "Chapters" })).toHaveAttribute(
+      "href",
+      "/chapters",
+    );
+    expect(container.innerHTML).not.toContain("text-orange-500");
   });
 
-  it("OfflineContent reloads on Try Again click and window online event", () => {
+  it("OfflineContent reloads on Try Again click and window online event, and links all offline routes with AA tokens", () => {
     const reloadSpy = vi.fn();
     Object.defineProperty(window, "location", {
       configurable: true,
       value: { ...originalLocation, reload: reloadSpy },
     });
 
-    render(<OfflineContent />);
+    const { container } = render(<OfflineContent />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Try Again" }));
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(screen.getByRole("link", { name: "Morning" })).toHaveAttribute(
+      "href",
+      "/morning",
+    );
+    expect(screen.getByRole("link", { name: "Evening" })).toHaveAttribute(
+      "href",
+      "/evening",
+    );
+    expect(screen.getByRole("link", { name: "Prayer" })).toHaveAttribute(
+      "href",
+      "/prayer",
+    );
+    expect(screen.getByRole("link", { name: "Sleeping" })).toHaveAttribute(
+      "href",
+      "/sleeping",
+    );
+    expect(screen.getByRole("link", { name: "Chapters" })).toHaveAttribute(
+      "href",
+      "/chapters",
+    );
+    expect(container.innerHTML).not.toContain("text-orange-500");
+    expect(container.innerHTML).not.toContain("bg-green-600");
+
+    const retryButton = screen.getByRole("button", { name: "Try Again" });
+    expect(retryButton.className).toContain("min-h-[44px]");
+    expect(retryButton.className).toContain("bg-[#15803D]");
+    fireEvent.click(retryButton);
     expect(reloadSpy).toHaveBeenCalledTimes(1);
 
     window.dispatchEvent(new Event("online"));

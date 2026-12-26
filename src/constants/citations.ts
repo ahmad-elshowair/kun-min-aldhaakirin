@@ -40,10 +40,16 @@ export const CITATION_LABELS = {
     },
     empty: {
       adhkar: "لا توجد أذكار لعرضها حالياً",
+      backToChapters: "العودة إلى الأبواب",
     },
     error: {
       heading: "تعذّر تحميل الأذكار",
       body: "حدث خطأ أثناء تحميل الأذكار. يرجى المحاولة مرة أخرى.",
+      retry: "إعادة المحاولة",
+    },
+    chaptersError: {
+      heading: "تعذّر تحميل الأبواب",
+      body: "حدث خطأ أثناء تحميل قائمة الأبواب. يرجى المحاولة مرة أخرى.",
       retry: "إعادة المحاولة",
     },
   },
@@ -75,10 +81,16 @@ export const CITATION_LABELS = {
     },
     empty: {
       adhkar: "No adhkar to show right now",
+      backToChapters: "Back to Chapters",
     },
     error: {
       heading: "Could not load adhkar",
       body: "Something went wrong while loading the adhkar. Please try again.",
+      retry: "Try again",
+    },
+    chaptersError: {
+      heading: "Could not load chapters",
+      body: "Something went wrong while loading the chapters list. Please try again.",
       retry: "Try again",
     },
   },

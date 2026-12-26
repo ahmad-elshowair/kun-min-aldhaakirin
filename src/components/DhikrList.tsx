@@ -12,10 +12,14 @@ const typeToRpcName: Record<string, string> = {
 };
 
 interface IDhikrListProps {
-  type?: TTimingType;
+  type?: TTimingType | string;
+  emptyBackHref?: string;
 }
 
-const DhikrList: FC<IDhikrListProps> = async ({ type = "morning" }) => {
+const DhikrList: FC<IDhikrListProps> = async ({
+  type = "morning",
+  emptyBackHref,
+}) => {
   const rpcTypeName = typeToRpcName[type] ?? type;
   const result = await fetchAdhkarByTypeV2(rpcTypeName);
 
@@ -24,7 +28,7 @@ const DhikrList: FC<IDhikrListProps> = async ({ type = "morning" }) => {
   }
 
   if (result.data.length === 0) {
-    return <DhikrEmptyState />;
+    return <DhikrEmptyState backHref={emptyBackHref} />;
   }
 
   return (

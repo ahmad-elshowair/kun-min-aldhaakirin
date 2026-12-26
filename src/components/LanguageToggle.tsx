@@ -8,12 +8,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TLanguage } from "@/definitions";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { TLanguage } from "@/definitions";
 
 // ── LANGUAGE OPTIONS ────────────────────────────────────────────
+
 interface ILanguageOption {
   flag: string;
   label: string;
@@ -36,15 +37,15 @@ const languageOptions: ILanguageOption[] = [
 // ── LANGUAGE TOGGLE ─────────────────────────────────────────────
 
 export default function LanguageToggle() {
-  const { language, setLanguage } = useLanguageStore();
+  const { language, setLanguage, _hasHydrated } = useLanguageStore();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return <Skeleton className="h-9 w-9 rounded-full border border-border" />;
+  if (!mounted || !_hasHydrated) {
+    return <Skeleton className="h-11 w-11 rounded-full border border-border" />;
   }
 
   return (
@@ -53,12 +54,12 @@ export default function LanguageToggle() {
         <Button
           variant="outline"
           size="sm"
-          className="relative w-9 h-9 border-0 p-0 overflow-hidden rounded-full flex  gap-0 items-center justify-center hover:bg-transparent focus:bg-transparent focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent"
+          className="relative h-11 w-11 border-0 p-0 overflow-hidden rounded-full flex gap-0 items-center justify-center hover:bg-transparent focus:bg-transparent bg-transparent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring focus-visible:ring-0 focus-visible:ring-offset-0"
         >
           {languageOptions.map((option) => (
             <div
               key={option.value}
-              className={` w-full h-full absolute inset-0 transition-all flex items-center justify-center ${
+              className={`w-full h-full absolute inset-0 transition-transform motion-reduce:transition-none flex items-center justify-center ${
                 language === option.value
                   ? "rotate-0 scale-100"
                   : "rotate-90 scale-0"
@@ -68,7 +69,7 @@ export default function LanguageToggle() {
                 src={option.flag}
                 alt={option.label}
                 fill
-                sizes="36px"
+                sizes="44px"
                 unoptimized
                 className="object-cover w-full h-full"
               />
@@ -82,6 +83,7 @@ export default function LanguageToggle() {
           <DropdownMenuItem
             key={option.value}
             onClick={() => setLanguage(option.value)}
+            className="min-h-[44px]"
           >
             <span className="mr-2">
               <Image

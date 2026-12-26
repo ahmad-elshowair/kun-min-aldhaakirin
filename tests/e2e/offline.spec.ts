@@ -335,4 +335,232 @@ test.describe("Offline PWA behavior", () => {
     expect(offlineCheck.post.failed).toBe(true);
     expect(offlineCheck.get.failed).toBe(true);
   });
+
+  test("precaches all 16 static routes including /finder, /chapters, and 8 situational chapters", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    const precachedPaths = await getPrecacheUrls(page);
+    const expectedRoutes = [
+      "/",
+      "/morning",
+      "/evening",
+      "/prayer",
+      "/sleeping",
+      "/offline",
+      "/finder",
+      "/chapters",
+      "/chapters/anxiety",
+      "/chapters/travel",
+      "/chapters/anger",
+      "/chapters/illness",
+      "/chapters/rain",
+      "/chapters/mosque",
+      "/chapters/waking_up",
+      "/chapters/protection",
+    ];
+
+    for (const route of expectedRoutes) {
+      expect(precachedPaths, `Missing precached route: ${route}`).toContain(
+        route,
+      );
+    }
+  });
+
+  test("serves /finder, /chapters, and /chapters/travel offline on first visit with working local filter and dhikr cards", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    await context.setOffline(true);
+
+    // First-visit offline /finder renders Offline notice (never /offline) and disables live submit/chips.
+    await page.goto("/finder");
+    await expect(
+      page.getByRole("heading", { name: /باحث الأذكار|Dhikr Finder/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: /أنت غير متصل بالإنترنت|You are offline/,
+      }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator("p", { hasText: /غير متصل بالإنترنت|You are offline/ }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /ابحث عن أذكار|Find Adhkar/ }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: /الهم والحزن|Anxiety & Distress/ }),
+    ).toBeDisabled();
+
+    // First-visit offline /chapters renders 12 category cards and supports local filtering.
+    const chaptersRes = await page.goto("/chapters");
+    expect(chaptersRes?.status(), "offline /chapters status").toBe(200);
+    await expect(page).toHaveURL(/\/chapters$/);
+    await expect(
+      page.getByRole("heading", { name: /الأبواب|Chapters/ }),
+    ).toBeVisible();
+    const chapterCards = page.locator('a[href^="/chapters/"], a[href="/morning"], a[href="/evening"], a[href="/prayer"], a[href="/sleeping"]').filter({
+      has: page.locator("h3"),
+    });
+    await expect(chapterCards).toHaveCount(12);
+
+    const filterInput = page.getByRole("searchbox");
+    await filterInput.fill("travel");
+    await expect(chapterCards).toHaveCount(1);
+    await expect(chapterCards.first()).toHaveAttribute(
+      "href",
+      "/chapters/travel",
+    );
+
+    // First-visit offline /chapters/travel renders real adhkar, counter, and BlessModal.
+    await page.goto("/chapters/travel");
+    await expect(page.locator("article").first()).toBeVisible();
+
+    const firstCounter = page
+      .locator('[role="button"][aria-label^="Dhikr counter"]')
+      .first();
+    await expect(firstCounter).toBeVisible();
+    await firstCounter.click();
+    await expect(firstCounter).toHaveAttribute(
+      "aria-label",
+      /Dhikr counter: 1 of/,
+    );
+
+    const blessButton = page
+      .locator("article")
+      .first()
+      .getByRole("button", { name: /View details:|عرض التفاصيل:/i });
+    if ((await blessButton.count()) > 0) {
+      await blessButton.first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+  });
+
+  test("preserves prior /finder suggestions when going offline mid-session and clears notice on reconnect keeping input", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    await context.route("**/api/dhikr-finder", async (route) => {
+      if (route.request().method() !== "POST") {
+        await route.continue();
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "Cache-Control": "no-store" },
+        body: JSON.stringify({
+          status: "ok",
+          mode: "grounded",
+          fallback: false,
+          fallbackReason: null,
+          replyLanguage: "en",
+          notices: [],
+          suggestions: [
+            {
+              rank: 1,
+              reason: "Supplication for relieving worry and anxiety.",
+              dhikr: {
+                id: "11111111-1111-4111-8111-111111111111",
+                dhikr: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ",
+                translation:
+                  "O Allah, I seek refuge in You from anxiety and sorrow.",
+                transliteration:
+                  "Allahumma inni a'udhu bika minal-hammi wal-hazan",
+                bless: null,
+                bless_en: null,
+                repeat: 1,
+                audio: null,
+                narrator_ar: "أنس بن مالك",
+                narrator_en: "Anas ibn Malik",
+                source_book_ar: "صحيح البخاري",
+                source_book_en: "Sahih al-Bukhari",
+                hadith_number: "6369",
+                grade_ar: "صحيح",
+                grade_en: "Sahih",
+                source_url: "https://sunnah.com/bukhari:6369",
+                hisn_number: 120,
+                categories_ar: ["الهم والحزن"],
+                categories_en: ["Anxiety & Distress"],
+              },
+            },
+          ],
+        }),
+      });
+    });
+
+    await page.goto("/finder");
+    await page.locator('button:visible:has-text("Toggle language")').click();
+    await page.getByRole("menuitem", { name: /English/i }).click();
+
+    const searchInput = page.getByRole("searchbox");
+    await searchInput.fill("I feel anxious before an exam");
+    await page.getByRole("button", { name: "Find Adhkar" }).click();
+
+    await expect(
+      page.getByText("Supplication for relieving worry and anxiety."),
+    ).toBeVisible();
+
+    await context.setOffline(true);
+    await expect(
+      page.locator("p", {
+        hasText: /You are offline\. Live search is paused/,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Supplication for relieving worry and anxiety."),
+    ).toBeVisible();
+    await expect(searchInput).toHaveValue("I feel anxious before an exam");
+
+    await context.setOffline(false);
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(
+      page.locator("p", {
+        hasText: /You are offline\. Live search is paused/,
+      }),
+    ).toHaveCount(0);
+    await expect(searchInput).toHaveValue("I feel anxious before an exam");
+  });
+
+  test("exposes /chapters link in HomeVideo offline fallback and all 6 core links on /offline", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    await context.setOffline(true);
+    await page.reload();
+
+    await expect(
+      page.getByRole("region", {
+        name: /Intro video unavailable offline|الفيديو التعريفي غير متاح دون اتصال/i,
+      }).locator('a[href="/chapters"]'),
+    ).toBeVisible();
+
+    await page.goto("/does-not-exist");
+    for (const href of [
+      "/",
+      "/morning",
+      "/evening",
+      "/prayer",
+      "/sleeping",
+      "/chapters",
+    ]) {
+      await expect(
+        page.locator(`section a[href="${href}"]`).first(),
+      ).toBeVisible();
+    }
+  });
 });

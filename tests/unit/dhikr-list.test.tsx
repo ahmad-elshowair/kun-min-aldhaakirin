@@ -124,6 +124,21 @@ describe("DhikrList", () => {
     );
   });
 
+  it("passes situational slugs directly through and preserves emptyBackHref link", async () => {
+    mockFetchAdhkarByTypeV2.mockResolvedValue({ ok: true, data: [] });
+
+    const element = await DhikrList({
+      type: "anxiety",
+      emptyBackHref: "/chapters",
+    });
+    expect(mockFetchAdhkarByTypeV2).toHaveBeenCalledWith("anxiety");
+
+    render(element);
+    expect(
+      screen.getByRole("link", { name: CITATION_LABELS.ar.empty.backToChapters }),
+    ).toHaveAttribute("href", "/chapters");
+  });
+
   it("renders localized DhikrEmptyState when data is empty", async () => {
     mockFetchAdhkarByTypeV2.mockResolvedValue({ ok: true, data: [] });
 

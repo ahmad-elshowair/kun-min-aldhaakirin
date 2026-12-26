@@ -1,12 +1,14 @@
 import { z } from "zod";
 import type {
   IAiProposal,
+  IFinderErrorResponse,
   IFinderRequest,
   IFinderResponse,
   INotice,
   ISuggestion,
   ISuggestionDhikr,
   TFallbackReason,
+  TFinderErrorCode,
   TFinderMode,
   TFinderStatus,
   TNoticeCode,
@@ -119,6 +121,28 @@ export const noticeCodeSchema = z.enum([
   "seek_support",
   "keyword_fallback",
 ]) satisfies z.ZodType<TNoticeCode>;
+
+export const finderErrorCodeSchema = z.enum([
+  "invalid_input",
+  "payload_too_large",
+  "unsupported_media_type",
+  "method_not_allowed",
+  "forbidden_origin",
+  "rate_limited",
+  "service_unavailable",
+  "internal_error",
+]) satisfies z.ZodType<TFinderErrorCode>;
+
+export const finderErrorResponseSchema = z
+  .object({
+    error: z
+      .object({
+        code: finderErrorCodeSchema,
+        message: z.string().min(1),
+      })
+      .strict(),
+  })
+  .strict() satisfies z.ZodType<IFinderErrorResponse>;
 
 // ───── REQUEST SCHEMA ──────────────────────────────
 

@@ -1,4 +1,5 @@
 import type { ISearchAdhkarResult } from "./adhkar";
+import type { TSituationalCategorySlug } from "./chapters";
 import type { TLanguage } from "./i18n";
 // ───── REQUEST & LANGUAGE TYPES ──────────────────────────────
 
@@ -111,4 +112,34 @@ export interface IFinderLogEvent {
   generateMs?: number;
   fallbackDbMs?: number;
   totalMs: number;
+}
+
+// ───── FINDER UI & CLIENT TYPES ──────────────────────────────
+
+export interface IQuickSituationChip {
+  id:
+    | Exclude<TSituationalCategorySlug, "rain" | "mosque" | "waking_up">
+    | "sleeping";
+  label: Readonly<Record<TLanguage, string>>;
+  query: Readonly<Record<TLanguage, string>>;
+}
+
+export type TFinderErrorBucket =
+  | "invalid_input"
+  | "payload_too_large"
+  | "rate_limited"
+  | "service_unavailable"
+  | "retryable_error";
+
+export type TFinderRequestOutcome =
+  | { ok: true; data: IFinderResponse }
+  | { ok: false; kind: "offline" }
+  | { ok: false; kind: "error"; bucket: TFinderErrorBucket }
+  | { ok: false; kind: "aborted" };
+
+export interface IFinderViewState {
+  isLoading: boolean;
+  lastResult: IFinderResponse | null;
+  errorBucket: TFinderErrorBucket | null;
+  networkOfflineError: boolean;
 }
