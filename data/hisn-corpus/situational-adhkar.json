@@ -364,24 +364,25 @@
   },
   {
     "hisn_number": 150,
-    "dhikr": "أللّهُـمَّ اغْفِـرْ لي وَارْحَمْـني وَأَلْحِقْـني بِالرَّفـيقِ الأّعْلـى",
-    "translation": "O Allah, forgive me and have mercy upon me, and join me with the highest companions (in Paradise).",
-    "transliteration": "Allāhumma’ghfir lī warḥamnī wa alḥiqnī bir-rafīqi ‘l-'A`alā.",
-    "bless": null,
-    "bless_en": null,
+    "dhikr": "أذهِبِ الباسَ رَبَّ النَّاسِ، اشفِ وأنتَ الشَّافي، لا شِفاءَ إلَّا شِفاؤُكَ، شِفاءً لا يُغادِرُ سَقَمًا",
+    "translation": "Remove the hardship, Lord of mankind; grant healing, for You are the Healer. There is no healing except Your healing—a healing that leaves no illness behind.",
+    "transliteration": "Adhhibi al-bāsa Rabba an-nās, ishfi wa anta ash-Shāfī, lā shifā'a illā shifā'uk, shifā'an lā yughādiru saqamā.",
+    "bless": "كان النبي ﷺ يقول هذا الدعاء إذا أتى مريضاً أو أُتي به",
+    "bless_en": "The Prophet (peace be upon him) used to say this supplication when visiting a sick person or when one was brought to him.",
     "repeat": 1,
     "audio": null,
-    "narrator_ar": "عائشة",
-    "narrator_en": "`Aisha",
+    "narrator_ar": "عائشة أم المؤمنين",
+    "narrator_en": "Aisha",
     "source_book_ar": "صحيح البخاري",
     "source_book_en": "Sahih al-Bukhari",
-    "hadith_number": "5674",
+    "hadith_number": "5675",
     "grade_ar": "صحيح",
     "grade_en": "Sahih",
-    "source_url": "https://sunnah.com/bukhari:5674",
+    "source_url": "https://sunnah.com/bukhari:5675",
     "situation_tags": [
       "illness",
       "شفاء",
+      "عيادة",
       "مرض"
     ],
     "memberships": [
@@ -391,8 +392,8 @@
       }
     ],
     "review": {
-      "checked_by": "zcode-glm-5.4",
-      "checked_on": "2026-12-20"
+      "checked_by": "ahmad-elshowair",
+      "checked_on": "2026-12-26"
     }
   },
   {
