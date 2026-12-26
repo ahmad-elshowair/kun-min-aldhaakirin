@@ -8,6 +8,7 @@ import FinderNoticeBanner, {
 import { Skeleton } from "@/components/ui/skeleton";
 import { MAX_QUERY_CODE_POINTS } from "@/constants/dhikr-finder";
 import {
+  FINDER_DAILY_LINKS,
   FINDER_ERROR_MESSAGES,
   FINDER_UI_LABELS,
   QUICK_SITUATION_CHIPS,
@@ -146,7 +147,7 @@ export default function DhikrFinder() {
     };
   }, []);
 
-  // Clear mid-request offline error banner automatically once connectivity returns.
+  // Clear transient networkOfflineError on reconnect even when navigator.onLine never flipped to false.
   useEffect(() => {
     const handleOnline = () => {
       setViewState((prev) =>
@@ -283,7 +284,7 @@ export default function DhikrFinder() {
   };
 
   const handleChipClick = (chip: IQuickSituationChip) => {
-    if (!isOnline || viewState.isLoading) return;
+    if (!isOnline || viewState.isLoading || inFlightRef.current) return;
     const chipQuery = chip.query[language];
     setQuery(chipQuery);
     setValidationError(null);
@@ -453,6 +454,15 @@ export default function DhikrFinder() {
               <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{labels.browseChapters}</span>
             </Link>
+            {FINDER_DAILY_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-[#FCD34D] bg-background text-sm font-semibold text-foreground hover:bg-muted dark:border-[#92400E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                {link.label[language]}
+              </Link>
+            ))}
           </FinderNoticeBanner>
         ) : null}
 
@@ -500,13 +510,41 @@ export default function DhikrFinder() {
           <div className="flex flex-col gap-5">
             {displayNotices.map((notice) => {
               const visual = NOTICE_VISUALS[notice.code];
+              const needsNextActions =
+                notice.code === "out_of_scope" || notice.code === "no_match";
               return (
                 <FinderNoticeBanner
                   key={notice.code}
                   variant={visual.variant}
                   icon={visual.icon}
                   text={notice.text}
-                />
+                >
+                  {needsNextActions ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleClear}
+                        className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      >
+                        <RotateCcw
+                          className="h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{labels.rephraseLabel}</span>
+                      </button>
+                      <Link
+                        href="/chapters"
+                        className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                      >
+                        <BookOpen
+                          className="h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{labels.browseChapters}</span>
+                      </Link>
+                    </>
+                  ) : null}
+                </FinderNoticeBanner>
               );
             })}
 
@@ -531,6 +569,11 @@ export default function DhikrFinder() {
                       key={`${suggestion.rank}-${suggestion.dhikr.id}`}
                       className="flex flex-col gap-2.5"
                     >
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-6 min-w-[1.75rem] items-center justify-center rounded-full bg-muted px-2 text-xs font-mono font-semibold tabular-nums text-foreground">
+                          <bdi dir="ltr">#{suggestion.rank}</bdi>
+                        </span>
+                      </div>
                       {showReason && suggestion.reason ? (
                         <div className="rounded-xl border border-border bg-secondary px-4 py-3 flex flex-col gap-1">
                           <span className="text-xs font-semibold text-muted-foreground">
@@ -551,6 +594,17 @@ export default function DhikrFinder() {
                 })}
               </ol>
             ) : null}
+          </div>
+        ) : !showOfflineBanner ? (
+          <div className="neumorphic rounded-[24px] p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-start">
+            <p className="text-sm text-muted-foreground">{labels.idleHint}</p>
+            <Link
+              href="/chapters"
+              className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-4 py-2 rounded-full border border-border bg-background text-sm font-semibold text-foreground hover:bg-muted transition-colors motion-reduce:transition-none shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            >
+              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{labels.browseChapters}</span>
+            </Link>
           </div>
         ) : null}
       </div>

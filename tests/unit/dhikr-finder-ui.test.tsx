@@ -553,4 +553,121 @@ describe("DhikrFinder UI", () => {
     );
     expect(screen.getByTestId("dhikr-card")).toBeInTheDocument();
   });
+
+  it("shows idle guidance with a Browse Chapters link before searching", () => {
+    render(<DhikrFinder />);
+
+    expect(screen.getByText(FINDER_UI_LABELS.en.idleHint)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: FINDER_UI_LABELS.en.browseChapters }),
+    ).toHaveAttribute("href", "/chapters");
+  });
+
+  it("renders visible rank indicator for grounded and keyword_fallback suggestions", async () => {
+    fetchSpy.mockResolvedValueOnce(mockJsonResponse(groundedResponse));
+    const { rerender } = render(<DhikrFinder />);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: QUICK_SITUATION_CHIPS[0].label.en }),
+    );
+    await waitFor(() => {
+      expect(screen.getByText("#1")).toBeInTheDocument();
+    });
+
+    fetchSpy.mockResolvedValueOnce(
+      mockJsonResponse({
+        status: "ok",
+        mode: "keyword_fallback",
+        fallback: true,
+        fallbackReason: "provider_error",
+        replyLanguage: "en",
+        notices: [getNotice("keyword_fallback", "en")],
+        suggestions: [{ rank: 1, reason: null, dhikr: sampleDhikr }],
+      } satisfies IFinderResponse),
+    );
+    rerender(<DhikrFinder />);
+    fireEvent.click(
+      screen.getByRole("button", { name: QUICK_SITUATION_CHIPS[1].label.en }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByText(getNotice("keyword_fallback", "en").text),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText("#1")).toBeInTheDocument();
+    expect(
+      screen.queryByText(FINDER_UI_LABELS.en.reasonLabel),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(FINDER_UI_LABELS.en.groundingHeader),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    {
+      status: "out_of_scope" as const,
+      noticeCode: "out_of_scope" as const,
+    },
+    {
+      status: "no_match" as const,
+      noticeCode: "no_match" as const,
+    },
+  ])(
+    "renders rephrase and Browse Chapters actions on $status banners",
+    async ({ status, noticeCode }) => {
+      fetchSpy.mockResolvedValueOnce(
+        mockJsonResponse({
+          status,
+          mode: "grounded",
+          fallback: false,
+          fallbackReason: null,
+          replyLanguage: "en",
+          notices: [getNotice(noticeCode, "en")],
+          suggestions: [],
+        } satisfies IFinderResponse),
+      );
+
+      render(<DhikrFinder />);
+      const input = screen.getByRole("searchbox");
+      fireEvent.change(input, { target: { value: "test situation" } });
+      fireEvent.submit(input.closest("form")!);
+
+      await waitFor(() => {
+        expect(
+          screen.getByRole("button", {
+            name: FINDER_UI_LABELS.en.rephraseLabel,
+          }),
+        ).toBeInTheDocument();
+      });
+      expect(
+        screen.getByRole("link", { name: FINDER_UI_LABELS.en.browseChapters }),
+      ).toHaveAttribute("href", "/chapters");
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: FINDER_UI_LABELS.en.rephraseLabel,
+        }),
+      );
+      expect(input).toHaveValue("");
+      expect(document.activeElement).toBe(input);
+    },
+  );
+
+  it("links /chapters and all 4 daily-routine routes in the offline notice", () => {
+    setOnline(false);
+    render(<DhikrFinder />);
+
+    for (const href of [
+      "/chapters",
+      "/morning",
+      "/evening",
+      "/prayer",
+      "/sleeping",
+    ]) {
+      expect(
+        document.querySelector(`a[href="${href}"]`),
+        `Missing offline link: ${href}`,
+      ).not.toBeNull();
+    }
+  });
 });

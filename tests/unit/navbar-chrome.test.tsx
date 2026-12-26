@@ -58,7 +58,7 @@ describe("Navbar chrome & navigation links", () => {
     useLanguageStore.setState({ language: "en", _hasHydrated: true });
   });
 
-  it("renders 6 primary nav links including Chapters with original green/yellow styling", () => {
+  it("renders 6 primary nav links including Chapters with AA-accessible green/yellow styling", () => {
     render(<Navbar />);
     const primaryNav = screen.getByRole("navigation", { name: "Primary" });
     const navList = within(primaryNav).getByRole("list");
@@ -78,8 +78,11 @@ describe("Navbar chrome & navigation links", () => {
       expect(link.className).toContain("lg:whitespace-nowrap");
     }
 
-    expect(links[0].className).toContain("text-green-500");
-    expect(links[1].className).toContain("text-yellow-500");
+    expect(links[0].className).toContain("text-translation-accent");
+    expect(links[0].className).not.toContain("text-green-500");
+    expect(links[1].className).toContain("text-yellow-800");
+    expect(links[1].className).toContain("dark:text-yellow-400");
+    expect(links[1].className).not.toContain("text-yellow-500");
   });
 
   it("renders Finder as a floating action button positioned by reading direction and hides it on /finder", () => {
@@ -132,7 +135,8 @@ describe("Navbar chrome & navigation links", () => {
 
     const chaptersLink = screen.getByRole("link", { name: "Chapters" });
     expect(chaptersLink).toHaveAttribute("aria-current", "page");
-    expect(chaptersLink.className).toContain("text-green-500");
+    expect(chaptersLink.className).toContain("text-translation-accent");
+    expect(chaptersLink.className).not.toContain("text-green-500");
 
     mockPathname = "/chapters";
     rerender(

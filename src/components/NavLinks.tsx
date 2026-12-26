@@ -64,7 +64,9 @@ const NavLinks = () => {
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={`flex flex-col gap-1 items-center justify-center h-12 w-12 sm:h-14 sm:w-14 lg:w-auto lg:min-w-[56px] lg:whitespace-nowrap transition-all motion-reduce:transition-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-lg ${
-                active ? "text-green-500" : "text-yellow-500"
+                active
+                  ? "text-translation-accent"
+                  : "text-yellow-800 dark:text-yellow-400"
               } ${language === "ar" ? "text-right sm:gap-4" : "text-left sm:gap-3"}`}
             >
               <span

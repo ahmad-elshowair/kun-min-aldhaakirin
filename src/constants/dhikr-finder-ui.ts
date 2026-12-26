@@ -84,6 +84,18 @@ export const FINDER_ERROR_MESSAGES: Readonly<
   },
 };
 
+// ───── FINDER DAILY-ROUTINE LINKS ──────────────────────────────
+
+export const FINDER_DAILY_LINKS: readonly {
+  href: string;
+  label: Readonly<Record<TLanguage, string>>;
+}[] = [
+  { href: "/morning", label: { en: "Morning", ar: "أذكار الصباح" } },
+  { href: "/evening", label: { en: "Evening", ar: "أذكار المساء" } },
+  { href: "/prayer", label: { en: "Prayer", ar: "أذكار الصلاة" } },
+  { href: "/sleeping", label: { en: "Sleeping", ar: "أذكار النوم" } },
+] as const;
+
 // ───── FINDER UI LABELS ──────────────────────────────
 
 export interface IFinderUiLabels {
@@ -100,6 +112,8 @@ export interface IFinderUiLabels {
   reasonLabel: string;
   offlineNotice: string;
   browseChapters: string;
+  rephraseLabel: string;
+  idleHint: string;
   retryLabel: string;
   validationEmptyOrShort: string;
   validationTooLong: string;
@@ -119,12 +133,14 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
     submittingLabel: "Finding...",
     chipsHeading: "Quick situations",
     loadingLabel: "Searching for matching adhkar...",
-    groundingHeader:
-      "Suggested from the verified collection (not a religious ruling)",
+    groundingHeader: "Suggested remembrance based on your situation",
     reasonLabel: "Why this fits",
     offlineNotice:
       "You are offline. Live search is paused; cached chapters and daily routines remain available.",
     browseChapters: "Browse Chapters",
+    rephraseLabel: "Try another description",
+    idleHint:
+      "Describe a feeling or life moment above, tap a quick situation, or browse verified chapters.",
     retryLabel: "Try again",
     validationEmptyOrShort: "Please enter at least 2 characters.",
     validationTooLong: "Please keep your description to 300 characters or fewer.",
@@ -142,11 +158,14 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
     submittingLabel: "جاري البحث...",
     chipsHeading: "مواقف سريعة",
     loadingLabel: "جاري البحث عن أذكار مطابقة...",
-    groundingHeader: "اقتراحات من المجموعة الموثّقة (ليست فتوى شرعية)",
+    groundingHeader: "أذكار مقترحة بناءً على سؤالك",
     reasonLabel: "سبب الملاءمة",
     offlineNotice:
       "أنت غير متصل بالإنترنت. البحث المباشر متوقف مؤقتاً والأبواب والأذكار اليومية المحفوظة متاحة.",
     browseChapters: "تصفّح الأبواب",
+    rephraseLabel: "جرّب وصفاً آخر",
+    idleHint:
+      "اكتب ما تمرّ به أعلاه، أو اختر موقفاً سريعاً، أو تصفّح الأبواب الموثّقة.",
     retryLabel: "إعادة المحاولة",
     validationEmptyOrShort: "يُرجى إدخال حرفين على الأقل.",
     validationTooLong: "يُرجى اختصار الوصف إلى 300 حرف أو أقل.",

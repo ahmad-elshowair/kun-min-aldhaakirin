@@ -216,7 +216,7 @@ test.describe("Dhikr Finder & Chapters journeys (mocked API)", () => {
     await page.getByRole("button", { name: "Find Adhkar" }).click();
 
     await expect(
-      page.getByText("Suggested from the verified collection"),
+      page.getByText("Suggested remembrance based on your situation"),
     ).toBeVisible();
     await expect(
       page.getByText("Directly asks Allah for refuge from worry and grief."),
@@ -280,7 +280,7 @@ test.describe("Dhikr Finder & Chapters journeys (mocked API)", () => {
       page.getByText(/Smart matching is temporarily unavailable/),
     ).toBeVisible();
     await expect(
-      page.getByText("Suggested from the verified collection"),
+      page.getByText("Suggested remembrance based on your situation"),
     ).toHaveCount(0);
     await expect(page.getByText("Why this fits")).toHaveCount(0);
 
@@ -411,7 +411,9 @@ test.describe("Responsive layout, keyboard focus, and reduced motion", () => {
           document.documentElement.clientWidth;
         const smallControls: string[] = [];
         const controls = Array.from(
-          document.querySelectorAll('main a, main button, input[type="search"]'),
+          document.querySelectorAll(
+            'header a, header button, nav a, nav button, main a, main button, a[href="/finder"], input[type="search"]',
+          ),
         ).filter((el) => {
           const rect = el.getBoundingClientRect();
           const style = window.getComputedStyle(el);
