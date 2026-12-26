@@ -109,6 +109,8 @@ describe("containsRulingPhrase", () => {
     expect(containsRulingPhrase("ده حلال ومفيش مشكلة")).toBe(true);
     expect(containsRulingPhrase("ya 3am da haram mat3melsh keda")).toBe(true);
     expect(containsRulingPhrase("el7okm enaha fard")).toBe(true);
+    expect(containsRulingPhrase("da 7alal w mafish moshkela")).toBe(true);
+    expect(containsRulingPhrase("da 7alal shar3an")).toBe(true);
   });
 
   it("does not flag ordinary situational dhikr summaries", () => {
@@ -120,6 +122,9 @@ describe("containsRulingPhrase", () => {
     ).toBe(false);
     expect(
       containsRulingPhrase("do3a2 nabawy lil-ra7a wa el-tamanina"),
+    ).toBe(false);
+    expect(
+      containsRulingPhrase("do3a2 le-talab el rizq el 7alal w el baraka"),
     ).toBe(false);
   });
 });
