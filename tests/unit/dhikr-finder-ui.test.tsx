@@ -670,4 +670,51 @@ describe("DhikrFinder UI", () => {
       ).not.toBeNull();
     }
   });
+
+  it("renders bottom-anchored composer with grounding disclaimer and displays submitted prompt bubble", async () => {
+    fetchSpy.mockResolvedValueOnce(mockJsonResponse(groundedResponse));
+    const { container } = render(<DhikrFinder />);
+
+    const searchLandmark = container.querySelector("search");
+    expect(searchLandmark).not.toBeNull();
+    const composerDock = searchLandmark!.closest("div.fixed");
+    expect(composerDock).not.toBeNull();
+    expect(composerDock).toHaveClass("bottom-[68px]", "lg:bottom-0");
+    expect(
+      screen.getByText(FINDER_UI_LABELS.en.groundingDisclaimer),
+    ).toBeInTheDocument();
+
+    const input = screen.getByRole("searchbox");
+    fireEvent.change(input, { target: { value: "I feel anxious today" } });
+    fireEvent.submit(input.closest("form")!);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("dhikr-card")).toBeInTheDocument();
+    });
+    expect(screen.getByText("I feel anxious today")).toBeInTheDocument();
+
+    act(() => {
+      useLanguageStore.setState({ language: "ar" });
+    });
+    expect(
+      screen.getByText(FINDER_UI_LABELS.ar.groundingDisclaimer),
+    ).toBeInTheDocument();
+
+    const resetBtn = screen.getByRole("button", {
+      name: FINDER_UI_LABELS.ar.newSearchLabel,
+    });
+    fireEvent.click(resetBtn);
+
+    expect(screen.queryByTestId("dhikr-card")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("I feel anxious today"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(document.activeElement).toBe(screen.getByRole("searchbox"));
+    expect(
+      screen.queryByRole("button", {
+        name: FINDER_UI_LABELS.ar.newSearchLabel,
+      }),
+    ).not.toBeInTheDocument();
+  });
 });
