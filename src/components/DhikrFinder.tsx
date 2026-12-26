@@ -617,7 +617,7 @@ export default function DhikrFinder() {
                       validationError ? "dhikr-finder-validation" : undefined
                     }
                     className={cn(
-                      "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full",
+                      "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-ms-clear]:hidden",
                     )}
                   />
 
