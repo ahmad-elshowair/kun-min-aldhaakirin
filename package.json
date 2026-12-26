@@ -16,7 +16,9 @@
     "seed:dry": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/seed-adhkar.ts --dry-run",
     "embed": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/embed-adhkar.ts",
     "embed:dry": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/embed-adhkar.ts --dry-run",
-    "verify:corpus": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/verify-corpus.ts"
+    "verify:corpus": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/verify-corpus.ts",
+    "eval": "node --import tsx scripts/eval-dhikr-finder.ts",
+    "eval:live": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/eval-dhikr-finder.ts --live"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.146",
