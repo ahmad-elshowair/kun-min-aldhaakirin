@@ -699,5 +699,22 @@ describe("DhikrFinder UI", () => {
     expect(
       screen.getByText(FINDER_UI_LABELS.ar.groundingDisclaimer),
     ).toBeInTheDocument();
+
+    const resetBtn = screen.getByRole("button", {
+      name: FINDER_UI_LABELS.ar.newSearchLabel,
+    });
+    fireEvent.click(resetBtn);
+
+    expect(screen.queryByTestId("dhikr-card")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("I feel anxious today"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(document.activeElement).toBe(screen.getByRole("searchbox"));
+    expect(
+      screen.queryByRole("button", {
+        name: FINDER_UI_LABELS.ar.newSearchLabel,
+      }),
+    ).not.toBeInTheDocument();
   });
 });

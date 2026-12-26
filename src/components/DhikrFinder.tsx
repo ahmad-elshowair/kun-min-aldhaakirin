@@ -277,11 +277,9 @@ export default function DhikrFinder() {
     ? buildFinderAnnouncement(announcementState, language)
     : "";
   const isOverLimit = codePointCount > MAX_QUERY_CODE_POINTS;
-  const hasThreadContent =
-    viewState.isLoading ||
-    viewState.errorBucket !== null ||
-    result !== null ||
-    showOfflineBanner;
+  const showResetButton =
+    viewState.isLoading || viewState.errorBucket !== null || result !== null;
+  const hasThreadContent = showResetButton || showOfflineBanner;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -291,6 +289,17 @@ export default function DhikrFinder() {
   const handleClear = () => {
     setQuery("");
     setValidationError(null);
+    inputRef.current?.focus();
+  };
+
+  const handleResetFinder = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    inFlightRef.current = false;
+    setQuery("");
+    setSubmittedQuery(null);
+    setValidationError(null);
+    setViewState(INITIAL_VIEW_STATE);
     inputRef.current?.focus();
   };
 
@@ -570,81 +579,95 @@ export default function DhikrFinder() {
               </p>
             ) : null}
 
-            <search aria-label={labels.pageTitle}>
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                className="neumorphic rounded-[28px] p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2"
-              >
-                <label htmlFor="dhikr-finder-input" className="sr-only">
-                  {labels.searchLabel}
-                </label>
-
-                <input
-                  ref={inputRef}
-                  id="dhikr-finder-input"
-                  type="search"
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    if (validationError) setValidationError(null);
-                  }}
-                  placeholder={labels.searchPlaceholder}
-                  aria-invalid={validationError ? "true" : undefined}
-                  aria-describedby={
-                    validationError ? "dhikr-finder-validation" : undefined
-                  }
-                  className={cn(
-                    "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full",
-                  )}
-                />
-
-                {query !== "" ? (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    aria-label={labels.clearLabel}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-                  >
-                    <X className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                ) : null}
-
-                <span
-                  className={cn(
-                    "hidden sm:inline shrink-0 px-1 text-[11px] font-mono tabular-nums",
-                    isOverLimit
-                      ? "text-[#991B1B] dark:text-[#FCA5A5] font-semibold"
-                      : "text-muted-foreground",
-                  )}
-                  aria-live="off"
-                >
-                  <bdi dir="ltr">
-                    {labels.characterCountLabel(
-                      codePointCount,
-                      MAX_QUERY_CODE_POINTS,
-                    )}
-                  </bdi>
-                </span>
-
+            <div className="flex items-center gap-2">
+              {showResetButton ? (
                 <button
-                  type="submit"
-                  disabled={!isOnline || viewState.isLoading}
-                  aria-busy={viewState.isLoading ? "true" : undefined}
-                  aria-label={
-                    viewState.isLoading
-                      ? labels.submittingLabel
-                      : labels.submitLabel
-                  }
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  type="button"
+                  onClick={handleResetFinder}
+                  aria-label={labels.newSearchLabel}
+                  title={labels.newSearchLabel}
+                  className="neumorphic flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
-                  <Send
-                    className="h-4 w-4 rtl:-scale-x-100"
-                    aria-hidden="true"
-                  />
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 </button>
-              </form>
-            </search>
+              ) : null}
+
+              <search aria-label={labels.pageTitle} className="flex-1 min-w-0">
+                <form
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="neumorphic rounded-[28px] p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2"
+                >
+                  <label htmlFor="dhikr-finder-input" className="sr-only">
+                    {labels.searchLabel}
+                  </label>
+
+                  <input
+                    ref={inputRef}
+                    id="dhikr-finder-input"
+                    type="search"
+                    value={query}
+                    onChange={(event) => {
+                      setQuery(event.target.value);
+                      if (validationError) setValidationError(null);
+                    }}
+                    placeholder={labels.searchPlaceholder}
+                    aria-invalid={validationError ? "true" : undefined}
+                    aria-describedby={
+                      validationError ? "dhikr-finder-validation" : undefined
+                    }
+                    className={cn(
+                      "flex-1 min-w-0 min-h-[44px] bg-transparent px-3 sm:px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-full",
+                    )}
+                  />
+
+                  {query !== "" ? (
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      aria-label={labels.clearLabel}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ) : null}
+
+                  <span
+                    className={cn(
+                      "hidden sm:inline shrink-0 px-1 text-[11px] font-mono tabular-nums",
+                      isOverLimit
+                        ? "text-[#991B1B] dark:text-[#FCA5A5] font-semibold"
+                        : "text-muted-foreground",
+                    )}
+                    aria-live="off"
+                  >
+                    <bdi dir="ltr">
+                      {labels.characterCountLabel(
+                        codePointCount,
+                        MAX_QUERY_CODE_POINTS,
+                      )}
+                    </bdi>
+                  </span>
+
+                  <button
+                    type="submit"
+                    disabled={!isOnline || viewState.isLoading}
+                    aria-busy={viewState.isLoading ? "true" : undefined}
+                    aria-label={
+                      viewState.isLoading
+                        ? labels.submittingLabel
+                        : labels.submitLabel
+                    }
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 disabled:cursor-not-allowed text-white transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  >
+                    <Send
+                      className="h-4 w-4 rtl:-scale-x-100"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </form>
+              </search>
+            </div>
 
             <p className="text-[11px] leading-tight text-muted-foreground text-center">
               {labels.groundingDisclaimer}

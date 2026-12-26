@@ -104,6 +104,7 @@ export interface IFinderUiLabels {
   searchLabel: string;
   searchPlaceholder: string;
   clearLabel: string;
+  newSearchLabel: string;
   submitLabel: string;
   submittingLabel: string;
   chipsHeading: string;
@@ -130,6 +131,7 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
     searchLabel: "Describe your situation",
     searchPlaceholder: "e.g., I feel anxious before an exam...",
     clearLabel: "Clear situation description",
+    newSearchLabel: "New search",
     submitLabel: "Find Adhkar",
     submittingLabel: "Finding...",
     chipsHeading: "Quick situations",
@@ -158,6 +160,7 @@ export const FINDER_UI_LABELS: Readonly<Record<TLanguage, IFinderUiLabels>> = {
     searchLabel: "ما الذي تمرّ به؟",
     searchPlaceholder: "مثال: أشعر بالقلق قبل الامتحان...",
     clearLabel: "مسح النص",
+    newSearchLabel: "بحث جديد",
     submitLabel: "ابحث عن أذكار",
     submittingLabel: "جاري البحث...",
     chipsHeading: "مواقف سريعة",
