@@ -158,6 +158,8 @@ describe("SYSTEM_INSTRUCTIONS & buildUserPrompt", () => {
     expect(SYSTEM_INSTRUCTIONS).toMatch(/distress/i);
     expect(SYSTEM_INSTRUCTIONS).toMatch(/franco/i);
     expect(SYSTEM_INSTRUCTIONS).toMatch(/egyptian/i);
+    expect(SYSTEM_INSTRUCTIONS).toMatch(/Latin-script Arabic/i);
+    expect(SYSTEM_INSTRUCTIONS).toMatch(/outOfScopeCategory as null/i);
   });
 
   it("escapes angle brackets in both query and candidate JSON", () => {
