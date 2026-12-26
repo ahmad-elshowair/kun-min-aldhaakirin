@@ -563,4 +563,97 @@ test.describe("Offline PWA behavior", () => {
       ).toBeVisible();
     }
   });
+
+  test("opens BlessModal offline with citation metadata and safe https source link on /morning and /chapters/anxiety", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    await context.setOffline(true);
+
+    for (const route of ["/morning", "/chapters/anxiety"]) {
+      await page.goto(route);
+      await expect(page.locator("article").first()).toBeVisible();
+      await expect(
+        page.getByRole("heading", {
+          name: /You are offline|أنت غير متصل بالإنترنت/,
+        }),
+      ).toHaveCount(0);
+
+      const citedCard = page
+        .locator("article")
+        .filter({
+          has: page.locator("span", { hasText: /^(Sahih|Hasan|صحيح|حسن)$/ }),
+        })
+        .filter({
+          has: page.locator(
+            'button[aria-label^="View details:"], button[aria-label^="عرض التفاصيل:"]',
+          ),
+        })
+        .first();
+      await expect(citedCard).toBeVisible();
+
+      const trigger = citedCard
+        .locator(
+          'button[aria-label^="View details:"], button[aria-label^="عرض التفاصيل:"]',
+        )
+        .first();
+      await trigger.click();
+
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.locator("dt", { hasText: /^(Narrator|الراوي)$/ }),
+      ).toBeVisible();
+      await expect(
+        dialog.locator("dt", { hasText: /^(Book|الكتاب)$/ }),
+      ).toBeVisible();
+      await expect(
+        dialog.locator("dt", { hasText: /^(Hadith number|رقم الحديث)$/ }),
+      ).toBeVisible();
+      await expect(
+        dialog.getByText(/(Sahih|Hasan|صحيح|حسن)/).first(),
+      ).toBeVisible();
+
+      const sourceLink = dialog.locator(
+        'a[target="_blank"][rel="noopener noreferrer"][href^="https://"]',
+      );
+      await expect(sourceLink).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+  });
+
+  test("navigates cleanly from offline /finder recovery links to cached /chapters and /morning", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await waitForServiceWorkerControl(page);
+
+    await context.setOffline(true);
+
+    await page.goto("/finder");
+    await expect(
+      page.locator("p", { hasText: /غير متصل بالإنترنت|You are offline/ }),
+    ).toBeVisible();
+
+    await page.locator('section a[href="/chapters"]').first().click();
+    await expect(page).toHaveURL(/\/chapters$/);
+    await expect(
+      page.getByRole("heading", { name: /الأبواب|Chapters/ }),
+    ).toBeVisible();
+
+    await page.goto("/finder");
+    await expect(
+      page.locator("p", { hasText: /غير متصل بالإنترنت|You are offline/ }),
+    ).toBeVisible();
+
+    await page.locator('section a[href="/morning"]').first().click();
+    await expect(page).toHaveURL(/\/morning$/);
+    await expect(page.locator("article").first()).toBeVisible();
+  });
 });

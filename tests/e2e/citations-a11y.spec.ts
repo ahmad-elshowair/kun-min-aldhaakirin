@@ -121,9 +121,7 @@ test.describe("Hadith citations UI, RTL/LTR & WCAG 2.2 AA", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/morning");
 
-    const trigger = page
-      .locator('button[aria-label^="View details:"]')
-      .first();
+    const trigger = page.locator('button[aria-label^="View details:"]').first();
     await expect(trigger).toBeVisible();
     await trigger.click();
 
@@ -163,7 +161,13 @@ test.describe("Hadith citations UI, RTL/LTR & WCAG 2.2 AA", () => {
           .first();
         await expect(trigger).toBeVisible();
         await trigger.click();
-        await expect(page.getByRole("dialog")).toBeVisible();
+
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        await dialog.evaluate(async (el) => {
+          const animations = el.getAnimations({ subtree: true });
+          return Promise.all(animations.map((a) => a.finished));
+        });
 
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
