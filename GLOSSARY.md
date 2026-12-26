@@ -139,3 +139,17 @@ _Avoid_: Arabizi, Franco, Arabish
 **Quick-situation chip**:
 A one-tap preset Situation description on the Dhikr Finder for a common life moment (such as anxiety, travel, anger, sleep, or illness) that runs a search without typing.
 _Avoid_: Filter pill, preset tag, suggestion button
+
+## Quality and release
+
+**Eval case**:
+A curated Situation description paired with its query category, expected scope decision, expected reply register, and acceptable Corpus Adhkar or Categories used to grade the Dhikr Finder.
+_Avoid_: Test prompt, benchmark row, fixture
+
+**Eval run**:
+One execution of the Eval cases against the Dhikr Finder—either in deterministic offline mode for automated checks or in live provider mode before a release—producing grounding, retrieval, and refusal metrics.
+_Avoid_: Benchmark run, AI test, smoke check
+
+**Release gate**:
+The ordered set of automated checks and live deployment verifications that must all pass on the release candidate before promoting v2 to main and tagging a release.
+_Avoid_: Launch checklist, deploy gate, QA sign-off
