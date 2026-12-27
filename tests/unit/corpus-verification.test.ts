@@ -34,7 +34,7 @@ import {
   type ILiveAudit,
   type THybridSearchFn,
   type TLiveAuditRow,
-} from "../../scripts/verify-corpus";
+} from "../../scripts/lib/verify-checks";
 
 // ───── A LIVE STATE THAT MIRRORS THE CORPUS ──────────────────────────────
 
