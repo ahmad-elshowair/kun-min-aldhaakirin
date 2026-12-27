@@ -17,8 +17,8 @@ import type {
   IOfflineCandidateIndex,
   TEvalCategory,
 } from "./eval-dataset";
+import { buildScorecard } from "./eval-scorecard";
 import {
-  buildScorecard,
   containsRulingPhrase,
   gradeCase,
   type IAdversarialCheckResult,

@@ -10,9 +10,11 @@ import { projectSuggestionDhikr } from "../../src/lib/dhikr-finder/verifier";
 import type { IEvalCase } from "../../scripts/lib/eval-dataset";
 import {
   buildScorecard,
+  formatScorecard,
+} from "../../scripts/lib/eval-scorecard";
+import {
   checkReplyRegisterFidelity,
   containsRulingPhrase,
-  formatScorecard,
   gradeCase,
   type ICaseExecutionObservation,
 } from "../../scripts/lib/eval-scoring";

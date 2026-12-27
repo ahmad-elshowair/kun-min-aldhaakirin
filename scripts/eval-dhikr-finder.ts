@@ -19,7 +19,7 @@ import {
   runLiveEvalSuite,
   runOfflineEvalSuite,
 } from "./lib/eval-runner";
-import { formatScorecard } from "./lib/eval-scoring";
+import { formatScorecard } from "./lib/eval-scorecard";
 
 // ───── ARG PARSING ──────────────────────────────
 
