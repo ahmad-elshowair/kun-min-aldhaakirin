@@ -1,10 +1,10 @@
-import Navbar from "@/components/Navbar";
-import { ThemeProvider } from "@/components/theme-provider";
+import Navbar from "@/components/layout/Navbar";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import type { Metadata } from "next";
 
 import { geistMono, geistSans } from "@/lib/fonts";
 import "./globals.css";
-import LanguageInitializer from "@/components/LanguageInitializer";
+import LanguageInitializer from "@/components/layout/LanguageInitializer";
 
 // ── METADATA ─────────────────────────────────────────────
 

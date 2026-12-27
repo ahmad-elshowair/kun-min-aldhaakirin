@@ -1,7 +1,7 @@
-import LanguageToggle from "@/components/LanguageToggle";
-import Navbar from "@/components/Navbar";
-import NavLinks from "@/components/NavLinks";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import LanguageToggle from "@/components/layout/LanguageToggle";
+import Navbar from "@/components/layout/Navbar";
+import NavLinks from "@/components/layout/NavLinks";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
