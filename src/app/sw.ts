@@ -10,6 +10,7 @@ import {
   CacheableResponsePlugin,
   ExpirationPlugin,
   NetworkFirst,
+  NetworkOnly,
 } from "serwist";
 
 declare global {
@@ -56,6 +57,19 @@ const serwist = new Serwist({
           }),
         ],
       }),
+    },
+    {
+      // Never cache Dhikr Finder API responses or fall back to /offline
+      matcher: ({ sameOrigin, url: { pathname } }) =>
+        sameOrigin && pathname === "/api/dhikr-finder",
+      method: "POST",
+      handler: new NetworkOnly(),
+    },
+    {
+      matcher: ({ sameOrigin, url: { pathname } }) =>
+        sameOrigin && pathname === "/api/dhikr-finder",
+      method: "GET",
+      handler: new NetworkOnly(),
     },
     ...defaultCache,
   ],

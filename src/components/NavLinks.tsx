@@ -1,4 +1,8 @@
+"use client";
+
+import { isNavLinkActive } from "@/lib/chapters";
 import { useLanguageStore } from "@/store/useLanguageStore";
+import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BsFillSunriseFill, BsFillSunsetFill } from "react-icons/bs";
@@ -6,70 +10,90 @@ import { FaPersonPraying } from "react-icons/fa6";
 import { GiNightSleep } from "react-icons/gi";
 import { IoMdHome } from "react-icons/io";
 
+// ── LINKS ─────────────────────────────────────────────
+
+const NAV_LINKS = [
+  {
+    href: "/",
+    label: { en: "Home", ar: "الرئيسية" },
+    icon: IoMdHome,
+  },
+  {
+    href: "/morning",
+    label: { en: "Morning", ar: "الصباح" },
+    icon: BsFillSunriseFill,
+  },
+  {
+    href: "/evening",
+    label: { en: "Evening", ar: "المساء" },
+    icon: BsFillSunsetFill,
+  },
+  {
+    href: "/prayer",
+    label: { en: "Prayer", ar: "الصلاة" },
+    icon: FaPersonPraying,
+  },
+  {
+    href: "/sleeping",
+    label: { en: "Sleeping", ar: "النوم" },
+    icon: GiNightSleep,
+  },
+  {
+    href: "/chapters",
+    label: { en: "Chapters", ar: "الأبواب" },
+    icon: BookOpen,
+  },
+] as const;
+
 // ── NAV LINKS ─────────────────────────────────────────────
+
 const NavLinks = () => {
   const pathname = usePathname();
-  const { language } = useLanguageStore();
+  const { language, _hasHydrated } = useLanguageStore();
 
-  // ── LINKS ─────────────────────────────────────────────
-  const links = [
-    {
-      href: "/",
-      label: { en: "Home", ar: "الرئيسية" },
-      icon: IoMdHome,
-    },
-    {
-      href: "/morning",
-      label: { en: "Morning", ar: "الصباح" },
-      icon: BsFillSunriseFill,
-    },
-    {
-      href: "/evening",
-      label: { en: "Evening", ar: "المساء" },
-      icon: BsFillSunsetFill,
-    },
-    {
-      href: "/prayer",
-      label: { en: "Prayer", ar: "الصلاة" },
-      icon: FaPersonPraying,
-    },
-    {
-      href: "/sleeping",
-      label: { en: "Sleeping", ar: "النوم" },
-      icon: GiNightSleep,
-    },
-  ];
+  if (!_hasHydrated) return null;
 
   return (
     <>
-      {links.map((link) => (
-        <li className="relative group" key={link.href}>
-          <Link
-            href={link.href}
-            className={`flex flex-col gap-1 items-center justify-center h-12 w-12 sm:h-14 sm:w-14 transition-all group ${
-              pathname === link.href ? "text-green-500" : "text-yellow-500"
-            } ${language === "ar" ? "text-right sm:gap-4" : "text-left sm:gap-3"}
-					`}
-          >
-            <link.icon
-              className={`text-base sm:text-lg w-full h-full transition-transform duration-500 relative rounded-full p-1 ${
-                pathname === link.href
-                  ? "-translate-y-[35px] bg-background border-4 border-background lg:border-0 lg:translate-y-2 lg:bg-transparent lg:p-0 lg:opacity-100"
-                  : "lg:-translate-y-10 lg:opacity-0 group-hover:-translate-y-[35px] group-hover:bg-background group-hover:lg:translate-y-2 group-hover:lg:bg-transparent group-hover:lg:p-0 group-hover:lg:opacity-100"
-              }`}
-            />
-            <span
-              className={`text-xs sm:text-sm font-semibold mt-1 lg:mt-0 absolute lg:static bottom-1 transition-all duration-300  ${
-                pathname === link.href
-                  ? "opacity-100 translate-y-0 lg:-translate-y-2 lg:scale-110"
-                  : "opacity-0 translate-y-1 lg:opacity-100 lg:-translate-y-5 group-hover:translate-y-2 group-hover:lg:-translate-y-2 group-hover:lg:scale-110 group-hover:opacity-100"
-              }`}
+      {NAV_LINKS.map((link) => {
+        const active = isNavLinkActive(pathname, link.href);
+        const Icon = link.icon;
+        return (
+          <li key={link.href} className="relative group">
+            <Link
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col gap-1 items-center justify-center h-12 w-12 sm:h-14 sm:w-14 lg:w-auto lg:min-w-[56px] lg:whitespace-nowrap transition-all motion-reduce:transition-none group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring rounded-lg ${
+                active
+                  ? "text-translation-accent"
+                  : "text-yellow-800 dark:text-yellow-400"
+              } ${language === "ar" ? "text-right sm:gap-4" : "text-left sm:gap-3"}`}
             >
-              {language === "ar" ? link.label.ar : link.label.en}
-            </span>
-          </Link>
-        </li>
-      ))}
+              <span
+                className={`flex items-center justify-center w-full h-full lg:h-7 lg:w-7 shrink-0 transition-transform motion-reduce:transition-none duration-500 relative rounded-full p-1 ${
+                  active
+                    ? "-translate-y-[35px] bg-background border-4 border-background lg:border-0 lg:translate-y-2 lg:bg-transparent lg:p-0 lg:opacity-100"
+                    : "lg:-translate-y-10 lg:opacity-0 group-hover:-translate-y-[35px] group-hover:bg-background group-hover:lg:translate-y-2 group-hover:lg:bg-transparent group-hover:lg:p-0 group-hover:lg:opacity-100"
+                }`}
+              >
+                <Icon
+                  aria-hidden="true"
+                  className="h-6 w-6 sm:h-7 sm:w-7 shrink-0"
+                />
+              </span>
+              <span
+                className={`text-xs sm:text-sm font-semibold mt-1 lg:mt-0 absolute lg:static bottom-1 whitespace-nowrap transition-all motion-reduce:transition-none duration-300 ${
+                  active
+                    ? "opacity-100 translate-y-0 lg:-translate-y-2 lg:scale-110"
+                    : "opacity-0 translate-y-1 lg:opacity-100 lg:-translate-y-5 group-hover:translate-y-2 group-hover:lg:-translate-y-2 group-hover:lg:scale-110 group-hover:opacity-100"
+                }`}
+              >
+                {link.label[language]}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </>
   );
 };

@@ -8,14 +8,9 @@ export type PrecacheManifestEntry = {
   revision: string;
 };
 
-export const STATIC_PRECACHE_ROUTES = [
-  "/",
-  "/morning",
-  "/evening",
-  "/prayer",
-  "/sleeping",
-  "/offline",
-] as const;
+import { STATIC_PRECACHE_ROUTES } from "../constants/pwa";
+
+export { STATIC_PRECACHE_ROUTES };
 
 const IGNORED_PUBLIC_FILES = new Set([".DS_Store", "sw.js", "sw.js.map"]);
 

@@ -1,10 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { IDhikrCounterProps } from "@/definitions";
 import { useCounterStore } from "@/store/useCounterStore";
 import { FC, useEffect, useState } from "react";
 import { BiReset } from "react-icons/bi";
+
+interface IDhikrCounterProps {
+  dhikrId?: string;
+  maxCount?: number;
+}
 
 const DhikrCounter: FC<IDhikrCounterProps> = ({ dhikrId, maxCount }) => {
   const savedCount = useCounterStore((state) =>

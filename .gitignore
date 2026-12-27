@@ -52,3 +52,5 @@ next-env.d.ts
 # test reports
 /test-results/
 /playwright-report/
+/playbooks
+/memory

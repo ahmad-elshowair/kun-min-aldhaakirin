@@ -1,3 +1,4 @@
+import { supabaseStaticConfigSchema } from "./config";
 import configs from "@/configs";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -34,3 +35,38 @@ export const createStaticSupabaseClient = () => {
     },
   });
 };
+
+type TValidatedSupabaseClientResult =
+  | { ok: true; client: ReturnType<typeof createServerClient> }
+  | { ok: false; message: string };
+
+export const createValidatedStaticSupabaseClient =
+  (): TValidatedSupabaseClientResult => {
+    const parsed = supabaseStaticConfigSchema.safeParse({
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    });
+
+    if (!parsed.success) {
+      return {
+        ok: false,
+        message: "Supabase URL or anon key is missing or malformed",
+      };
+    }
+
+    return {
+      ok: true,
+      client: createServerClient(
+        parsed.data.supabaseUrl,
+        parsed.data.supabaseAnonKey,
+        {
+          cookies: {
+            getAll() {
+              return [];
+            },
+            setAll() {},
+          },
+        },
+      ),
+    };
+  };

@@ -1,3 +1,4 @@
+import { STATIC_PRECACHE_ROUTES } from "@/constants/pwa";
 import { getPublicPrecacheEntries } from "@/lib/pwa-precache";
 import {
   isSupabasePublicAsset,
@@ -94,6 +95,17 @@ describe("Offline PWA helpers", () => {
           new URL("https://tbjhrsvkudeopmkhsiqh.supabase.co/rest/v1/adhkar"),
         ),
       ).toBe(false);
+    });
+  });
+
+  describe("STATIC_PRECACHE_ROUTES", () => {
+    it("contains 16 unique precached routes including /finder, /chapters, and 8 situational chapters", () => {
+      expect(STATIC_PRECACHE_ROUTES).toHaveLength(16);
+      expect(new Set(STATIC_PRECACHE_ROUTES).size).toBe(16);
+      expect(STATIC_PRECACHE_ROUTES).toContain("/finder");
+      expect(STATIC_PRECACHE_ROUTES).toContain("/chapters");
+      expect(STATIC_PRECACHE_ROUTES).toContain("/chapters/anxiety");
+      expect(STATIC_PRECACHE_ROUTES).toContain("/chapters/protection");
     });
   });
 

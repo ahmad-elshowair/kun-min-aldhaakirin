@@ -1,6 +1,7 @@
-import { fetchAzkarByType } from "@/actions";
+import { fetchAdhkarByTypeV2 } from "@/actions";
 import Dhikr from "@/components/Dhikr";
-import { IDhikrListProps } from "@/definitions";
+import DhikrEmptyState from "@/components/DhikrEmptyState";
+import { TTimingType } from "@/definitions";
 import { FC } from "react";
 
 const typeToRpcName: Record<string, string> = {
@@ -10,14 +11,30 @@ const typeToRpcName: Record<string, string> = {
   prayer: "prayer",
 };
 
-const DhikrList: FC<IDhikrListProps> = async ({ type = "morning" }) => {
+interface IDhikrListProps {
+  type?: TTimingType | string;
+  emptyBackHref?: string;
+}
+
+const DhikrList: FC<IDhikrListProps> = async ({
+  type = "morning",
+  emptyBackHref,
+}) => {
   const rpcTypeName = typeToRpcName[type] ?? type;
-  const response = await fetchAzkarByType(rpcTypeName);
+  const result = await fetchAdhkarByTypeV2(rpcTypeName);
+
+  if (!result.ok) {
+    throw new Error("ADHKAR_LOAD_FAILED");
+  }
+
+  if (result.data.length === 0) {
+    return <DhikrEmptyState backHref={emptyBackHref} />;
+  }
 
   return (
     <section className="w-full px-5 flex flex-col gap-5">
-      {response.map((dhikr, index) => (
-        <Dhikr key={dhikr.id || `dhikr-${index}`} {...dhikr} />
+      {result.data.map((dhikr) => (
+        <Dhikr key={dhikr.id} {...dhikr} />
       ))}
     </section>
   );
