@@ -1,4 +1,4 @@
-import ChaptersDirectory from "@/components/ChaptersDirectory";
+import ChaptersDirectory from "@/components/chapters/ChaptersDirectory";
 import { getCachedCategories } from "@/lib/chapters-server";
 import type { Metadata } from "next";
 

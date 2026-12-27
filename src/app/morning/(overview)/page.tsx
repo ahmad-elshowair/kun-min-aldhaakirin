@@ -1,7 +1,7 @@
-import DhikrList from "@/components/DhikrList";
+import DhikrList from "@/components/dhikr/DhikrList";
 import { DhikrSkeleton } from "@/components/skeleton/DhikrSkeleton";
 import TimingHeaderSkeleton from "@/components/skeleton/TimingHeaderSkeleton";
-import TimingHeader from "@/components/TimingHeader";
+import TimingHeader from "@/components/dhikr/TimingHeader";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 

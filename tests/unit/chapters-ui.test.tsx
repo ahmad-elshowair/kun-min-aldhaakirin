@@ -1,7 +1,7 @@
 import ChapterNotFound from "@/app/chapters/[slug]/not-found";
 import ErrorBoundary from "@/app/error";
-import ChapterHeader from "@/components/ChapterHeader";
-import ChaptersDirectory from "@/components/ChaptersDirectory";
+import ChapterHeader from "@/components/chapters/ChapterHeader";
+import ChaptersDirectory from "@/components/chapters/ChaptersDirectory";
 import type { ICategorySummary } from "@/definitions";
 import { CITATION_LABELS } from "@/lib/citations";
 import { useLanguageStore } from "@/store/useLanguageStore";

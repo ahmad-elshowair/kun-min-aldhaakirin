@@ -1,6 +1,6 @@
-import BlessModal from "@/components/BlessModal";
-import Dhikr from "@/components/Dhikr";
-import GradeBadge from "@/components/GradeBadge";
+import BlessModal from "@/components/dhikr/BlessModal";
+import Dhikr from "@/components/dhikr/Dhikr";
+import GradeBadge from "@/components/dhikr/GradeBadge";
 import type { TDhikrCitationInput } from "@/definitions";
 import { CITATION_LABELS } from "@/lib/citations";
 import { useLanguageStore } from "@/store/useLanguageStore";

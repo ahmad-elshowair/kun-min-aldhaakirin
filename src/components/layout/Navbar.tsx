@@ -1,8 +1,8 @@
 "use client";
 
-import LanguageToggle from "@/components/LanguageToggle";
-import NavLinks from "@/components/NavLinks";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import LanguageToggle from "@/components/layout/LanguageToggle";
+import NavLinks from "@/components/layout/NavLinks";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { reemKufi } from "@/lib/fonts";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import { Sparkles } from "lucide-react";

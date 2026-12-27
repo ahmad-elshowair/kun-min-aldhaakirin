@@ -1,4 +1,4 @@
-import DhikrFinder from "@/components/DhikrFinder";
+import DhikrFinder from "@/components/finder/DhikrFinder";
 import {
   FINDER_ERROR_MESSAGES,
   FINDER_UI_LABELS,
@@ -47,7 +47,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/components/Dhikr", () => ({
+vi.mock("@/components/dhikr/Dhikr", () => ({
   default: (props: ISuggestionDhikr) => {
     mockDhikrProps(props);
     return (

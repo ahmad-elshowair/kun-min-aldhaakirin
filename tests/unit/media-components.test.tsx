@@ -1,5 +1,5 @@
-import AudioPlayer from "@/components/AudioPlayer";
-import Dhikr from "@/components/Dhikr";
+import AudioPlayer from "@/components/dhikr/AudioPlayer";
+import Dhikr from "@/components/dhikr/Dhikr";
 import HomeVideo from "@/components/HomeVideo";
 import OfflineContent from "@/components/OfflineContent";
 import { useLanguageStore } from "@/store/useLanguageStore";
