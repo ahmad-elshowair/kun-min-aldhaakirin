@@ -86,7 +86,7 @@ const Navbar = () => {
         <section
           className={`${reemKufi.className} flex-1 flex lg:justify-end items-center min-w-0`}
         >
-          <ul className="flex gap-2 sm:gap-5 lg:gap-10 w-full justify-around lg:w-auto lg:justify-end items-center">
+          <ul className="flex gap-2 sm:gap-5 lg:gap-10 w-full min-h-12 sm:min-h-14 justify-around lg:w-auto lg:justify-end items-center">
             <NavLinks />
           </ul>
         </section>

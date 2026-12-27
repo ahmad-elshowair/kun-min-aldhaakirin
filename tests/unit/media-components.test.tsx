@@ -130,6 +130,9 @@ describe("Offline media & fallback UI components", () => {
     expect(video).toHaveAttribute("crossorigin", "anonymous");
     expect(video).toHaveAttribute("preload", "metadata");
     expect(video).toHaveAttribute("poster", "/images/home-video-poster.png");
+    expect(video).toHaveAttribute("width", "3600");
+    expect(video).toHaveAttribute("height", "2030");
+    expect(video?.className).toContain("aspect-[3600/2030]");
 
     fireEvent.error(video!);
 
