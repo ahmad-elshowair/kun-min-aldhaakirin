@@ -1,8 +1,8 @@
 "use client";
 
-import BlessModal from "@/components/BlessModal";
-import DhikrCounter from "@/components/DhikrCounter";
-import GradeBadge from "@/components/GradeBadge";
+import BlessModal from "@/components/dhikr/BlessModal";
+import DhikrCounter from "@/components/dhikr/DhikrCounter";
+import GradeBadge from "@/components/dhikr/GradeBadge";
 import { Button } from "@/components/ui/button";
 import { IDhikrV2, type TDhikrCitationInput } from "@/definitions";
 import { normalizeOptionalText, resolveDhikrCitation } from "@/lib/citations";

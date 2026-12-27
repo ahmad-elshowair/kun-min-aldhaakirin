@@ -1,6 +1,6 @@
 "use client";
 
-import GradeBadge from "@/components/GradeBadge";
+import GradeBadge from "@/components/dhikr/GradeBadge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

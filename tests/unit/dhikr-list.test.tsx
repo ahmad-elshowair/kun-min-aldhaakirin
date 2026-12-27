@@ -1,5 +1,5 @@
 import ErrorBoundary from "@/app/error";
-import DhikrList from "@/components/DhikrList";
+import DhikrList from "@/components/dhikr/DhikrList";
 import { CITATION_LABELS } from "@/lib/citations";
 import { useLanguageStore } from "@/store/useLanguageStore";
 import type { IDhikrV2 } from "@/definitions";
@@ -26,7 +26,7 @@ vi.mock("@/lib/fonts", () => ({
   reemKufi: { className: "font-reem-kufi" },
 }));
 
-vi.mock("@/components/Dhikr", () => ({
+vi.mock("@/components/dhikr/Dhikr", () => ({
   default: ({ id, dhikr }: { id: string; dhikr: string }) => (
     <div data-testid="dhikr-item" data-id={id}>
       {dhikr}

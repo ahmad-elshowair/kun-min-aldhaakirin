@@ -1,6 +1,6 @@
 "use client";
 
-import Dhikr from "@/components/Dhikr";
+import Dhikr from "@/components/dhikr/Dhikr";
 import FinderNoticeBanner, {
   type TFinderNoticeIcon,
   type TFinderNoticeVariant,

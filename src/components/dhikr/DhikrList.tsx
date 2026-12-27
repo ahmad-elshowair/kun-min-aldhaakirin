@@ -1,6 +1,6 @@
 import { fetchAdhkarByTypeV2 } from "@/actions";
-import Dhikr from "@/components/Dhikr";
-import DhikrEmptyState from "@/components/DhikrEmptyState";
+import Dhikr from "@/components/dhikr/Dhikr";
+import DhikrEmptyState from "@/components/dhikr/DhikrEmptyState";
 import { TTimingType } from "@/definitions";
 import { FC } from "react";
 

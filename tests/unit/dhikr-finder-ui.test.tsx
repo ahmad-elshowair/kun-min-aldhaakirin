@@ -47,7 +47,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/components/Dhikr", () => ({
+vi.mock("@/components/dhikr/Dhikr", () => ({
   default: (props: ISuggestionDhikr) => {
     mockDhikrProps(props);
     return (
