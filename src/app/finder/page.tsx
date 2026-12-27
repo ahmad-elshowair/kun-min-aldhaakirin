@@ -1,4 +1,4 @@
-import DhikrFinder, { FinderShellFallback } from "@/components/DhikrFinder";
+import DhikrFinder, { FinderShellFallback } from "@/components/finder/DhikrFinder";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 

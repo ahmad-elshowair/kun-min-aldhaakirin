@@ -1,4 +1,4 @@
-import DhikrFinder from "@/components/DhikrFinder";
+import DhikrFinder from "@/components/finder/DhikrFinder";
 import {
   FINDER_ERROR_MESSAGES,
   FINDER_UI_LABELS,
