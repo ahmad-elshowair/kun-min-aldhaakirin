@@ -17,7 +17,7 @@ import {
   runOfflineEvalSuite,
 } from "../../scripts/lib/eval-runner";
 import { parseEvalArgs } from "../../scripts/eval-dhikr-finder";
-import { formatScorecard } from "../../scripts/lib/eval-scoring";
+import { formatScorecard } from "../../scripts/lib/eval-scorecard";
 import { redactSecrets } from "../../scripts/lib/env";
 import * as pipelineModule from "../../src/lib/dhikr-finder/pipeline";
 
