@@ -1,4 +1,4 @@
-import ChapterHeader from "@/components/ChapterHeader";
+import ChapterHeader from "@/components/chapters/ChapterHeader";
 import DhikrList from "@/components/dhikr/DhikrList";
 import { DhikrSkeleton } from "@/components/skeleton/DhikrSkeleton";
 import { SITUATIONAL_CATEGORY_SLUGS } from "@/constants/chapters";
