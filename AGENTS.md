@@ -4,8 +4,8 @@ Project guidance for coding agents working in `kun-min-aldhaakirin`.
 
 ## Branching & Production Compatibility
 
-- **Protected `v1.0.0` on `main`:** `main` runs live in production and calls `public.fetch_adhkar_by_type(type_name)`, returning the 7 v1 `TDhikr` fields (`id`, `dhikr`, `translation`, `transliteration`, `bless`, `repeat`, `audio`).
-- **Integration flow:** Integrate v2 work onto branch `v2` via feature branches cut from `v2`.
+- **Production on `main`:** `main` runs `v2.x` live in production. Keep `public.fetch_adhkar_by_type(type_name)` (the 7-field v1 `TDhikr` RPC) untouched for backward compatibility.
+- **Integration flow:** Cut feature and fix branches directly from `main` and merge back into `main` via PR (use a dedicated integration branch again only if starting a future breaking major release).
 - **Additive SQL migrations:** Write every migration under `supabase/migrations/` as strictly additive—add new nullable or defaulted columns and new versioned RPCs (such as `fetch_adhkar_by_type_v2` and `search_adhkar_hybrid`), leaving existing columns and `public.fetch_adhkar_by_type` untouched.
 
 ## Architecture Invariants & Gotchas
