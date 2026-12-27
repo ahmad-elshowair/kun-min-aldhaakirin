@@ -85,10 +85,12 @@ export default function HomeVideo() {
       controls
       controlsList="nodownload noremoteplayback"
       preload="metadata"
+      width={3600}
+      height={2030}
       poster="/images/home-video-poster.png"
       crossOrigin="anonymous"
       onError={() => setHasError(true)}
-      className="w-full h-full max-h-screen object-contain"
+      className="w-full h-auto max-h-screen aspect-[3600/2030] object-contain"
     >
       <source
         src={`${configs.supabaseUrl}/storage/v1/object/public/kun-min-aldhaakirin/videos/video%20kun%20min%20aldhaakirin.mp4`}
